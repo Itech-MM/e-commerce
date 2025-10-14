@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<title layout:title-pattern="$CONTENT_TITLE | $LAYOUT_TITLE">E-commerce</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet"
+	th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/plugins/fontawesome/css/all.min.css}">
+<style>
+:root {
+    --sidebar-width: 250px;
+    --header-height: 60px;
+    --primary-color: #3b7ddd;
+    --secondary-color: #6c757d;
+    --light-bg: #f5f7fb;
+    --sidebar-bg: #ffffff;
+    --sidebar-active: #e7f1ff;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light-bg);
+    overflow-x: hidden;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+body.no-scroll {
+    overflow: hidden;
+}
+html {
+    font-size: .8rem;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Fixed Sidebar Styles */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--sidebar-bg);
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    transition: all 0.3s;
+    z-index: 1000;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    color: #6c757d;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid transparent;
+    margin-bottom: 2px;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    color: var(--primary-color);
+    background-color: var(--sidebar-active);
+    border-left-color: var(--primary-color);
+}
+
+.sidebar .nav-link i {
+    width: 20px;
+    text-align: center;
+    margin-right: 10px;
+}
+
+.sidebar .sub-menu {
+    padding-left: 2rem;
+}
+
+.sidebar .sub-menu .nav-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.sidebar .dropdown-toggle::after {
+    margin-left: auto;
+    transition: transform 0.3s;
+}
+
+.sidebar .dropdown-toggle[aria-expanded="true"]::after {
+    transform: rotate(90deg);
+}
+
+/* Main Content Area - Adjusted for fixed sidebar and header */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+/* Fixed Header Styles */
+.navbar {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background-color: white;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--primary-color) !important;
+}
+
+/* Scrollable Content Wrapper */
+.content-wrapper {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+    height: calc(100vh - var(--header-height));
+}
+
+/* Cards */
+.card {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    border: 0;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 1rem 1.35rem;
+}
+
+/* Tables */
+.table-card {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.status-badge {
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 700;
+    border-radius: 0.25rem;
+}
+
+/* Toast Notifications */
+.toast-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast-message-container {
+    margin: 10px;
+    padding: 12px 15px;
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.2);
+    background: #fff;
+    color: #e74a3b;
+    border-left: 4px solid #e74a3b;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        margin-left: -250px;
+        position: fixed;
+        height: 100vh;
+        z-index: 1001;
+    }
+    .sidebar.show {
+        margin-left: 0;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .content-wrapper {
+        padding: 1rem;
+        height: calc(100vh - var(--header-height));
+    }
+    .overlay {
+        display: none;
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        top: 0;
+        left: 0;
+    }
+    .overlay.show {
+        display: block;
+    }
+}
+
+/* Page Header */
+.page-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+/* Stats Cards */
+.stat-card {
+    border-left: 4px solid;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card.primary {
+    border-left-color: var(--primary-color);
+}
+
+.stat-card.success {
+    border-left-color: #1cc88a;
+}
+
+.stat-card.info {
+    border-left-color: #36b9cc;
+}
+
+.stat-card.warning {
+    border-left-color: #f6c23e;
+}
+</style>
+</head>
+<body>
+	<div class="app-container">
+		<!-- Sidebar Fragment -->
+		<div th:replace="~{layouts/fragments/left-menu :: left-menu}"></div>
+
+		<!-- Main Content -->
+		<div class="main-content">
+			<!-- Header Fragment -->
+			<div th:replace="~{layouts/fragments/header :: header}"></div>
+
+			<!-- Content Section -->
+			<main class="content-wrapper">
+				<div layout:fragment="content">
+					<!-- Default content when no fragment is provided -->
+					<div class="page-header">
+						<h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+						<p class="text-muted mb-0">Welcome to your admin dashboard</p>
+					</div>
+
+					<div class="alert alert-info">
+						<i class="fas fa-info-circle me-2"></i> This is the default
+						content. Replace it by defining a
+						<code>layout:fragment="content"</code>
+						in your page.
+					</div>
+				</div>
+			</main>
+		</div>
+
+		<!-- Mobile Overlay -->
+		<div class="overlay" id="overlay"></div>
+	</div>
+
+	<!-- Toast Notification -->
+	<div th:if="${!#strings.isEmpty(errorMsg)}" class="toast-container">
+		<div class="toast-message-container" th:text="${errorMsg}"></div>
+	</div>
+
+	<!-- Scripts -->
+	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+	<script>
+		$(document).ready(
+				function() {
+					// Mobile sidebar toggle
+					$('#sidebarToggle').click(function() {
+						$('.sidebar').toggleClass('show');
+						$('#overlay').toggleClass('show');
+					});
+
+					// Close sidebar when overlay is clicked
+					$('#overlay').click(function() {
+						$('.sidebar').removeClass('show');
+						$(this).removeClass('show');
+					});
+
+					// Set active menu item based on current URL
+					var currentPath = window.location.pathname;
+
+					if (currentPath !== '/' && currentPath.endsWith('/')) {
+						currentPath = currentPath.slice(0, -1);
+					}
+
+					$('#leftMenu .nav-link')
+							.each(
+									function() {
+										var link = $(this);
+										var linkPath = link.attr('href');
+
+										if (linkPath !== '/'
+												&& linkPath.endsWith('/')) {
+											linkPath = linkPath.slice(0, -1);
+										}
+
+										if (linkPath === currentPath) {
+											link.addClass('active');
+
+											if (link.parent().hasClass(
+													'sub-menu')) {
+												link.closest('.collapse')
+														.addClass('show');
+												link.closest('.collapse').prev(
+														'.dropdown-toggle')
+														.addClass('active');
+											}
+										}
+									});
+
+					// Auto-expand parent menu when child is active
+					$('.sub-menu .nav-link.active').each(
+							function() {
+								$(this).closest('.collapse').addClass('show');
+								$(this).closest('.collapse').prev(
+										'.dropdown-toggle').addClass('active');
+							});
+
+					// Auto-hide toast messages after 5 seconds
+					setTimeout(function() {
+						$('.toast-container').fadeOut();
+					}, 5000);
+				});
+	</script>
+
+	<div layout:fragment="scripts"></div>
+
+	<!-- Toast Notification -->
+	<div class="toast-container position-fixed top-0 end-0 p-3"
+		style="z-index: 1100;">
+		<div th:if="${!#strings.isEmpty(successMsg)}"
+			class="toast align-items-center text-white bg-success border-0"
+			role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="d-flex">
+				<div class="toast-body" th:text="${successMsg}"></div>
+				<button type="button" class="btn-close btn-close-white me-2 m-auto"
+					data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+		</div>
+
+		<div th:if="${!#strings.isEmpty(errorMsg)}"
+			class="toast align-items-center text-white bg-danger border-0"
+			role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="d-flex">
+				<div class="toast-body" th:text="${errorMsg}"></div>
+				<button type="button" class="btn-close btn-close-white me-2 m-auto"
+					data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+		</div>
+	</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toastElList = [].slice.call(document.querySelectorAll('.toast'))
+        toastElList.map(function (toastEl) {
+            const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+            toast.show();
+        });
+    });
+</script>
+
+</body>
+</html>

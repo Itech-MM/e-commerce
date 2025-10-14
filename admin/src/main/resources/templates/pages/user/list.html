@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
+<head>
+    <title>User List</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="h3 mb-0 text-gray-800">User Management</h1>
+            <p class="text-muted mb-0">Search and manage system users</p>
+        </div>
+        <!-- Search Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-search me-2 text-primary"></i>Search Users
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="searchForm" th:object="${searchDTO}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-bold small text-dark">Name</label>
+                            <input type="text" 
+                                   th:field="*{name}" 
+                                   class="form-control" 
+                                   id="name"
+                                   placeholder="Enter user name">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phoneNumber" class="form-label fw-bold small text-dark">Phone Number</label>
+                            <input type="text" 
+                                   th:field="*{phoneNumber}" 
+                                   class="form-control" 
+                                   id="phoneNumber"
+                                   placeholder="Enter phone number">
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="button" id="searchBtn" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i> Search
+                                </button>
+                                <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+                                    <i class="fas fa-redo me-1"></i> Reset
+                                </button>
+                                <a th:href="@{/user-setup}" class="btn btn-success ms-auto">
+                                    <i class="fas fa-plus me-1"></i> Add New User
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-users me-2 text-primary"></i>User List
+                </h6>
+                <div class="text-muted small" id="resultCount">
+                    Showing <span th:text="${userList.pageCount}">0</span> of <span th:text="${userList.totalRecords}">0</span> users
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading users...</p>
+                </div>
+
+                <!-- Users Table -->
+                <div class="table-responsive" id="tableContainer">
+                    <table class="table table-hover table-striped" id="usersTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone Number</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr th:each="user : ${userList.results}">
+                                <td th:text="${user.name}">-</td>
+                                <td th:text="${user.phoneNumber}">-</td>
+                                <td>
+                                    <span th:if="${user.role}" th:text="${user.role.name}" class="badge bg-primary"></span>
+                                    <span th:unless="${user.role}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${user.status == 1}" class="badge bg-success">Active</span>
+                                    <span th:if="${user.status == 0}" class="badge bg-secondary">Inactive</span>
+                                    <span th:if="${user.status == null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" th:onclick="|editUser(${user.id})|">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" th:onclick="|deleteUser(${user.id})|">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(userList.results)}">
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                                    No users found
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted small" id="pageInfo">
+                        Page <span th:text="${userList.pageNo + 1}">1</span> of <span th:text="${userList.totalPage}">1</span>
+                    </div>
+                    <nav>
+                        <ul id="pagination" class="pagination pagination-sm"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div layout:fragment="scripts">
+        <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+        
+        <script>
+            let currentPage = [[${userList.pageNo}]] || 0;
+            let totalPages = [[${userList.totalPage}]] || 1;
+            const pageSize = [[${userList.limit}]] || 10;
+            let isLoading = false;
+            let currentRequest = null;
+
+            $(document).ready(function() {
+                initPagination(currentPage, totalPages);
+
+                $('#searchBtn').one('click', function() {
+                    searchUsers(0);
+                }).click(function() {
+                    searchUsers(0);
+                });
+
+                $('#resetBtn').one('click', function() {
+                    $('#searchForm')[0].reset();
+                    searchUsers(0);
+                }).click(function() {
+                    $('#searchForm')[0].reset();
+                    searchUsers(0);
+                });
+
+                $('#searchForm input').keypress(function(e) {
+                    if (e.which === 13) {
+                        e.preventDefault();
+                        searchUsers(0);
+                    }
+                });
+
+                updateResultCount([[${userList.pageCount}]], [[${userList.totalRecords}]]);
+            });
+
+            function initPagination(currentPage, totalPages) {
+                $('#pagination').twbsPagination({
+                    totalPages: Math.max(totalPages, 1),
+                    visiblePages: 5,
+                    startPage: currentPage + 1,
+                    first: 'First',
+                    prev: 'Previous',
+                    next: 'Next',
+                    last: 'Last',
+                    onPageClick: function (event, page) {
+                        if (!isLoading) {
+                            searchUsers(page - 1);
+                        }
+                    }
+                });
+            }
+
+            function searchUsers(page) {
+                if (isLoading) {
+                    return;
+                }
+
+                if (currentRequest) {
+                    currentRequest.abort();
+                }
+
+                showLoading(true);
+                isLoading = true;
+                
+                const searchData = {
+                    name: $('#name').val(),
+                    phoneNumber: $('#phoneNumber').val(),
+                    page: page,
+                    size: pageSize
+                };
+
+                currentRequest = $.ajax({
+                    url: '/users/search',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(searchData),
+                    success: function(response) {
+                        updateTable(response.results);
+                        updatePagination(response.pageNo, response.totalPage);
+                        updateResultCount(response.pageCount, response.totalRecords);
+                        currentPage = response.pageNo;
+                        showLoading(false);
+                        isLoading = false;
+                        currentRequest = null;
+                    },
+                    error: function(xhr, status, error) {
+                        showLoading(false);
+                        isLoading = false;
+                        currentRequest = null;
+                        
+                        if (status !== 'abort') {
+                            console.error('Search error:', error);
+                            showError('Error searching users: ' + (xhr.responseJSON?.message || error));
+                        }
+                    }
+                });
+            }
+
+            function updateTable(users) {
+                const tbody = $('#usersTableBody');
+                tbody.empty();
+
+                if (users && users.length > 0) {
+                    users.forEach(function(user) {
+                        const statusBadge = user.status === 1 ? 
+                            '<span class="badge bg-success">Active</span>' : 
+                            user.status === 0 ? 
+                            '<span class="badge bg-secondary">Inactive</span>' : 
+                            '<span class="text-muted">-</span>';
+                            
+                        const roleBadge = user.role ? 
+                            `<span class="badge bg-primary">${user.role.name}</span>` : 
+                            '<span class="text-muted">-</span>';
+
+                        const row = `
+                            <tr>
+                                <td>${user.name || '-'}</td>
+                                <td>${user.phoneNumber || '-'}</td>
+                                <td>${roleBadge}</td>
+                                <td>${statusBadge}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" onclick="editUser(${user.id})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" onclick="deleteUser(${user.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.append(row);
+                    });
+                } else {
+                    tbody.append(`
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                                No users found
+                            </td>
+                        </tr>
+                    `);
+                }
+            }
+
+            function updatePagination(newCurrentPage, newTotalPages) {
+                if (currentPage !== newCurrentPage || totalPages !== newTotalPages) {
+                    currentPage = newCurrentPage;
+                    totalPages = newTotalPages;
+                    
+                    $('#pagination').twbsPagination('destroy');
+                    if (totalPages > 0) {
+                        initPagination(currentPage, totalPages);
+                    } else {
+                        $('#pagination').empty();
+                    }
+                }
+            }
+
+            function updateResultCount(pageCount, totalRecords) {
+                $('#resultCount').html(`Showing ${pageCount} of ${totalRecords} users`);
+                $('#pageInfo').html(`Page ${currentPage + 1} of ${totalPages}`);
+            }
+
+            function showLoading(show) {
+                if (show) {
+                    $('#loadingSpinner').removeClass('d-none');
+                    $('#tableContainer').addClass('d-none');
+                } else {
+                    $('#loadingSpinner').addClass('d-none');
+                    $('#tableContainer').removeClass('d-none');
+                }
+            }
+
+            function showError(message) {
+                const toast = $(`
+                    <div class="toast-message-container bg-danger text-white">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        ${message}
+                    </div>
+                `);
+                $('.toast-container').html(toast).fadeIn();
+                setTimeout(() => {
+                    $('.toast-container').fadeOut();
+                }, 5000);
+            }
+
+            function editUser(userId) {
+                window.location.href = '/user-setup?id=' + userId;
+            }
+
+            function deleteUser(userId) {
+                if (confirm('Are you sure you want to delete this user?')) {
+                    $.ajax({
+                        url: '/users/' + userId,
+                        type: 'DELETE',
+                        success: function(response) {
+                            showError('User deleted successfully!');
+                            searchUsers(currentPage); // Refresh current page
+                        },
+                        error: function(xhr, status, error) {
+                            showError('Error deleting user: ' + error);
+                        }
+                    });
+                }
+            }
+
+            window.editUser = editUser;
+            window.deleteUser = deleteUser;
+        </script>
+    </div>
+</body>
+</html>

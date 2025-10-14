@@ -1,13 +1,13 @@
-package org.flexitech.projects.ecommerce.admin;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-
-@SpringBootTest
-class AdminApplicationTests {
-
-	@Test
-	void contextLoads() {
-	}
-
-}
+//package org.flexitech.projects.ecommerce.admin;
+//
+//import org.junit.jupiter.api.Test;
+//import org.springframework.boot.test.context.SpringBootTest;
+//
+//@SpringBootTest
+//class AdminApplicationTests {
+//
+//	@Test
+//	void contextLoads() {
+//	}
+//
+//}

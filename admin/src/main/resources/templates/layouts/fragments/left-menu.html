@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+	<th:block th:fragment="left-menu">
+		<aside class="sidebar">
+			<div class="sidebar-header p-3 border-bottom">
+				<h5 class="mb-0 text-primary">
+					<i class="fas fa-cube me-2"></i>Admin Panel
+				</h5>
+			</div>
+			<nav class="nav flex-column p-3" id="leftMenu">
+				<a class="nav-link rounded" href="/" th:href="@{/}"> <i
+					class="fas fa-tachometer-alt"></i> Dashboard
+				</a>
+
+				<!-- User Menu -->
+				<div class="user-menu">
+					<a class="nav-link rounded dropdown-toggle"
+						data-bs-toggle="collapse" href="#userSubmenu" role="button"
+						aria-expanded="false" aria-controls="userSubmenu"> <i
+						class="fas fa-users"></i> User
+					</a>
+					<div class="collapse sub-menu" id="userSubmenu">
+						<!-- <a class="nav-link" href="/product-setup" th:href="@{/user-setup}">
+                        <i class="fas fa-cog"></i> User Setup
+                    </a> -->
+						<a class="nav-link rounded" th:href="@{/users}"> <i
+							class="fas fa-user-cog"></i> Users
+						</a> <a class="nav-link rounded" th:href="@{/roles}"> <i
+							class="fas fa-user-shield"></i> Roles
+						</a>
+						<!-- <a class="nav-link rounded" th:href="@{/menu-access}">
+                        <i class="fas fa-bars"></i> Menu Access
+                    </a> -->
+					</div>
+				</div>
+
+				<!-- Master Data Menu -->
+				<div class="master-data-menu">
+					<a class="nav-link rounded dropdown-toggle"
+						data-bs-toggle="collapse" href="#masterSubmenu" role="button"
+						aria-expanded="false" aria-controls="masterSubmenu"> <i
+						class="fas fa-database"></i> Master Data
+					</a>
+					<div class="collapse sub-menu" id="masterSubmenu">
+
+						<a class="nav-link rounded" th:href="@{/brands}"> <i
+							class="fas fa-tags"></i> Brands
+						</a> <a class="nav-link rounded" th:href="@{/product-types}"> <i
+							class="fas fa-layer-group"></i> Product Type
+						</a> <a class="nav-link rounded" th:href="@{/product-categories}">
+							<i class="fas fa-sitemap"></i> Product Category
+						</a> <a class="nav-link rounded" th:href="@{/color-templates}"> <i
+							class="fas fa-palette"></i> Color Template
+						</a> <a class="nav-link rounded" th:href="@{/size-templates}"> <i
+							class="fas fa-ruler-combined"></i> Size Template
+						</a>
+					</div>
+				</div>
+
+
+				<!-- Additional menu items for demo -->
+				<a class="nav-link rounded" href="#"> <i
+					class="fas fa-chart-bar"></i> Analytics
+				</a> <a class="nav-link rounded" href="#"> <i class="fas fa-cog"></i>
+					Settings
+				</a>
+			</nav>
+		</aside>
+	</th:block>
+</body>
+</html>
