@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title th:text="${brandDTO.id != null} ? 'Update Brand' : 'Brand Setup'">Brand
+	Setup</title>
+</head>
+<body>
+	<div layout:fragment="content">
+
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${brandDTO.id != null} ? 'Update Brand' : 'Brand Setup'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${brandDTO.id != null} ? 'Update existing brand information' : 'Create new brands for your products'"></p>
+		</div>
+
+		<!-- Alerts -->
+		<div th:if="${param.error != null}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span
+				th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<div th:if="${param.success != null}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span
+				th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<!-- Brand Form -->
+		<div class="row justify-content-start">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-tag me-2 text-primary"></i> <span
+								th:text="${brandDTO.id != null} ? 'Update Brand' : 'Create New Brand'"></span>
+						</h6>
+					</div>
+					<div class="card-body">
+						<form th:action="@{/brands}" th:object="${brandDTO}" method="post"
+							enctype="multipart/form-data" id="brandForm">
+							<input type="hidden" th:field="*{id}">
+
+							<div class="row mb-3">
+								<!-- Brand Name -->
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">
+										Brand Name <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										id="name" placeholder="Enter brand name" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
+
+								<!-- Brand Name in Myanmar -->
+								<div class="col-md-6">
+									<label for="nameMM" class="form-label fw-bold small text-dark">
+										Brand Name (Myanmar) </label> <input type="text" th:field="*{nameMM}"
+										class="form-control" id="nameMM"
+										placeholder="Enter brand name in Myanmar">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('nameMM')}" th:errors="*{nameMM}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<!-- Status -->
+								<div class="col-md-6">
+									<label for="status" class="form-label fw-bold small text-dark">
+										Status <span class="text-danger">*</span>
+									</label> <select th:field="*{status}" class="form-select" id="status"
+										required>
+										<option value="">Select Status</option>
+										<option th:each="status : ${statusList}"
+											th:value="${status.code}" th:text="${status.desc}">
+										</option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+								</div>
+
+								<!-- Logo Image Upload -->
+								<div class="col-md-6">
+									<label for="logoImageFile"
+										class="form-label fw-bold small text-dark"> Brand Logo
+									</label> <input type="file" th:field="*{logoImageFile}"
+										class="form-control" id="logoImageFile" accept="image/*">
+									<div class="form-text text-muted small">Allowed formats:
+										JPG, PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('logoImageFile')}"
+										th:errors="*{logoImageFile}"></div>
+
+									<!-- Image Preview -->
+									<div th:if="${brandDTO.logoImage != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Logo:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${brandDTO.logoImage}" alt="Brand Logo"
+												class="img-thumbnail"
+												style="max-height: 100px; max-width: 150px;">
+											<!-- <div class="form-text text-muted small mt-1" th:text="${brandDTO.logoImage}"></div> -->
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<!-- Description -->
+								<div class="col-12">
+									<label for="description"
+										class="form-label fw-bold small text-dark">
+										Description </label>
+									<textarea th:field="*{description}" class="form-control"
+										id="description" rows="3"
+										placeholder="Enter brand description"></textarea>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('description')}"
+										th:errors="*{description}"></div>
+								</div>
+							</div>
+
+							<div class="row mt-4">
+								<div class="col-12 d-flex justify-content-end gap-2">
+									<a th:if="${brandDTO.id != null}" th:href="@{/brands}" class="btn btn-outline-secondary"> <i
+										class="fas fa-arrow-left me-1"></i> Cancel
+									</a>
+
+									<button type="button" class="btn btn-outline-secondary"
+										onclick="clearForm()">
+										<i class="fas fa-redo me-1"></i> Clear
+									</button>
+									<button type="submit" class="btn btn-primary">
+										<i class="fas fa-save me-1"></i> <span
+											th:text="${brandDTO.id != null} ? 'Update Brand' : 'Create Brand'"></span>
+									</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Brand List -->
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-list me-2 text-primary"></i>Existing Brands
+						</h6>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-bordered align-middle">
+								<thead class="table-light">
+									<tr>
+										<th>#</th>
+										<th>Logo</th>
+										<th>Brand Name</th>
+										<th>Name (MM)</th>
+										<th>Status</th>
+										<th>Created Time</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="brand, iter : ${brandList}">
+										<td th:text="${iter.index + 1}"></td>
+										<td><img th:if="${brand.logoImage != null}"
+											th:src="${brand.logoImage}" alt="Brand Logo"
+											class="img-thumbnail"
+											style="max-height: 50px; max-width: 80px;"> <span
+											th:if="${brand.logoImage == null}" class="text-muted">No
+												Image</span></td>
+										<td th:text="${brand.name}"></td>
+										<td th:text="${brand.nameMM}"></td>
+										<td><span
+											th:class="${brand.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+											th:text="${brand.statusDesc}"></span></td>
+										<td th:text="${brand.createdTime}"></td>
+										<td><a th:href="@{/brands(id=${brand.id})}"
+											class="btn btn-sm btn-outline-primary"> <i
+												class="fas fa-edit"></i> Edit
+										</a></td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(brandList)}">
+										<td colspan="7" class="text-center text-muted">No brands
+											found</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+        $(document).ready(function () {
+            // Form validation
+            $('#brandForm').on('submit', function (e) {
+                let isValid = true;
+                
+                // Validate required fields
+                ['#name', '#status'].forEach(function (field) {
+                    const el = $(field);
+                    if (!el.val().trim()) {
+                        el.addClass('is-invalid');
+                        isValid = false;
+                    } else {
+                        el.removeClass('is-invalid');
+                    }
+                });
+
+                // Validate file size (5MB)
+                const fileInput = $('#logoImageFile')[0];
+                if (fileInput && fileInput.files[0]) {
+                    const fileSize = fileInput.files[0].size;
+                    const maxSize = 5 * 1024 * 1024; // 5MB
+                    
+                    if (fileSize > maxSize) {
+                        $('#logoImageFile').addClass('is-invalid');
+                        showToast('File size must be less than 5MB', 'error');
+                        isValid = false;
+                    } else {
+                        $('#logoImageFile').removeClass('is-invalid');
+                    }
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    showToast('Please fill all required fields and check file size', 'error');
+                }
+            });
+
+            // Remove invalid class on input
+            $('input, select, textarea').on('input change', function () {
+                $(this).removeClass('is-invalid');
+            });
+
+            // Image preview for new file upload
+            $('#logoImageFile').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Check if file is an image
+                    if (!file.type.match('image.*')) {
+                        showToast('Please select a valid image file', 'error');
+                        $(this).val('');
+                        return;
+                    }
+
+                    // Create preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Remove existing preview if any
+                        $('.image-preview').remove();
+                        
+                        // Create new preview
+                        const previewHtml = `
+                            <div class="image-preview mt-2">
+                                <label class="form-label fw-bold small text-dark">New Logo Preview:</label>
+                                <div class="border rounded p-2 bg-light"  style="width: fit-content;">
+                                    <img src="${e.target.result}" 
+                                         alt="New Logo Preview" 
+                                         class="img-thumbnail"
+                                         style="max-height: 100px; max-width: 150px;">
+                                </div>
+                            </div>
+                        `;
+                        $('#logoImageFile').after(previewHtml);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        function clearForm() {
+            $('#brandForm')[0].reset();
+            $('input, select, textarea').removeClass('is-invalid');
+            $('.image-preview').remove(); // Remove image preview
+            showToast('Form cleared', 'info');
+        }
+    </script>
+	</div>
+</body>
+</html>

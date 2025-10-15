@@ -38,7 +38,8 @@ public class SecurityConfig {
 		                "/images/**"
 		            ).permitAll()
 					.anyRequest().authenticated())
-				.formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+				.formLogin(form -> form.loginPage("/login")
+						.usernameParameter("phoneNumber").defaultSuccessUrl("/", true).permitAll())
 				.logout(LogoutConfigurer::permitAll);
 
 		return http.build();
