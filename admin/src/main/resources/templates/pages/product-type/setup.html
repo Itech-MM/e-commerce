@@ -3,7 +3,7 @@
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layouts/base-layout}">
 <head>
-<title th:text="${productTypeDTO.id != null} ? 'Update Brand' : 'Product Type Setup'">Brand
+<title th:text="${productTypeDTO.id != null} ? 'Update Product Type' : 'Product Type Setup'">Product Type 
 	Setup</title>
 </head>
 <body>
@@ -12,9 +12,9 @@
 		<!-- Header -->
 		<div class="page-header">
 			<h1 class="h3 mb-0 text-gray-800"
-				th:text="${productTypeDTO.id != null} ? 'Update Brand' : 'Product Type Setup'"></h1>
+				th:text="${productTypeDTO.id != null} ? 'Update Porduct Type' : 'Product Type Setup'"></h1>
 			<p class="text-muted mb-0"
-				th:text="${productTypeDTO.id != null} ? 'Update existing brand information' : 'Create new brands for your products'"></p>
+				th:text="${productTypeDTO.id != null} ? 'Update existing product type information' : 'Create new product type for your products'"></p>
 		</div>
 
 		<!-- Alerts -->
@@ -38,13 +38,13 @@
 				<div class="card">
 					<div class="card-header bg-white py-3">
 						<h6 class="card-title mb-0">
-							<i class="fas fa-tag me-2 text-primary"></i> <span
-								th:text="${productTypeDTO.id != null} ? 'Update Brand' : 'Create New Brand'"></span>
+							<i class="fas fa-layer-group me-2 text-primary"></i> <span
+								th:text="${productTypeDTO.id != null} ? 'Update Product Type' : 'Create New Product Type'"></span>
 						</h6>
 					</div>
 					<div class="card-body">
-						<form th:action="@{/brands}" th:object="${productTypeDTO}" method="post"
-							enctype="multipart/form-data" id="brandForm">
+						<form th:action="@{/product-types}" th:object="${productTypeDTO}" method="post"
+							enctype="multipart/form-data" id="productTypeForm">
 							<input type="hidden" th:field="*{id}">
 
 							<div class="row mb-3">
@@ -53,7 +53,7 @@
 									<label for="name" class="form-label fw-bold small text-dark">
 										Product Type Name <span class="text-danger">*</span>
 									</label> <input type="text" th:field="*{name}" class="form-control"
-										id="name" placeholder="Enter brand name" required>
+										id="name" placeholder="Enter product type name" required>
 									<div class="form-text text-danger small"
 										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
 								</div>
@@ -63,7 +63,7 @@
 									<label for="nameMM" class="form-label fw-bold small text-dark">
 										Product Type Name (Myanmar) </label> <input type="text" th:field="*{nameMM}"
 										class="form-control" id="nameMM"
-										placeholder="Enter brand name in Myanmar">
+										placeholder="Enter product type name in Myanmar">
 									<div class="form-text text-danger small"
 										th:if="${#fields.hasErrors('nameMM')}" th:errors="*{nameMM}"></div>
 								</div>
@@ -114,7 +114,7 @@
 
 							<div class="row mt-4">
 								<div class="col-12 d-flex justify-content-end gap-2">
-									<a th:if="${productTypeDTO.id != null}" th:href="@{/brands}" class="btn btn-outline-secondary"> <i
+									<a th:if="${productTypeDTO.id != null}" th:href="@{/product-types}" class="btn btn-outline-secondary"> <i
 										class="fas fa-arrow-left me-1"></i> Cancel
 									</a>
 
@@ -124,7 +124,7 @@
 									</button>
 									<button type="submit" class="btn btn-primary">
 										<i class="fas fa-save me-1"></i> <span
-											th:text="${productTypeDTO.id != null} ? 'Update Brand' : 'Create Brand'"></span>
+											th:text="${productTypeDTO.id != null} ? 'Update' : 'Create'"></span>
 									</button>
 								</div>
 							</div>
@@ -140,7 +140,7 @@
 				<div class="card">
 					<div class="card-header bg-white py-3">
 						<h6 class="card-title mb-0">
-							<i class="fas fa-list me-2 text-primary"></i>Existing Brands
+							<i class="fas fa-list me-2 text-primary"></i>Product Types
 						</h6>
 					</div>
 					<div class="card-body">
@@ -172,13 +172,13 @@
 											th:class="${brand.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
 											th:text="${brand.statusDesc}"></span></td>
 										<td th:text="${brand.createdTime}"></td>
-										<td><a th:href="@{/brands(id=${brand.id})}"
+										<td><a th:href="@{/product-types(id=${brand.id})}"
 											class="btn btn-sm btn-outline-primary"> <i
 												class="fas fa-edit"></i> Edit
 										</a></td>
 									</tr>
-									<tr th:if="${#lists.isEmpty(brandList)}">
-										<td colspan="7" class="text-center text-muted">No brands
+									<tr th:if="${#lists.isEmpty(productTypeList)}">
+										<td colspan="7" class="text-center text-muted">No Product Type 
 											found</td>
 									</tr>
 								</tbody>
@@ -195,7 +195,7 @@
 		<script>
         $(document).ready(function () {
             // Form validation
-            $('#brandForm').on('submit', function (e) {
+            $('#productTypeForm').on('submit', function (e) {
                 let isValid = true;
                 
                 // Validate required fields
@@ -272,7 +272,7 @@
         });
 
         function clearForm() {
-            $('#brandForm')[0].reset();
+            $('#productTypeForm')[0].reset();
             $('input, select, textarea').removeClass('is-invalid');
             $('.image-preview').remove(); // Remove image preview
             showToast('Form cleared', 'info');

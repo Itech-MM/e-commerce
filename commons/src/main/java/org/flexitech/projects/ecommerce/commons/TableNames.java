@@ -6,4 +6,7 @@ public class TableNames {
     
     public static final String BRAND_TBL = "brands";
     public static final String PRODUCT_TYPE_TBL = "product_types";
+    public static final String PRODUCT_CATEGORY_TBL = "product_categories";
+    
+    public static final String COLOR_TEMPLATE_TBL = "color_templates";
 }

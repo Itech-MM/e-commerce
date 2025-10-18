@@ -18,9 +18,9 @@ public class RoleDTO extends CommonDTO {
 	private String code;
 
 	public RoleDTO(Role r) {
+		super(r);
 		this.name = r.getName();
 		this.code = r.getCode();
-		setFields(r);
 	}
 
 }

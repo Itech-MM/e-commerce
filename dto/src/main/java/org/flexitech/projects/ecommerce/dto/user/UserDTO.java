@@ -8,7 +8,6 @@ import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,17 +32,17 @@ public class UserDTO extends CommonDTO {
 	private String statusDesc;
 
 	public UserDTO(User user) {
+		super(user);
 		this.name = user.getName();
 		this.phoneNumber = user.getPhoneNumber();
-		if(CommonValidators.isValidObject(user.getRole())) {
+		if (CommonValidators.isValidObject(user.getRole())) {
 			this.role = new RoleDTO(user.getRole());
 			this.roleId = user.getRole().getId();
 		}
-		
+
 		this.status = user.getStatus();
 		this.statusDesc = ActiveStatus.getDescByCode(status);
-		
-		setFields(user);
+
 	}
 
 }

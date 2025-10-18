@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layouts/base-layout}">
+<head>
+<title>Manage Product Categories</title>
+<style>
+    .category-tree {
+        min-height: 400px;
+    }
+    .category-node {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    .category-node:hover {
+        background-color: #f8f9fa !important;
+        /* transform: translateY(-1px); */
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    /* Level-based background colors with better contrast */
+    .category-node.level-0 {
+        background-color: #ffffff;
+        border-left-color: #007bff;
+        border: 1px solid #e3f2fd;
+    }
+    .category-node.level-1 {
+        background-color: #f8f9fa;
+        border-left-color: #28a745;
+        border: 1px solid #e8f5e8;
+        margin-left: 20px;
+    }
+    .category-node.level-2 {
+        background-color: #fff3cd;
+        border-left-color: #ffc107;
+        border: 1px solid #ffeaa7;
+        margin-left: 40px;
+    }
+    .category-node.level-3 {
+        background-color: #d1ecf1;
+        border-left-color: #17a2b8;
+        border: 1px solid #bee5eb;
+        margin-left: 60px;
+    }
+    .category-node.level-4 {
+        background-color: #f8d7da;
+        border-left-color: #dc3545;
+        border: 1px solid #f5c6cb;
+        margin-left: 80px;
+    }
+    .category-node.level-5 {
+        background-color: #e2e3e5;
+        border-left-color: #6c757d;
+        border: 1px solid #d6d8db;
+        margin-left: 100px;
+    }
+    
+    /* Ensure text is readable on all backgrounds */
+    .category-node h6 {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+    .category-node .text-muted {
+        color: #6c757d !important;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: #dee2e6;
+    }
+    .drag-handle {
+        cursor: move;
+        color: #6c757d;
+    }
+    .drag-over {
+        background-color: #e3f2fd !important;
+        border-color: #2196f3 !important;
+    }
+    
+    /* Improved category icon styling */
+    .category-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        padding: 4px;
+    }
+    .category-icon img {
+        border-radius: 6px;
+    }
+    .category-icon div {
+        border-radius: 6px;
+    }
+    
+    /* Better button styling */
+    .btn-group .btn {
+        border-radius: 6px !important;
+        margin: 0 2px;
+    }
+    
+    /* Children container styling */
+    .children-container {
+        background: rgba(248, 249, 250, 0.5);
+        border-radius: 0 0 8px 8px;
+        margin-top: 8px;
+    }
+    
+    /* Toggle button styling */
+    .toggle-children {
+        width: 32px;
+        height: 32px;
+        border-radius: 50% !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Status badges */
+    .badge {
+        font-size: 0.75em;
+        padding: 0.35em 0.65em;
+    }
+</style>
+</head>
+<body>
+    <div layout:fragment="content" class="manage-product-category-page">
+
+        <!-- Header with Action Button -->
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-0 text-gray-800">Manage Product Categories</h1>
+                <p class="text-muted mb-0">Organize your products with categories and sub-categories</p>
+            </div>
+			<button type="button" class="btn btn-primary"
+				onclick="openAddModal()">
+				<i class="fas fa-plus me-1"></i> Add Root Category
+			</button>
+		</div>
+
+        <!-- Alerts -->
+        <div id="ajaxAlerts"></div>
+
+        <!-- Categories Tree Container -->
+        <div class="card mt-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-sitemap me-2 text-primary"></i>Category Structure
+                </h6>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="expandAllToggle" checked onchange="toggleAllCategories()">
+                    <label class="form-check-label small" for="expandAllToggle">Expand All</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Loading State -->
+                <div id="loadingState" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2">Loading categories...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-sitemap"></i>
+                    <h4>No Categories Yet</h4>
+                    <p class="text-muted mb-4">Start by creating your first product category to organize your products.</p>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="openAddModal()">
+                        <i class="fas fa-plus me-1"></i> Create First Category
+                    </button>
+                </div>
+
+                <!-- Categories Tree -->
+                <div id="categoriesTree" class="category-tree" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Panel -->
+        <div class="card mt-4" id="quickActions" style="display: none;">
+            <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-primary w-100 h-100" onclick="openBulkReorderModal()">
+                            <i class="fas fa-sort me-2"></i>
+                            <div>Reorder Categories</div>
+                            <small class="text-muted">Drag and drop to organize</small>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-success w-100 h-100" onclick="exportCategories()">
+                            <i class="fas fa-download me-2"></i>
+                            <div>Export Structure</div>
+                            <small class="text-muted">Download as JSON/CSV</small>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-info w-100 h-100" onclick="openImportModal()">
+                            <i class="fas fa-upload me-2"></i>
+                            <div>Import Categories</div>
+                            <small class="text-muted">Bulk upload from file</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <!-- Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="categoryForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <input type="hidden" id="categoryId" name="id">
+                        <input type="hidden" id="parentId" name="parentId">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Category Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="invalid-feedback">Please enter a category name</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sequence" class="form-label">Display Order</label>
+                                    <input type="number" class="form-control" id="sequence" name="sequence" value="1" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="1">Active</option>
+                                        <option value="0">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="iconImageFile" class="form-label">Category Icon</label>
+                            <input type="file" class="form-control" id="iconImageFile" name="iconImageFile" accept="image/*">
+                            <div class="form-text">Optional: Upload a category icon image</div>
+                            
+                            <div id="imagePreview" class="mt-2" style="display: none;">
+                                <img id="previewImage" class="img-thumbnail" style="max-height: 80px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="modalSubmitBtn">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" style="display: none;"></span>
+                            Create Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete category "<span id="deleteCategoryName"></span>"?</p>
+                    <div class="alert alert-warning" id="deleteWarning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        This category has sub-categories. Deleting it will also remove all sub-categories.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+        
+    </div>
+
+    
+
+    <div layout:fragment="scripts">
+    <script th:src="@{/js/product-category/index.js}"></script>
+    <script>
+        let categories = [];
+        let currentEditingId = null;
+        let categoryModal = null;
+        let deleteModal = null;
+
+        $(document).ready(function() {
+        	console.log('Document ready - initializing modals');
+            // Initialize modals
+            initializeModals();
+            loadCategories();
+            setupEventListeners();
+        });
+
+        
+    </script>
+</div>
+</body>
+</html>

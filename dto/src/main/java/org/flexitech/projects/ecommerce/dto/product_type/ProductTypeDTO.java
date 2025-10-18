@@ -24,6 +24,7 @@ public class ProductTypeDTO extends CommonDTO {
 	private String statusDesc;
 	
 	public ProductTypeDTO(ProductType b) {
+		super(b);
 		this.name = b.getName();
 		this.nameMM = b.getNameMM();
 		this.iconImage = b.getIconImage();
@@ -31,6 +32,5 @@ public class ProductTypeDTO extends CommonDTO {
 		this.status = b.getStatus();
 		this.statusDesc = ActiveStatus.getDescByCode(status);
 		
-		setFields(b);
 	}
 }

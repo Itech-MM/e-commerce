@@ -6,7 +6,6 @@ import org.flexitech.projects.ecommerce.persistence.entities.brand.Brand;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,13 +24,12 @@ public class BrandDTO extends CommonDTO {
 	private String statusDesc;
 	
 	public BrandDTO(Brand b) {
+		super(b);
 		this.name = b.getName();
 		this.nameMM = b.getNameMM();
 		this.logoImage = b.getLogoImage();
 		this.description = b.getDescription();
 		this.status = b.getStatus();
 		this.statusDesc = ActiveStatus.getDescByCode(status);
-		
-		setFields(b);
 	}
 }

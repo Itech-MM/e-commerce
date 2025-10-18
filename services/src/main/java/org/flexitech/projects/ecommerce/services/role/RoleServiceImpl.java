@@ -8,7 +8,6 @@ import org.flexitech.projects.ecommerce.dto.role.RoleDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.role.Role;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.role.RoleRepository;
-import org.flexitech.projects.ecommerce.persistence.repositories.user.UserRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.springframework.stereotype.Service;
 
