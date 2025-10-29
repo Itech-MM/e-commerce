@@ -1,4 +1,3 @@
-
 // Predefined color palettes
 const colorPalettes = {
 	primary: [
@@ -71,6 +70,13 @@ $(document).ready(function() {
 		closeContextMenu();
 	});
 
+	// Close context menu when clicking anywhere outside
+	$(document).on('click', function(e) {
+		if (contextMenuOpen && !$(e.target).closest('.color-selection-wrapper').length) {
+			closeContextMenu();
+		}
+	});
+
 	// Form validation
 	$('#colorForm').on('submit', function(e) {
 		let isValid = true;
@@ -136,62 +142,15 @@ function createContextColorOption(color) {
 }
 
 function openContextMenu() {
-    const trigger = $('#colorContextTrigger');
-    const menu = $('#colorContextMenu');
-    const backdrop = $('#contextBackdrop');
+    $('#colorContextMenu').show();
+    $('#contextBackdrop').show();
+    contextMenuOpen = true;
 
-    // --- Step 1: Scroll trigger near top before opening ---
-    const rect = trigger[0].getBoundingClientRect();
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    const triggerTop = rect.top + scrollY;
-
-    // Smoothly scroll so trigger appears about 100px from top
-    window.scrollTo({
-        top: triggerTop - 50,
-        behavior: 'smooth'
-    });
-
-    // --- Step 2: Wait for scroll animation to finish, then open menu ---
-    setTimeout(() => {
-        const updatedRect = trigger[0].getBoundingClientRect();
-        const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
-        const updatedScrollY = window.pageYOffset || document.documentElement.scrollTop;
-
-        const menuWidth = trigger.outerWidth();
-        const menuHeight = 400;
-
-        let left = updatedRect.left + scrollX;
-        let top = updatedRect.bottom + updatedScrollY + 5;
-
-        menu.css('width', menuWidth + 'px');
-
-        // Prevent horizontal overflow
-        if (left + menuWidth > window.innerWidth) {
-            left = window.innerWidth - menuWidth - 10;
-        }
-
-        // Always give full height since we scrolled to top
-        menu.css('max-height', menuHeight + 'px');
-
-        menu.css({
-            position: 'absolute',
-            top: top + 'px',
-            left: left + 'px',
-            display: 'block'
-        });
-
-        backdrop.css({ display: 'block' });
-
-        contextMenuOpen = true;
-
-        // Update color selection
-        $('#customColorInputContext').val(selectedColor);
-        $('.context-color-option').removeClass('active');
-        $(`.context-color-option[data-color="${selectedColor}"]`).addClass('active');
-    }, 200); // Wait a bit for smooth scroll to finish
+    // Update color selection
+    $('#customColorInputContext').val(selectedColor);
+    $('.context-color-option').removeClass('active');
+    $(`.context-color-option[data-color="${selectedColor}"]`).addClass('active');
 }
-
-
 
 function closeContextMenu() {
 	$('#colorContextMenu').hide();

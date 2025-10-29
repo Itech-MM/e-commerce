@@ -59,18 +59,25 @@
 	font-size: 12px;
 	color: #6c757d;
 }
+.color-selection-wrapper {
+	position: relative;
+}
 
 .context-menu {
 	display: none;
 	position: absolute;
+	top: 100%;
+	left: 0;
+	width: 100%;
 	background: white;
 	border-radius: 10px;
 	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 	z-index: 1000;
-	width: 300px;
-	height: 300px;
 	border: 1px solid #e0e0e0;
 	overflow: hidden;
+	margin-top: 5px;
+	max-height: 400px;
+	overflow-y: auto;
 }
 
 .context-menu-header {
@@ -285,40 +292,85 @@
 										id="sequence" class="form-control"
 										placeholder="Enter display order (optional)">
 								</div>
-
-								<!-- Description -->
-								<!-- <div class="col-md-6">
-                                    <label for="description" class="form-label fw-bold small text-dark">Description</label>
-                                    <textarea th:field="*{description}" id="description"
-                                              class="form-control" rows="2"
-                                              placeholder="Enter color description"></textarea>
-                                </div> -->
 							</div>
 
 							<div class="row mb-4">
 								<!-- Color Picker Context Trigger -->
-								<div class="col-md-6 col-sm-12" id="color-selection-container">
+								<div class="col-md-6 col-sm-12">
 									<label class="form-label fw-bold small text-dark">
 										Color Selection <span class="text-danger">*</span>
 									</label>
 
-									<div class="color-context-trigger" id="colorContextTrigger">
-										<div class="color-preview-large" id="colorPreviewLarge"
-											th:style="*{code} ? 'background-color:' + *{code} : 'background-color:#3498db'"></div>
-										<div class="color-code-display" id="colorCodeDisplay">
-											<span th:text="*{code} ?: '#3498db'">#3498db</span>
+									<!-- Wrapper for relative positioning -->
+									<div class="color-selection-wrapper">
+										<div class="color-context-trigger" id="colorContextTrigger">
+											<div class="color-preview-large" id="colorPreviewLarge"
+												th:style="*{code} ? 'background-color:' + *{code} : 'background-color:#3498db'"></div>
+											<div class="color-code-display" id="colorCodeDisplay">
+												<span th:text="*{code} ?: '#3498db'">#3498db</span>
+											</div>
+											<div class="color-context-hint">
+												<i class="fas fa-mouse-pointer me-1"></i> Click to open color
+												picker
+											</div>
 										</div>
-										<div class="color-context-hint">
-											<i class="fas fa-mouse-pointer me-1"></i> Click to open color
-											picker
+
+										<!-- Context Menu as sibling element -->
+										<div class="context-menu" id="colorContextMenu">
+											<div class="d-flex flex-column w-100 h-100 p-2">
+												<div class="overflow-auto">
+													<div class="context-menu-header">
+														<h6 class="context-menu-title">Select a Color</h6>
+														<button type="button" class="close-context"
+															onclick="closeContextMenu()">&times;</button>
+													</div>
+
+													<div class="context-category">
+														<div class="context-category-title">Primary Colors</div>
+														<div class="color-palette-context" id="primaryColorsContext">
+														</div>
+													</div>
+
+													<div class="context-category">
+														<div class="context-category-title">Warm Colors</div>
+														<div class="color-palette-context" id="warmColorsContext">
+														</div>
+													</div>
+
+													<div class="context-category">
+														<div class="context-category-title">Cool Colors</div>
+														<div class="color-palette-context" id="coolColorsContext">
+														</div>
+													</div>
+
+													<div class="context-category">
+														<div class="context-category-title">Neutral Colors</div>
+														<div class="color-palette-context" id="neutralColorsContext">
+														</div>
+													</div>
+												</div>
+
+												<div class="custom-color-section">
+													<input type="text" id="customColorInputContext"
+														class="form-control custom-color-input" placeholder="#FFFFFF">
+													<button type="button" class="btn btn-primary"
+														onclick="applyCustomColorContext()">Apply</button>
+												</div>
+
+												<div class="context-actions">
+													<button type="button" class="btn btn-secondary"
+														onclick="closeContextMenu()">Cancel</button>
+													<button type="button" class="btn btn-primary"
+														onclick="confirmContextColor()">Select</button>
+												</div>
+											</div>
 										</div>
 									</div>
+									
 									<div class="form-text text-danger small"
 										th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
 								</div>
 							</div>
-
-
 
 							<div class="row mt-4">
 								<div class="col-12 d-flex justify-content-end gap-2">
@@ -396,64 +448,12 @@
 				</div>
 			</div>
 		</div>
-		<!-- Context Menu for Color Selection -->
-		<div class="context-menu " id="colorContextMenu">
-			<div class="d-flex flex-column w-100 h-100 p-2">
-				<div class="overflow-auto">
-					<div class="context-menu-header">
-						<h6 class="context-menu-title">Select a Color</h6>
-						<button type="button" class="close-context"
-							onclick="closeContextMenu()">&times;</button>
-					</div>
-
-					<div class="context-category">
-						<div class="context-category-title">Primary Colors</div>
-						<div class="color-palette-context" id="primaryColorsContext">
-						</div>
-					</div>
-
-					<div class="context-category">
-						<div class="context-category-title">Warm Colors</div>
-						<div class="color-palette-context" id="warmColorsContext">
-						</div>
-					</div>
-
-					<div class="context-category">
-						<div class="context-category-title">Cool Colors</div>
-						<div class="color-palette-context" id="coolColorsContext">
-						</div>
-					</div>
-
-					<div class="context-category">
-						<div class="context-category-title">Neutral Colors</div>
-						<div class="color-palette-context" id="neutralColorsContext">
-						</div>
-					</div>
-				</div>
-
-				<div class="custom-color-section">
-					<input type="text" id="customColorInputContext"
-						class="form-control custom-color-input" placeholder="#FFFFFF">
-					<button type="button" class="btn btn-primary"
-						onclick="applyCustomColorContext()">Apply</button>
-				</div>
-
-				<div class="context-actions">
-					<button type="button" class="btn btn-secondary"
-						onclick="closeContextMenu()">Cancel</button>
-					<button type="button" class="btn btn-primary"
-						onclick="confirmContextColor()">Select</button>
-				</div>
-			</div>
-
-		</div>
 
 		<!-- Backdrop to close context menu when clicking outside -->
 		<div class="context-menu-backdrop" id="contextBackdrop"
 			onclick="closeContextMenu()"></div>
 
 	</div>
-
 
 	<div layout:fragment="scripts">
 		<script th:src="@{/js/color-template/index.js}"></script>

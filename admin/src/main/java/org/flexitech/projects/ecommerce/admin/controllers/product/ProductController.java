@@ -190,14 +190,15 @@ public class ProductController {
 			 * sizeTemplateService.getAllSizeTemplateByStatus(ActiveStatus.ACTIVE.getCode())
 			 * ; model.addAttribute("sizeTemplateList", sizeTemplateList);
 			 */
+			ItemDTO itemDTO = new ItemDTO();
 			if (CommonValidators.validLong(productDTO.getId()) || CommonValidators.validLong(itemId)) {
-				ItemDTO itemDTO = new ItemDTO();
+				
 				if (CommonValidators.validLong(itemId)) {
 					itemDTO = itemService.getItemById(itemId);
 				}
-				model.addAttribute("itemDTO", itemDTO);
 				model.addAttribute("itemList", itemService.getAllProductItem(productDTO.getId()));
 			}
+			model.addAttribute("itemDTO", itemDTO);
 
 		} catch (Exception e) {
 			log.error("Error loading dropdown data: {}", e.getMessage());
