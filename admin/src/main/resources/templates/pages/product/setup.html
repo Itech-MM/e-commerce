@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title
+	th:text="${productDTO.id != null} ? 'Update Product' : 'Create Product'">Product
+	Setup</title>
+<link rel="stylesheet"
+	th:href="@{/plugins/summernote/summernote-bs5.min.css}">
+</head>
+<body>
+	<div layout:fragment="content">
+
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${productDTO.id != null} ? 'Update Product' : 'Create Product'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${productDTO.id != null} ? 'Update existing product information' : 'Create new product for your store'"></p>
+		</div>
+
+		<nav>
+			<div class="nav nav-tabs mb-0" id="nav-tab" role="tablist">
+				<button class="nav-link" th:classappend="${openItemsTab?'':'active'}" id="nav-setup-tab"
+					data-bs-toggle="tab" data-bs-target="#nav-setup" type="button"
+					role="tab" aria-controls="nav-setup" aria-selected="true">
+					<i class="fas fa-edit me-2"></i>Product
+				</button>
+				<button class="nav-link" th:classappend="${openItemsTab?'active':''}" id="nav-items-tab" data-bs-toggle="tab"
+					data-bs-target="#nav-items" type="button" role="tab"
+					aria-controls="nav-items" aria-selected="false">
+					<i class="fas fa-list me-2"></i>Items
+				</button>
+			</div>
+		</nav>
+
+		<div class="tab-content" id="nav-tabContent">
+			<!-- Product Form -->
+
+			<div class="tab-pane fade " th:classappend="${openItemsTab ? '':'active show'}" id="nav-setup" role="tabpanel"
+				aria-labelledby="nav-setup-tab">
+
+				<div class="row justify-content-center">
+					<div class="col-lg-12">
+						<div class="card">
+							<div class="card-header bg-white py-3">
+								<h6 class="card-title mb-0">
+									<i class="fas fa-cube me-2 text-primary"></i> <span
+										th:text="${productDTO.id != null} ? 'Update Product' : 'Create New Product'"></span>
+								</h6>
+							</div>
+							<div class="card-body">
+								<form th:action="@{/product}" th:object="${productDTO}"
+									method="post" enctype="multipart/form-data" id="productForm"
+									class="needs-validation" novalidate>
+									<input type="hidden" th:field="*{id}">
+
+									<!-- Section 1: Basic Information -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-info-circle me-2"></i>Basic Information
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+
+									<div class="row g-3 mb-4">
+										<div class="col-md-6">
+											<label for="name" class="form-label fw-bold small text-dark">
+												Product Name (English) <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{name}" class="form-control"
+												th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+												id="name" placeholder="Enter product name" required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('name')}">
+												<span th:errors="*{name}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+										<div class="col-md-6">
+											<label for="nameMm"
+												class="form-label fw-bold small text-dark"> Product
+												Name (Myanmar) <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{nameMm}" class="form-control"
+												th:classappend="${#fields.hasErrors('nameMm')} ? 'is-invalid' : ''"
+												id="nameMm" placeholder="Enter product name in Myanmar"
+												required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('nameMm')}">
+												<span th:errors="*{nameMm}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+									</div>
+
+									<div class="row g-3 mb-4">
+										<div class="col-md-4">
+											<label for="code" class="form-label fw-bold small text-dark">
+												Product Code <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{code}" class="form-control"
+												th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+												id="code" placeholder="Enter product code" required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('code')}">
+												<span th:errors="*{code}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+										<div class="col-md-4">
+											<label for="price" class="form-label fw-bold small text-dark">
+												Price <span class="text-danger">*</span>
+											</label>
+											<div class="input-group">
+												<span class="input-group-text">MMK</span> <input
+													type="number" th:field="*{price}" class="form-control"
+													th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''"
+													id="price" placeholder="0.00" step="0.01" min="0" required>
+												<div class="invalid-feedback small"
+													th:if="${#fields.hasErrors('price')}">
+													<span th:errors="*{price}"></span>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-4">
+											<label for="sequence"
+												class="form-label fw-bold small text-dark"> Display
+												Order <span class="text-danger">*</span>
+											</label> <input type="number" th:field="*{sequence}"
+												class="form-control"
+												th:classappend="${#fields.hasErrors('sequence')} ? 'is-invalid' : ''"
+												id="sequence" placeholder="Enter sequence" min="1" value="1"
+												required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('sequence')}">
+												<span th:errors="*{sequence}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+									</div>
+
+									<!-- Section 2: Product Relationships -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-link me-2"></i>Product Relationships
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+
+									<div class="row g-3  mb-4">
+										<div class="col-md-4 mb-2">
+											<label for="brand.id"
+												class="form-label fw-bold small text-dark">Brand</label> <select
+												th:field="*{brand.id}" class="form-select" id="brand.id">
+												<option value="">Select Brand</option>
+												<option th:each="brand : ${brandList}"
+													th:value="${brand.id}" th:text="${brand.name}"></option>
+											</select>
+										</div>
+										<div class="col-md-4 mb-2">
+											<label for="productType.id"
+												class="form-label fw-bold small text-dark">Product
+												Type</label> <select th:field="*{productType.id}"
+												class="form-select" id="productType.id">
+												<option value="">Select Product Type</option>
+												<option th:each="type : ${productTypeList}"
+													th:value="${type.id}" th:text="${type.name}"></option>
+											</select>
+										</div>
+										<div class="col-md-4 mb-2">
+											<label for="productCategory.id"
+												class="form-label fw-bold small text-dark"> Category
+												<span class="text-danger">*</span>
+											</label> <select th:field="*{productCategory.id}" class="form-select"
+												th:classappend="${#fields.hasErrors('productCategory.id')} ? 'is-invalid' : ''"
+												id="productCategory.id" required>
+												<option value="">Select Category</option>
+												<th:block th:each="category : ${productCategoryList}">
+													<optgroup th:label="${category.name}">
+														<option th:value="${category.id}"
+															th:text="${'● ' + category.name}"
+															th:selected="${productDTO.productCategory != null && productDTO.productCategory.id == category.id}">
+														</option>
+														<th:block th:each="sub1 : ${category.subCategories}">
+															<option th:value="${sub1.id}"
+																th:text="${'  └─ ' + sub1.name}"
+																th:selected="${productDTO.productCategory != null && productDTO.productCategory.id == sub1.id}">
+															</option>
+															<th:block th:each="sub2 : ${sub1.subCategories}">
+																<option th:value="${sub2.id}"
+																	th:text="${'    └─ ' + sub2.name}"
+																	th:selected="${productDTO.productCategory != null && productDTO.productCategory.id == sub2.id}">
+																</option>
+															</th:block>
+														</th:block>
+													</optgroup>
+												</th:block>
+											</select>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('productCategory.id')}">
+												<span th:errors="*{productCategory.id}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+											<div class="form-text">Categories are organized in a
+												hierarchical structure</div>
+										</div>
+									</div>
+
+									<!-- Section 3: Status & Additional Info -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-cog me-2"></i>Status & Additional
+											Information
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+
+									<div class="row g-3 mb-4">
+										<div class="col-md-4">
+											<label for="status"
+												class="form-label fw-bold small text-dark"> Status <span
+												class="text-danger">*</span>
+											</label> <select th:field="*{status}" class="form-select"
+												th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''"
+												id="status" required>
+												<option value="">Select Status</option>
+												<option value="1">Active</option>
+												<option value="0">Inactive</option>
+											</select>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('status')}">
+												<span th:errors="*{status}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+										<div class="col-md-4">
+											<label for="branchCode"
+												class="form-label fw-bold small text-dark">Branch
+												Code</label> <input type="text" th:field="*{branchCode}"
+												class="form-control" id="branchCode"
+												placeholder="Enter branch code">
+										</div>
+										<div class="col-md-4">
+											<!-- Empty column for alignment -->
+										</div>
+									</div>
+
+									<!-- Section 4: Product Details -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-align-left me-2"></i>Product Details
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+
+									<div class="row g-3 mb-4">
+										<div class="col-12">
+											<label for="description"
+												class="form-label fw-bold small text-dark">Description</label>
+											<textarea th:field="*{description}"
+												class="form-control summernote-editor" id="description"
+												rows="3" placeholder="Enter detailed product description..."></textarea>
+										</div>
+									</div>
+
+									<div class="row g-3 mb-4">
+										<div class="col-12">
+											<label for="specification"
+												class="form-label fw-bold small text-dark">Specifications</label>
+											<textarea th:field="*{specification}"
+												class="form-control summernote-editor" id="specification"
+												rows="3"
+												placeholder="Enter product specifications (features, dimensions, etc.)..."></textarea>
+										</div>
+									</div>
+
+									<!-- Section 5: Product Image -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-image me-2"></i>Product Image
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+
+									<div class="col-md-6">
+										<div class="row g-3 mb-4">
+											<div class="col-md-12">
+												<label for="productImageFile"
+													class="form-label fw-bold small text-dark"> Upload
+													Product Image </label> <input type="file"
+													th:field="*{productImageFile}" class="form-control"
+													th:classappend="${#fields.hasErrors('productImageFile')} ? 'is-invalid' : ''"
+													id="productImageFile" accept="image/*">
+												<div class="invalid-feedback small"
+													th:if="${#fields.hasErrors('productImageFile')}">
+													<span th:errors="*{productImageFile}"></span>
+												</div>
+												<div class="form-text">Supported formats: JPG, PNG,
+													GIF. Max size: 5MB.</div>
+											</div>
+											<div class="col-md-12">
+												<div class="image-preview-container">
+													<label class="form-label fw-bold small text-dark">Image
+														Preview</label>
+													<div class="image-preview border rounded p-3 text-center">
+														<div th:if="${productDTO.productImage}"
+															class="current-image">
+															<img th:src="${productDTO.productImage}"
+																class="img-thumbnail mb-2"
+																style="max-height: 150px; object-fit: contain;"
+																alt="Current product image">
+															<p class="small text-muted mb-0">Current Image</p>
+														</div>
+														<div th:unless="${productDTO.productImage}"
+															class="no-image">
+															<i class="fas fa-image fa-3x text-muted mb-2"></i>
+															<p class="small text-muted mb-0">No image uploaded</p>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Section 6: Actions -->
+									<div class="row g-3">
+										<div class="col-12">
+											<div
+												class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+												<a th:href="@{/products}" class="btn btn-outline-secondary">
+													<i class="fas fa-arrow-left me-2"></i> Back to List
+												</a>
+												<button type="button" class="btn btn-outline-warning"
+													onclick="resetForm()">
+													<i class="fas fa-redo me-2"></i> Reset Form
+												</button>
+												<button type="submit" class="btn btn-primary">
+													<i class="fas fa-save me-2"></i> <span
+														th:text="${productDTO.id != null} ? 'Update Product' : 'Create Product'"></span>
+												</button>
+											</div>
+										</div>
+									</div>
+
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+
+			<!-- Items Tab -->
+			<div class="tab-pane fade" th:classappend="${openItemsTab ? 'active show':''}" id="nav-items" role="tabpanel"
+				aria-labelledby="nav-items-tab">
+				<div class="row">
+					<div class="col-lg-12">
+						<!-- Item Form Card -->
+						<div class="card mb-4">
+							<div class="card-header bg-white py-3">
+								<div class="alert alert-info mb-2">
+									<i class="fas fa-info-circle me-2"></i> Managing items for
+									product: <strong th:text="${productDTO.name}"></strong>
+								</div>
+							</div>
+							<div class="card-body accordion accordion-flush" id="accordionFlushExample">
+								<div class="accordion-item">
+									<h2 class="accordion-header" id="flush-headingOne">
+										<button th:class="'accordion-button ' + ${itemDTO.id != null || openItemForm ? '' : 'collapsed'}" type="button"
+											data-bs-toggle="collapse" data-bs-target="#flush-collapseOne"
+											aria-expanded="false" aria-controls="flush-collapseOne">
+											<i class="fas fa-plus-circle me-2 text-success"></i> <span
+												th:text="${itemDTO.id != null} ? 'Update Item' : 'Add New Item'"></span>
+										</button>
+									</h2>
+									<div id="flush-collapseOne" th:class="'accordion-collapse ' + ${itemDTO.id != null || openItemForm ? '': 'collapse'}"
+										aria-labelledby="flush-headingOne"
+										data-bs-parent="#accordionFlushExample">
+										<div class="accordion-body">
+											<div class="">
+												<form
+													th:action="@{/product/{id}/items(id=${productDTO.id})}"
+													th:object="${itemDTO}" method="post"
+													enctype="multipart/form-data" id="itemForm"
+													class="needs-validation" novalidate>
+													<input type="hidden" th:field="*{id}"> <input
+														type="hidden" th:field="*{productId}"
+														th:value="${productDTO.id}">
+
+													<!-- Section 1: Basic Information -->
+													<div class="section-header mb-4">
+														<h6 class="section-title text-success">
+															<i class="fas fa-info-circle me-2"></i>Basic Information
+														</h6>
+														<div class="section-divider"></div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<div class="col-md-6">
+															<label for="itemName"
+																class="form-label fw-bold small text-dark"> Item
+																Name (English) <span class="text-danger">*</span>
+															</label> <input type="text" th:field="*{name}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+																id="itemName" placeholder="Enter item name" required>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('name')}">
+																<span th:errors="*{name}"></span>
+															</div>
+														</div>
+														<div class="col-md-6">
+															<label for="itemNameMm"
+																class="form-label fw-bold small text-dark"> Item
+																Name (Myanmar) <span class="text-danger">*</span>
+															</label> <input type="text" th:field="*{nameMm}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('nameMm')} ? 'is-invalid' : ''"
+																id="itemNameMm" placeholder="Enter item name in Myanmar"
+																required>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('nameMm')}">
+																<span th:errors="*{nameMm}"></span>
+															</div>
+														</div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<div class="col-md-4">
+															<label for="itemCode"
+																class="form-label fw-bold small text-dark"> Item
+																Code <span class="text-danger">*</span>
+															</label> <input type="text" th:field="*{code}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+																id="itemCode" placeholder="Enter item code" required>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('code')}">
+																<span th:errors="*{code}"></span>
+															</div>
+														</div>
+														<div class="col-md-4">
+															<label for="quantity"
+																class="form-label fw-bold small text-dark">
+																Quantity <span class="text-danger">*</span>
+															</label> <input type="number" th:field="*{quantity}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid' : ''"
+																id="quantity" placeholder="0" min="0" required>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('quantity')}">
+																<span th:errors="*{quantity}"></span>
+															</div>
+														</div>
+														<div class="col-md-4">
+															<label for="itemSequence"
+																class="form-label fw-bold small text-dark">
+																Display Order <span class="text-danger">*</span>
+															</label> <input type="number" th:field="*{sequence}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('sequence')} ? 'is-invalid' : ''"
+																id="itemSequence" placeholder="Enter sequence" min="1"
+																value="1" required>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('sequence')}">
+																<span th:errors="*{sequence}"></span>
+															</div>
+														</div>
+													</div>
+
+													<!-- Section 2: Pricing -->
+													<div class="section-header mb-4">
+														<h6 class="section-title text-success">
+															<i class="fas fa-tags me-2"></i>Pricing Information
+														</h6>
+														<div class="section-divider"></div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<div class="col-md-6">
+															<label for="originalPrice"
+																class="form-label fw-bold small text-dark">
+																Original Price <span class="text-danger">*</span>
+															</label>
+															<div class="input-group">
+																<span class="input-group-text">MMK</span> <input
+																	type="number" th:field="*{originalPrice}"
+																	class="form-control"
+																	th:classappend="${#fields.hasErrors('originalPrice')} ? 'is-invalid' : ''"
+																	id="originalPrice" placeholder="0.00" step="0.01"
+																	min="0" required>
+																<div class="invalid-feedback small"
+																	th:if="${#fields.hasErrors('originalPrice')}">
+																	<span th:errors="*{originalPrice}"></span>
+																</div>
+															</div>
+														</div>
+														<div class="col-md-6">
+															<label for="sellPrice"
+																class="form-label fw-bold small text-dark"> Sell
+																Price <span class="text-danger">*</span>
+															</label>
+															<div class="input-group">
+																<span class="input-group-text">MMK</span> <input
+																	type="number" th:field="*{sellPrice}"
+																	class="form-control"
+																	th:classappend="${#fields.hasErrors('sellPrice')} ? 'is-invalid' : ''"
+																	id="sellPrice" placeholder="0.00" step="0.01" min="0"
+																	required>
+																<div class="invalid-feedback small"
+																	th:if="${#fields.hasErrors('sellPrice')}">
+																	<span th:errors="*{sellPrice}"></span>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<!-- Section 3: Status Flags -->
+													<div class="section-header mb-4">
+														<h6 class="section-title text-success">
+															<i class="fas fa-flag me-2"></i>Status Flags
+														</h6>
+														<div class="section-divider"></div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<div class="col-md-3">
+															<label for="itemStatus"
+																class="form-label fw-bold small text-dark">
+																Status <span class="text-danger">*</span>
+															</label> <select th:field="*{status}" class="form-select"
+																th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''"
+																id="itemStatus" required>
+																<option value="">Select Status</option>
+																<option value="1">Active</option>
+																<option value="0">Inactive</option>
+															</select>
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('status')}">
+																<span th:errors="*{status}"></span>
+															</div>
+														</div>
+														<div class="col-md-3">
+															<label for="newArrivalStatus"
+																class="form-label fw-bold small text-dark"> New
+																Arrival </label> <select th:field="*{newArrivalStatus}"
+																class="form-select" id="newArrivalStatus">
+																<option value="0">Disabled</option>
+																<option value="1">Enabled</option>
+															</select>
+														</div>
+														<div class="col-md-3">
+															<label for="popularStatus"
+																class="form-label fw-bold small text-dark">
+																Popular Item </label> <select th:field="*{popularStatus}"
+																class="form-select" id="popularStatus">
+																<option value="0">Disabled</option>
+																<option value="1">Enabled</option>
+															</select>
+														</div>
+														<div class="col-md-3">
+															<label for="promotionStatus"
+																class="form-label fw-bold small text-dark">
+																Promotion </label> <select th:field="*{promotionStatus}"
+																class="form-select" id="promotionStatus">
+																<option value="0">Disabled</option>
+																<option value="1">Enabled</option>
+															</select>
+														</div>
+													</div>
+
+													<!-- Section 4: Item Images -->
+													<div class="section-header mb-4">
+														<h6 class="section-title text-success">
+															<i class="fas fa-images me-2"></i>Item Images
+														</h6>
+														<div class="section-divider"></div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<!-- Default Image -->
+														<div class="col-md-6 mb-3">
+															<label for="defaultImageFile"
+																class="form-label fw-bold small text-dark">
+																Default Image <span class="text-danger">*</span>
+															</label> <input type="file" th:field="*{defaultImageFile}"
+																class="form-control"
+																th:classappend="${#fields.hasErrors('defaultImageFile')} ? 'is-invalid' : ''"
+																id="defaultImageFile" accept="image/*">
+															<div class="invalid-feedback small"
+																th:if="${#fields.hasErrors('defaultImageFile')}">
+																<span th:errors="*{defaultImageFile}"></span>
+															</div>
+															<div class="form-text">Main product image</div>
+															<div class="image-preview mt-2">
+																<img th:if="${itemDTO.defaultImage}"
+																	th:src="${itemDTO.defaultImage}" class="img-thumbnail"
+																	style="max-height: 100px;">
+																<div th:unless="${itemDTO.defaultImage}"
+																	class="text-muted small">No image selected</div>
+															</div>
+														</div>
+
+														<!-- Additional Images -->
+														<div class="col-md-6 mb-3">
+															<label for="image1File"
+																class="form-label fw-bold small text-dark">
+																Image 1 </label> <input type="file" th:field="*{image1File}"
+																class="form-control" id="image1File" accept="image/*">
+															<div class="image-preview mt-2">
+																<img th:if="${itemDTO.image1}"
+																	th:src="${itemDTO.image1}" class="img-thumbnail"
+																	style="max-height: 100px;">
+																<div th:unless="${itemDTO.image1}"
+																	class="text-muted small">No image selected</div>
+															</div>
+														</div>
+
+														<div class="col-md-6 mb-3">
+															<label for="image2File"
+																class="form-label fw-bold small text-dark">
+																Image 2 </label> <input type="file" th:field="*{image2File}"
+																class="form-control" id="image2File" accept="image/*">
+															<div class="image-preview mt-2">
+																<img th:if="${itemDTO.image2}"
+																	th:src="${itemDTO.image2}" class="img-thumbnail"
+																	style="max-height: 100px;">
+																<div th:unless="${itemDTO.image2}"
+																	class="text-muted small">No image selected</div>
+															</div>
+														</div>
+
+														<div class="col-md-6 mb-3">
+															<label for="image3File"
+																class="form-label fw-bold small text-dark">
+																Image 3 </label> <input type="file" th:field="*{image3File}"
+																class="form-control" id="image3File" accept="image/*">
+															<div class="image-preview mt-2">
+																<img th:if="${itemDTO.image3}"
+																	th:src="${itemDTO.image3}" class="img-thumbnail"
+																	style="max-height: 100px;">
+																<div th:unless="${itemDTO.image3}"
+																	class="text-muted small">No image selected</div>
+															</div>
+														</div>
+
+														<div class="col-md-6 mb-3">
+															<label for="image4File"
+																class="form-label fw-bold small text-dark">
+																Image 4 </label> <input type="file" th:field="*{image4File}"
+																class="form-control" id="image4File" accept="image/*">
+															<div class="image-preview mt-2">
+																<img th:if="${itemDTO.image4}"
+																	th:src="${itemDTO.image4}" class="img-thumbnail"
+																	style="max-height: 100px;">
+																<div th:unless="${itemDTO.image4}"
+																	class="text-muted small">No image selected</div>
+															</div>
+														</div>
+													</div>
+
+													<!-- Form Actions -->
+													<div class="row g-3">
+														<div class="col-12">
+															<div
+																class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+																
+																<a th:if="${itemDTO.id != null}" class="btn btn-outline-secondary" th:href="@{/product?(id=${productDTO.id}, openItemsTab=true, openItemForm=true)}">Cancel</a>
+																
+																<button type="button" class="btn btn-outline-warning"
+																	onclick="resetItemForm()">
+																	<i class="fas fa-redo me-2"></i> Reset Form
+																</button>
+																<button type="submit" class="btn btn-success">
+																	<i class="fas fa-save me-2"></i> <span
+																		th:text="${itemDTO.id != null} ? 'Update Item' : 'Create Item'"></span>
+																</button>
+															</div>
+														</div>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+
+						</div>
+
+						<!-- Items List Card -->
+						<div class="card">
+							<div class="card-header bg-white py-3">
+								<h6 class="card-title mb-0">
+									<i class="fas fa-list me-2 text-primary"></i> Product Items
+									List
+								</h6>
+							</div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table table-hover table-striped" id="itemsTable">
+										<thead class="table-light">
+											<tr>
+												<th>#</th>
+												<th>Image</th>
+												<th>Code</th>
+												<th>Name (EN)</th>
+												<th>Name (MM)</th>
+												<th>Quantity</th>
+												<th>Original Price</th>
+												<th>Sell Price</th>
+												<th>Status</th>
+												<th>Order</th>
+												<th>Actions</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="item, stat : ${itemList}" th:object="${item}">
+												<td th:text="${stat.count}">1</td>
+												<td><img th:if="*{defaultImage}"
+													th:src="*{defaultImage}" class="img-thumbnail"
+													style="width: 50px; height: 50px; object-fit: cover;">
+													<div th:unless="*{defaultImage}" class="text-center">
+														<i class="fas fa-image text-muted"></i>
+													</div></td>
+												<td th:text="*{code}">ITEM001</td>
+												<td th:text="*{name}">Item Name EN</td>
+												<td th:text="*{nameMm}">Item Name MM</td>
+												<td th:text="*{quantity}">10</td>
+												<td th:text="*{originalPriceDesc}">10,000 MMK</td>
+												<td th:text="*{sellPriceDesc}">8,000 MMK</td>
+												<td><span th:if="*{status} == 1"
+													class="badge bg-success">Active</span> <span
+													th:unless="*{status} == 1" class="badge bg-secondary">Inactive</span>
+												</td>
+												<td th:text="*{sequence}">1</td>
+												<td>
+													<div class="btn-group btn-group-sm">
+														<a
+															th:href="@{/product/{productId}/items/{itemId}/edit(productId=${productDTO.id}, itemId=*{id})}"
+															class="btn btn-outline-primary btn-sm"> <i
+															class="fas fa-edit"></i>
+														</a> <a
+															th:href="@{/product/{productId}/items/{itemId}/delete(productId=${productDTO.id}, itemId=*{id})}"
+															class="btn btn-outline-danger btn-sm"
+															onclick="return confirm('Are you sure you want to delete this item?')">
+															<i class="fas fa-trash"></i>
+														</a>
+													</div>
+												</td>
+											</tr>
+											<tr th:unless="${itemList != null and !itemList.empty}">
+												<td colspan="11" class="text-center text-muted py-4"><i
+													class="fas fa-inbox fa-2x mb-2"></i> <br> No items
+													found for this product</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
+		<script>
+        $(document).ready(function() {
+            // Initialize Summernote
+            $('.summernote-editor').summernote({
+                height: 250,
+                minHeight: 150,
+                maxHeight: 500,
+                focus: false,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'clear']],
+                    ['fontname', ['fontname']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'hr']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                fontNames: [
+                    'Arial', 'Arial Black', 'Comic Sans MS', 
+                    'Courier New', 'Helvetica', 'Impact', 
+                    'Tahoma', 'Times New Roman', 'Verdana', 
+                    'Myanmar Text', 'Pyidaungsu'
+                ],
+                fontSizes: ['8', '9', '10', '11', '12', '14', '16', '18', '24', '36'],
+                styleTags: ['p', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+            });
+
+            const descriptionContent = document.getElementById('description')?.value;
+            const specificationContent = document.getElementById('specification')?.value;
+            
+            if (descriptionContent) {
+                $('#description').summernote('code', descriptionContent);
+            }
+            
+            if (specificationContent) {
+                $('#specification').summernote('code', specificationContent);
+            }
+
+            const productImageFile = document.getElementById('productImageFile');
+            if (productImageFile) {
+                productImageFile.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    const previewContainer = document.querySelector('.image-preview');
+                    
+                    if (file) {
+                        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                        if (!validTypes.includes(file.type)) {
+                            alert('Please select a valid image file (JPEG, PNG, GIF)');
+                            this.value = '';
+                            return;
+                        }
+                        
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('File size must be less than 5MB');
+                            this.value = '';
+                            return;
+                        }
+                        
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewContainer.innerHTML = `
+                                <img src="${e.target.result}" class="img-thumbnail mb-2" style="max-height: 150px; object-fit: contain;" alt="New product image">
+                                <p class="small text-muted mb-0">New Image Preview</p>
+                            `;
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        previewContainer.innerHTML = `
+                            <i class="fas fa-image fa-3x text-muted mb-2"></i>
+                            <p class="small text-muted mb-0">No image uploaded</p>
+                        `;
+                    }
+                });
+            }
+
+            function resetProductForm() {
+                if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
+                    window.resetForm('productForm');
+                    
+                    $('.summernote-editor').summernote('reset');
+                    
+                    $('#productForm select').each(function() {
+                        $(this).prop('selectedIndex', 0);
+                    });
+                }
+            }
+
+            window.resetProductForm = resetProductForm;
+        });
+    </script>
+	</div>
+</body>
+</html>

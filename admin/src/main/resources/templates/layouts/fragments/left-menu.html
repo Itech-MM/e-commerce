@@ -3,7 +3,7 @@
 <body>
 	<th:block th:fragment="left-menu">
 		<aside class="sidebar">
-			<div class="sidebar-header p-3 border-bottom">
+			<div class="sidebar-header p-3 border-bottom sticky-top">
 				<h5 class="mb-0">
 					<i class="fas fa-cube me-2"></i>Admin Panel
 				</h5>
@@ -34,6 +34,23 @@
                     </a> -->
 					</div>
 				</div>
+				
+				<!-- Product -->
+				<div class="product-menu">
+					<a class="nav-link dropdown-toggle"
+						data-bs-toggle="collapse" href="#productSubmenu" role="button"
+						aria-expanded="false" aria-controls="productSubmenu"> <i
+						class="fas fa-cubes"></i> Products
+					</a>
+					<div class="collapse sub-menu" id="productSubmenu">
+
+						<a class="nav-link" th:href="@{/product}"> <i
+							class="fas fa-cog"></i> Setup
+						</a> <a class="nav-link" th:href="@{/products}"> <i
+							class="fas fa-search"></i> Search
+						</a>
+					</div>
+				</div>
 
 				<!-- Master Data Menu -->
 				<div class="master-data-menu">
@@ -52,7 +69,7 @@
 							<i class="fas fa-sitemap"></i> Product Category
 						</a> <a class="nav-link" th:href="@{/color-templates}"> <i
 							class="fas fa-palette"></i> Color Template
-						</a> <a class="nav-link" th:href="@{/size-templates}"> <i
+						</a> <a class="nav-link" th:href="@{/size-template}"> <i
 							class="fas fa-ruler-combined"></i> Size Template
 						</a>
 					</div>

@@ -28,6 +28,8 @@ public class ProductCategoryDTO extends CommonDTO{
 	private Long parentId;
 	private List<ProductCategoryDTO> subCategories = new ArrayList<ProductCategoryDTO>();
 	
+	private Long sizeTemplateId;
+	
 	private MultipartFile iconImageFile;
 	
 	public ProductCategoryDTO(ProductCategory pc) {
@@ -42,6 +44,8 @@ public class ProductCategoryDTO extends CommonDTO{
 		if(CommonValidators.isValidObject(pc.getParent())) {
 			this.parentId = pc.getParent().getId();
 		}
-		
+		if(CommonValidators.isValidObject(pc.getSizeTemplate())) {
+			this.sizeTemplateId = pc.getSizeTemplate().getId();
+		}
 	}
 }

@@ -25,12 +25,13 @@ public class CommonUtils {
 			return 0;
 		}
 	}
-	
+
 	public static Integer convertNumberToInteger(Number value) {
-		if(value == null) return 0;
+		if (value == null)
+			return 0;
 		return value.intValue();
 	}
-	
+
 	public static String UnicodeToZawgyi(String value) {
 		if (value != null) {
 
@@ -69,23 +70,15 @@ public class CommonUtils {
 	}
 
 	public static String analyseReportContent(String string) {
-		if(string == null) return "";
-		if(isUnicode(string)) {
+		if (string == null)
+			return "";
+		if (isUnicode(string)) {
 			return UnicodeToZawgyi(string);
 		}
 		return string;
 	}
-	
-	public static String getWeightDesc(Double weight, Number perKgValue, String postfix) {
-		
-		if(weight == null) return "0";
-		
-		if(!CommonValidators.isValidObject(perKgValue)) {
-			return formatNumber(weight) + " " + postfix;
-		}
-		
-		Double finalWeight = weight * perKgValue.doubleValue();
-		
-		return formatNumber(finalWeight) + " " + postfix;
+
+	public static <T> T getDefaultValue(T v, T defaultValue) {
+		return CommonValidators.isValidObject(v) ? v : defaultValue;
 	}
 }

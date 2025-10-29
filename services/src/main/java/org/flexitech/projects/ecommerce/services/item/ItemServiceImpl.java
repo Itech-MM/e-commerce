@@ -1,0 +1,144 @@
+package org.flexitech.projects.ecommerce.services.item;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
+import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
+import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
+import org.flexitech.projects.ecommerce.persistence.entities.user.User;
+import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
+import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.persistence.EntityNotFoundException;
+
+@Service
+public class ItemServiceImpl implements ItemService {
+
+	private final AuthenticationService authService;
+	private final ItemRepository itemRepository;
+	private final ProductRepository productRepository;
+	private final ImageUtils imageUtils;
+
+	public ItemServiceImpl(ProductRepository productRepository, ItemRepository itemRepository, ImageUtils imageUtils,
+			AuthenticationService authService) {
+		this.authService = authService;
+		this.itemRepository = itemRepository;
+		this.productRepository = productRepository;
+		this.imageUtils = imageUtils;
+	}
+
+	@Override
+	public ItemDTO manageItem(ItemDTO dto) throws Exception {
+		Item item;
+		User user = authService.getLoggedInUser();
+		Date current = new Date();
+
+		if (CommonValidators.validLong(dto.getId())) {
+			// Update existing item
+			item = itemRepository.findById(dto.getId())
+					.orElseThrow(() -> new Exception("Item not found with id: " + dto.getId()));
+			item.setUpdatedBy(user);
+			item.setUpdatedTime(current);
+		} else {
+			// Create new item
+			item = new Item();
+			item.setCreatedBy(user);
+			item.setCreatedTime(current);
+		}
+
+		// Basic fields
+		item.setName(dto.getName());
+		item.setNameMm(dto.getNameMm());
+		item.setCode(dto.getCode());
+		item.setQuantity(dto.getQuantity());
+		item.setStatus(dto.getStatus());
+		item.setSequence(dto.getSequence());
+
+		item.setOriginalPrice(dto.getOriginalPrice());
+		item.setSellPrice(dto.getSellPrice());
+
+		item.setNewArrivalStatus(dto.getNewArrivalStatus());
+		item.setPopularStatus(dto.getPopularStatus());
+		item.setPromotionStatus(dto.getPromotionStatus());
+
+		// Product relation
+		if (CommonValidators.validLong(dto.getProductId())) {
+			Product product = productRepository.findById(dto.getProductId())
+					.orElseThrow(() -> new Exception("Product not found with id: " + dto.getProductId()));
+			item.setProduct(product);
+		} else {
+			item.setProduct(null);
+		}
+
+		// Save item first to ensure it has an ID
+		Item savedItem = itemRepository.save(item);
+
+		// Handle images
+		handleImageUpload(dto.getDefaultImageFile(), savedItem.getDefaultImage(), savedItem, "setDefaultImage");
+		handleImageUpload(dto.getImage1File(), savedItem.getImage1(), savedItem, "setImage1");
+		handleImageUpload(dto.getImage2File(), savedItem.getImage2(), savedItem, "setImage2");
+		handleImageUpload(dto.getImage3File(), savedItem.getImage3(), savedItem, "setImage3");
+		handleImageUpload(dto.getImage4File(), savedItem.getImage4(), savedItem, "setImage4");
+
+		savedItem = itemRepository.save(savedItem);
+		return new ItemDTO(savedItem);
+	}
+
+	private void handleImageUpload(MultipartFile file, String existingPath, Item item,
+			String setterMethod) throws Exception {
+		if (CommonValidators.validateFile(file)) {
+			if (CommonValidators.validString(existingPath)) {
+				imageUtils.deleteImage(existingPath);
+			}
+			String uploadedPath = imageUtils.uploadImage(file, "items", item.getId());
+			Item.class.getMethod(setterMethod, String.class).invoke(item, uploadedPath);
+		}
+	}
+
+	@Override
+	public List<ItemDTO> getAllProductItem(Long productId) {
+		List<Item> items = itemRepository.findByProduct_Id(productId);
+		List<ItemDTO> dtoList = new ArrayList<>();
+		for (Item i : items) {
+			dtoList.add(new ItemDTO(i));
+		}
+		return dtoList;
+	}
+
+	@Override
+	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO) {
+		// TODO: implement search later
+		return null;
+	}
+
+	@Override
+	public void deleteItem(Long id) throws Exception {
+		Item item = itemRepository.findById(id)
+				.orElseThrow(() -> new Exception("Item not found with id: " + id));
+
+		// Delete images
+		imageUtils.deleteImage(item.getDefaultImage());
+		imageUtils.deleteImage(item.getImage1());
+		imageUtils.deleteImage(item.getImage2());
+		imageUtils.deleteImage(item.getImage3());
+		imageUtils.deleteImage(item.getImage4());
+
+		itemRepository.delete(item);
+	}
+
+	@Override
+	public ItemDTO getItemById(Long id) throws Exception {
+		Item item = this.itemRepository.findById(id)
+				.orElseThrow(()-> new EntityNotFoundException("Item doesn't exist!"));
+		return new ItemDTO(item);
+	}
+}

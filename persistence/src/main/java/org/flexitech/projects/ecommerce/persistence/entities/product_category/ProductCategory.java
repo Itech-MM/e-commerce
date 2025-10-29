@@ -2,6 +2,7 @@ package org.flexitech.projects.ecommerce.persistence.entities.product_category;
 
 import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
+import org.flexitech.projects.ecommerce.persistence.entities.size.SizeTemplate;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -26,4 +27,7 @@ public class ProductCategory extends BasedEntity{
     @JoinColumn(name = "parent_id")
     private ProductCategory parent;
 	
+	@ManyToOne
+	@JoinColumn(name = "size_template_id")
+	private SizeTemplate sizeTemplate;
 }

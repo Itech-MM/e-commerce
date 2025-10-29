@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
-import org.flexitech.projects.ecommerce.dto.CommonSearchDTO;
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.user.UserDTO;
 import org.flexitech.projects.ecommerce.dto.user.UserSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.role.Role;
@@ -14,7 +14,7 @@ import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.role.RoleRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.user.UserRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
-import org.flexitech.projects.ecommerce.services.specifications.UserSpecification;
+import org.flexitech.projects.ecommerce.services.specifications.user.UserSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -79,7 +79,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public CommonSearchDTO<UserDTO> searchUsers(UserSearchDTO searchDTO, Pageable pageable) throws Exception {
+	public SearchResultDTO<UserDTO> searchUsers(UserSearchDTO searchDTO, Pageable pageable) throws Exception {
 		try {
 			Specification<User> spec = UserSpecification.withSearchCriteria(searchDTO);
 
@@ -99,8 +99,8 @@ public class UserServiceImpl implements UserService {
 		return false;
 	}
 
-	private CommonSearchDTO<UserDTO> convertToCommonSearchDTO(Page<User> userPage) {
-		CommonSearchDTO<UserDTO> result = new CommonSearchDTO<>();
+	private SearchResultDTO<UserDTO> convertToCommonSearchDTO(Page<User> userPage) {
+		SearchResultDTO<UserDTO> result = new SearchResultDTO<>();
 
 		result.setPageNo(userPage.getNumber());
 		result.setLimit(userPage.getSize());

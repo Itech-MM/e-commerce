@@ -39,7 +39,7 @@ public class SecurityConfig {
 		            ).permitAll()
 					.anyRequest().authenticated())
 				.formLogin(form -> form.loginPage("/login")
-						.usernameParameter("phoneNumber").defaultSuccessUrl("/", true).permitAll())
+						.usernameParameter("phoneNumber").defaultSuccessUrl("/").permitAll())
 				.logout(LogoutConfigurer::permitAll);
 
 		return http.build();

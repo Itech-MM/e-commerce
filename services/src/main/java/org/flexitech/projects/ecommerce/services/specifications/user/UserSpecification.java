@@ -1,4 +1,4 @@
-package org.flexitech.projects.ecommerce.services.specifications;
+package org.flexitech.projects.ecommerce.services.specifications.user;
 
 import java.util.ArrayList;
 import java.util.List;

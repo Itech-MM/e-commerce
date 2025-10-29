@@ -29,7 +29,7 @@ public class ProductCategoryApiController {
     @GetMapping("/tree")
     public ResponseEntity<List<ProductCategoryDTO>> getCategoryTree() {
         try {
-            List<ProductCategoryDTO> categoryTree = categoryService.getCategoryTree();
+            List<ProductCategoryDTO> categoryTree = categoryService.getCategoryTree(null);
             return ResponseEntity.ok(categoryTree);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

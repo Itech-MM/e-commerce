@@ -12,7 +12,7 @@ public interface ProductCategoryService {
 	
 	boolean deteleteProductCategory(Long id) throws Exception;
 	
-	public List<ProductCategoryDTO> getCategoryTree();
+	public List<ProductCategoryDTO> getCategoryTree(Integer status);
 	public void updateCategoryStatus(Long id, Integer status);
 	
 	

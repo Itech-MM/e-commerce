@@ -9,4 +9,9 @@ public class TableNames {
     public static final String PRODUCT_CATEGORY_TBL = "product_categories";
     
     public static final String COLOR_TEMPLATE_TBL = "color_templates";
+    public static final String SIZE_TEMPLATE_TBL = "size_templates";
+    public static final String SIZE_TEMPLATE_ITEM_TBL = "size_template_items";
+    
+    public static final String PRODUCT_TBL = "products";
+    public static final String ITEM_TBL = "items";
 }

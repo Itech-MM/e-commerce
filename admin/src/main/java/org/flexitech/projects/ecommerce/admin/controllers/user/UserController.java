@@ -6,7 +6,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
-import org.flexitech.projects.ecommerce.dto.CommonSearchDTO;
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.user.UserDTO;
 import org.flexitech.projects.ecommerce.dto.user.UserSearchDTO;
 import org.flexitech.projects.ecommerce.services.role.RoleService;
@@ -98,7 +98,7 @@ public class UserController {
 
 	@PostMapping("/users/search")
 	@ResponseBody
-	public CommonSearchDTO<UserDTO> searchUsersAjax(@RequestBody UserSearchDTO searchDTO,
+	public SearchResultDTO<UserDTO> searchUsersAjax(@RequestBody UserSearchDTO searchDTO,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
 		try {
 			Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
@@ -106,7 +106,7 @@ public class UserController {
 		} catch (Exception e) {
 			log.error("Error searching users: {}", e.getMessage());
 			// Return empty result on error
-			CommonSearchDTO<UserDTO> emptyResult = new CommonSearchDTO<>();
+			SearchResultDTO<UserDTO> emptyResult = new SearchResultDTO<>();
 			emptyResult.setResults(new ArrayList<>());
 			emptyResult.setTotalRecords(0);
 			emptyResult.setTotalPage(0);

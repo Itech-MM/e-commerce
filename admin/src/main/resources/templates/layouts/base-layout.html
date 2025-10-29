@@ -56,6 +56,11 @@
 	<script>
 		$(document).ready(
 				function() {
+					// Content animation - slide up from bottom
+					setTimeout(function() {
+						$('.content-wrapper').addClass('animate-in');
+					}, 300);
+					
 					// Mobile sidebar toggle
 					$('#sidebarToggle').click(function() {
 						$('.sidebar').toggleClass('show');
@@ -116,10 +121,10 @@
 	</script>
 
 	<script th:src="@{/js/script.js}"></script>
-
+	<script th:src="@{/js/validation.js}"></script>
 
 	<div layout:fragment="scripts"></div>
-
+	
 	
 	<script th:inline="javascript">
    document.addEventListener('DOMContentLoaded', function() {

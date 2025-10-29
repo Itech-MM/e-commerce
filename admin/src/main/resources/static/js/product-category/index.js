@@ -139,7 +139,7 @@ function renderCategoriesTree(categories, parentElement = $('#categoriesTree'), 
                                 
                                 <div class="btn-group">
                                     <button class="btn btn-sm btn-success" onclick="openAddSubModal(${category.id})" title="Add Sub-category">
-                                        <i class="fas fa-plus me-1"></i>Add Child
+                                        <i class="fas fa-plus"></i>
                                     </button>
                                     <button class="btn btn-sm btn-primary" onclick="openEditModal(${category.id})" title="Edit">
                                         <i class="fas fa-edit"></i>
@@ -245,6 +245,12 @@ function openEditModal(categoryId) {
 	$('#sequence').val(category.sequence);
 	$('#status').val(category.status);
 	$('#parentId').val(category.parentId || '');
+	if(category.sizeTemplateId){
+		$('#sizeTemplateId').val(category.sizeTemplateId);
+	}else{
+		$('#sizeTemplateId').val(-1);
+	}
+	
 
 	if (category.iconImage) {
 		$('#previewImage').attr('src', category.iconImage);

@@ -1,0 +1,15 @@
+package org.flexitech.projects.ecommerce.services.item;
+
+import java.util.List;
+
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
+import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+
+public interface ItemService {
+	ItemDTO manageItem(ItemDTO dto) throws Exception;
+	ItemDTO getItemById(Long id) throws Exception;
+	List<ItemDTO> getAllProductItem(Long productId);
+	SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO);
+	void deleteItem(Long id) throws Exception;
+}

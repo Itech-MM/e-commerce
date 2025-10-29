@@ -5,6 +5,8 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 
+import org.springframework.web.multipart.MultipartFile;
+
 public class CommonValidators {
 	
 	
@@ -81,6 +83,10 @@ public class CommonValidators {
 		}
 
 		return false;
+	}
+	
+	public static boolean validateFile(MultipartFile file) {
+		return file != null && !file.isEmpty();
 	}
 
 }
