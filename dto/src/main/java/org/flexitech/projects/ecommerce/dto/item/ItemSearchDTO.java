@@ -9,6 +9,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ItemSearchDTO extends CommonSearchDTO{
+public class ItemSearchDTO extends CommonSearchDTO {
 	private String name;
+	private String code;
+	private Long productId;
+	private Integer newArrivalStatus;
+	private Integer popularStatus;
+	private Integer promotionStatus;
+	private Integer status;
 }

@@ -199,10 +199,8 @@ function clearForm() {
 	showToast('Form cleared', 'info');
 }
 
-// Add showToast function if it doesn't exist
 if (typeof showToast === 'undefined') {
 	function showToast(message, type) {
-		// Create a simple toast notification
 		const toast = $('<div class="alert alert-' + (type === 'error' ? 'danger' : type) + ' alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999;">' +
 			'<i class="fas ' + (type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle') + ' me-2"></i>' +
 			message +
@@ -211,7 +209,6 @@ if (typeof showToast === 'undefined') {
 
 		$('body').append(toast);
 
-		// Auto remove after 3 seconds
 		setTimeout(function() {
 			toast.alert('close');
 		}, 3000);

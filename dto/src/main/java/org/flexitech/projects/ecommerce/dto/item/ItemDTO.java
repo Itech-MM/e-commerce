@@ -7,7 +7,6 @@ import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
-import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.AllArgsConstructor;

@@ -3,18 +3,27 @@ package org.flexitech.projects.ecommerce.services.item;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.specifications.item.ItemSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -116,8 +125,34 @@ public class ItemServiceImpl implements ItemService {
 
 	@Override
 	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO) {
-		// TODO: implement search later
-		return null;
+		
+		Specification<Item> specification = ItemSpecification.searchItems(searchDTO);
+		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0)
+	            ? searchDTO.getPageNo() - 1
+	            : 0;
+
+	    int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0)
+	            ? searchDTO.getLimit()
+	            : CommonConstants.ROW_PER_PAGE;
+
+	    Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
+
+	    Page<Item> pageResult = itemRepository.findAll(specification, pageable);
+	    
+	    List<ItemDTO> dtoList = pageResult.getContent().stream()
+	            .map(ItemDTO::new)
+	            .collect(Collectors.toList());
+
+	    SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
+	    result.setPageNo(pageNo + 1);
+	    result.setLimit(limit);
+	    result.setTotalRecords((int) pageResult.getTotalElements());
+	    result.setTotalPage(pageResult.getTotalPages());
+	    result.setResults(dtoList);
+	    result.setPageCount(dtoList.size());
+	    result.setHasNextPage(pageResult.hasNext());
+
+	    return result;
 	}
 
 	@Override

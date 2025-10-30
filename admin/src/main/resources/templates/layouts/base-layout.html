@@ -43,6 +43,8 @@
 		<!-- Mobile Overlay -->
 		<div class="overlay" id="overlay"></div>
 	</div>
+	
+	<div layout:fragment="modals"></div>
 
 	<!-- Toast Notification -->
 	<div th:if="${!#strings.isEmpty(errorMsg)}" class="toast-container">
@@ -119,6 +121,8 @@
 					}, 5000);
 				});
 	</script>
+
+	
 
 	<script th:src="@{/js/script.js}"></script>
 	<script th:src="@{/js/validation.js}"></script>

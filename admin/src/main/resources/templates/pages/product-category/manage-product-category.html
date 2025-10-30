@@ -236,6 +236,13 @@
         </div> -->
 
 
+
+
+
+	</div>
+
+	<div layout:fragment="modals">
+
 		<!-- Category Modal -->
 		<div class="modal fade" id="categoryModal" tabindex="-1"
 			aria-hidden="true">
@@ -301,14 +308,15 @@
 								</div>
 								<div class="col-md-6">
 									<label for="status" class="form-label">Size Template</label> <select
-											class="form-select" id="sizeTemplateId" name="sizeTemplateId">
-											<option value="-1">-- Size Template --</option>
-											<option th:each="size : ${sizeTemplateList}"
-												th:value="${size.id}" th:text="${size.name}">
-											</option>
-										</select>
-										<span th:if="${#lists.isEmpty(sizeTemplateList)}" class="form-text">No size template <a th:href="@{/size-template}">add new</a> ?</span>
-										
+										class="form-select" id="sizeTemplateId" name="sizeTemplateId">
+										<option value="-1">-- Size Template --</option>
+										<option th:each="size : ${sizeTemplateList}"
+											th:value="${size.id}" th:text="${size.name}"></option>
+									</select> <span th:if="${#lists.isEmpty(sizeTemplateList)}"
+										class="form-text">No size template <a
+										th:href="@{/size-template}">add new</a> ?
+									</span>
+
 								</div>
 							</div>
 
@@ -357,10 +365,7 @@
 				</div>
 			</div>
 		</div>
-
-
 	</div>
-
 
 
 	<div layout:fragment="scripts">
