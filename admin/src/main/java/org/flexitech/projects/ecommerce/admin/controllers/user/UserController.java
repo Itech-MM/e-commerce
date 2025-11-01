@@ -114,6 +114,19 @@ public class UserController {
 			return emptyResult;
 		}
 	}
+	
+	@PostMapping("/users/delete")
+	public String deleteProduct(@RequestParam Long id, RedirectAttributes redirectAttributes) {
+		try {
+			userService.deleteUser(id);
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "User deleted successfully!");
+		} catch (Exception e) {
+			log.error("Error deleting product: {}", ExceptionUtils.getStackTrace(e));
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
+		}
+
+		return "redirect:/users";
+	}
 
 	
 	private void commonSetupModel(Model model, UserDTO userDTO) {

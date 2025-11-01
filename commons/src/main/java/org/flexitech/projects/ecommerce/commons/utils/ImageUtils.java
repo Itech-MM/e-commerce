@@ -25,6 +25,9 @@ public class ImageUtils {
     @Value("${image.context.path}")
     private String imageContextPath;
     
+    @Value("${server.servlet.context-path}")
+    private String applicationContextPath;
+    
     private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
         "image/jpeg", "image/png", "image/gif", "image/webp"
     );
@@ -140,6 +143,6 @@ public class ImageUtils {
         if (relativePath == null || relativePath.trim().isEmpty()) {
             return null;
         }
-        return imageContextPath + relativePath;
+        return applicationContextPath + relativePath;
     }
 }

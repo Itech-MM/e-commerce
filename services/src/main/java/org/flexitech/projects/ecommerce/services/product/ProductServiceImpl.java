@@ -129,49 +129,44 @@ public class ProductServiceImpl implements ProductService {
 			savedProduct = this.productRepository.save(savedProduct);
 		}
 
-		return new ProductDTO(savedProduct);
+		return resolvedImagePath(savedProduct);
 	}
 
 	@Override
 	public ProductDTO getProductById(Long id) throws Exception {
 		Product product = productRepository.findById(id)
 				.orElseThrow(() -> new Exception("Product not found with id: " + id));
-		return new ProductDTO(product);
+		return resolvedImagePath(product);
 	}
 
 	@Override
 	public SearchResultDTO<ProductDTO> searchProduct(ProductSearchDTO searchDTO) throws Exception {
 
-	    Specification<Product> specification = ProductSpecification.searchProducts(searchDTO);
+		Specification<Product> specification = ProductSpecification.searchProducts(searchDTO);
 
-	    int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0)
-	            ? searchDTO.getPageNo() - 1
-	            : 0;
+		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
 
-	    int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0)
-	            ? searchDTO.getLimit()
-	            : CommonConstants.ROW_PER_PAGE;
+		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
+				: CommonConstants.ROW_PER_PAGE;
 
-	    Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
+		Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
 
-	    Page<Product> pageResult = productRepository.findAll(specification, pageable);
+		Page<Product> pageResult = productRepository.findAll(specification, pageable);
 
-	    List<ProductDTO> dtoList = pageResult.getContent().stream()
-	            .map(ProductDTO::new)
-	            .collect(Collectors.toList());
+		List<ProductDTO> dtoList = pageResult.getContent().stream().map(p -> resolvedImagePath(p))
+				.collect(Collectors.toList());
 
-	    SearchResultDTO<ProductDTO> result = new SearchResultDTO<>();
-	    result.setPageNo(pageNo + 1);
-	    result.setLimit(limit);
-	    result.setTotalRecords((int) pageResult.getTotalElements());
-	    result.setTotalPage(pageResult.getTotalPages());
-	    result.setResults(dtoList);
-	    result.setPageCount(dtoList.size());
-	    result.setHasNextPage(pageResult.hasNext());
+		SearchResultDTO<ProductDTO> result = new SearchResultDTO<>();
+		result.setPageNo(pageNo + 1);
+		result.setLimit(limit);
+		result.setTotalRecords((int) pageResult.getTotalElements());
+		result.setTotalPage(pageResult.getTotalPages());
+		result.setResults(dtoList);
+		result.setPageCount(dtoList.size());
+		result.setHasNextPage(pageResult.hasNext());
 
-	    return result;
+		return result;
 	}
-
 
 	@Override
 	public void deleteProduct(Long id) throws Exception {
@@ -183,14 +178,24 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public void validateProductDTO(ProductDTO productDTO, BindingResult bindingResult) {
-		if(CommonValidators.validString(productDTO.getName()) && productRepository.existsByNameIgnoringId(productDTO.getName(), productDTO.getId())) {
+		if (CommonValidators.validString(productDTO.getName())
+				&& productRepository.existsByNameIgnoringId(productDTO.getName(), productDTO.getId())) {
 			bindingResult.rejectValue("name", "Unique.productDTO.name");
 		}
-		if(CommonValidators.validString(productDTO.getNameMm()) && productRepository.existsByNameMmIgnoringId(productDTO.getNameMm(), productDTO.getId())) {
+		if (CommonValidators.validString(productDTO.getNameMm())
+				&& productRepository.existsByNameMmIgnoringId(productDTO.getNameMm(), productDTO.getId())) {
 			bindingResult.rejectValue("nameMm", "Unique.productDTO.nameMm");
 		}
-		if(CommonValidators.validString(productDTO.getCode()) && productRepository.existsByCodeIgnoringId(productDTO.getCode(), productDTO.getId())) {
+		if (CommonValidators.validString(productDTO.getCode())
+				&& productRepository.existsByCodeIgnoringId(productDTO.getCode(), productDTO.getId())) {
 			bindingResult.rejectValue("code", "Unique.productDTO.code");
 		}
+	}
+
+	private ProductDTO resolvedImagePath(Product p) {
+
+		ProductDTO pp = new ProductDTO(p);
+		pp.setProductImage(imageUtils.getImageUrl(pp.getProductImage()));
+		return pp;
 	}
 }

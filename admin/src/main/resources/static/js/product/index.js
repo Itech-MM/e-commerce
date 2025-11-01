@@ -42,7 +42,7 @@ function searchProducts(page) {
     };
 
     currentRequest = $.ajax({
-        url: '/products/search',
+        url: CONTEXT_PATH +'products/search',
         type: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(searchData),
@@ -93,7 +93,7 @@ function updateTable(products) {
                     <td>${escapeHtml(product.createdTime || '-')}</td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <a href="/product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
+                            <a href="${CONTEXT_PATH}product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
                             <button class="btn btn-outline-danger" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')"><i class="fas fa-trash"></i></button>
                         </div>
                     </td>

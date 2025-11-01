@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.handlers;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.persistence.entities.role.Role;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.role.RoleRepository;
@@ -48,8 +49,9 @@ public class DeploymentHandler {
 		if(!CommonValidators.validList(users)) {
 			User user = new User();
 			user.setName("Admin");
-			user.setPhoneNumber("123456");
+			user.setPhoneNumber("09883360492");
 			user.setPassword(passwordEncoder.encode("123456"));
+			user.setStatus(ActiveStatus.ACTIVE.getCode());
 			user.setRole(admin);
 			user.setStatus(1);
 			

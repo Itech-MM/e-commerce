@@ -99,7 +99,7 @@ public class ItemServiceImpl implements ItemService {
 		handleImageUpload(dto.getImage4File(), savedItem.getImage4(), savedItem, "setImage4");
 
 		savedItem = itemRepository.save(savedItem);
-		return new ItemDTO(savedItem);
+		return resolveImagePath(savedItem);
 	}
 
 	private void handleImageUpload(MultipartFile file, String existingPath, Item item,
@@ -140,7 +140,7 @@ public class ItemServiceImpl implements ItemService {
 	    Page<Item> pageResult = itemRepository.findAll(specification, pageable);
 	    
 	    List<ItemDTO> dtoList = pageResult.getContent().stream()
-	            .map(ItemDTO::new)
+	            .map(i-> resolveImagePath(i))
 	            .collect(Collectors.toList());
 
 	    SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
@@ -175,5 +175,15 @@ public class ItemServiceImpl implements ItemService {
 		Item item = this.itemRepository.findById(id)
 				.orElseThrow(()-> new EntityNotFoundException("Item doesn't exist!"));
 		return new ItemDTO(item);
+	}
+	
+	private ItemDTO resolveImagePath(Item it) {
+		ItemDTO i = new ItemDTO(it);
+		i.setDefaultImage(imageUtils.getImageUrl(i.getDefaultImage()));
+		i.setImage1(imageUtils.getImageUrl(i.getImage1()));
+		i.setImage2(imageUtils.getImageUrl(i.getImage2()));
+		i.setImage3(imageUtils.getImageUrl(i.getImage3()));
+		i.setImage4(imageUtils.getImageUrl(i.getImage4()));
+		return i;
 	}
 }

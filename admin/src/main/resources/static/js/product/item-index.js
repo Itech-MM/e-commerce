@@ -63,7 +63,7 @@ function loadItems(page) {
     const payload = buildSearchPayload(page);
 
     currentRequest = $.ajax({
-        url: '/products/items/search',
+        url: CONTEXT_PATH +'products/items/search',
         type: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(payload),

@@ -50,7 +50,7 @@ function loadCategories() {
 	$('#emptyState').hide();
 
 	$.ajax({
-		url: '/api/categories/tree',
+		url: CONTEXT_PATH +'api/categories/tree',
 		type: 'GET',
 		success: function(data) {
 			categories = data;
@@ -298,7 +298,7 @@ function handleFormSubmit(e) {
 	spinner.show();
 
 	$.ajax({
-		url: '/api/categories',
+		url: CONTEXT_PATH +'api/categories',
 		type: 'POST',
 		data: formData,
 		processData: false,
@@ -322,7 +322,7 @@ function handleFormSubmit(e) {
 
 function deleteCategory(categoryId) {
 	$.ajax({
-		url: '/api/categories/' + categoryId,
+		url: CONTEXT_PATH +'api/categories/' + categoryId,
 		type: 'DELETE',
 		success: function(response) {
 			if (deleteModal) {

@@ -89,7 +89,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 			saved = this.productCategoryRepository.save(saved);
 		}
 
-		return new ProductCategoryDTO(saved);
+		return resolveImagePath(saved);
 	}
 
 	/**
@@ -146,7 +146,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 	 * Recursive DTO builder
 	 */
 	private ProductCategoryDTO buildRecursiveCategoryDTO(ProductCategory category) {
-		ProductCategoryDTO dto = new ProductCategoryDTO(category);
+		ProductCategoryDTO dto = resolveImagePath(category);
 
 		List<ProductCategory> children = productCategoryRepository.findByParent(category);
 		if (children != null && !children.isEmpty()) {
@@ -163,7 +163,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 	}
 
 	private ProductCategoryDTO convertToDTOWithChildren(ProductCategory category, Integer status) {
-		ProductCategoryDTO dto = new ProductCategoryDTO(category);
+		ProductCategoryDTO dto = resolveImagePath(category);
 
 		// Get children recursively
 		List<ProductCategory> children = productCategoryRepository.findByParentAndStatusOrNull(category, status);
@@ -180,5 +180,11 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 				.orElseThrow(() -> new EntityNotFoundException("Category not found"));
 		category.setStatus(status);
 		productCategoryRepository.save(category);
+	}
+	
+	private ProductCategoryDTO resolveImagePath(ProductCategory pt) {
+		ProductCategoryDTO p = new ProductCategoryDTO(pt);
+		p.setIconImage(imageUtils.getImageUrl(p.getIconImage()));
+		return p;
 	}
 }

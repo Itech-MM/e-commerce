@@ -8,7 +8,7 @@
 <link rel="stylesheet"
 	th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
 <link rel="stylesheet" th:href="@{/plugins/fontawesome/css/all.min.css}">
-
+ <link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
 <link rel="stylesheet" th:href="@{/css/root.css}">
 </head>
 <body class="pastel-gradient">
@@ -54,10 +54,14 @@
 	<!-- Scripts -->
 	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
+	<input type="hidden" id="context-path" th:value="@{/}">
 	<script>
+	var CONTEXT_PATH = "";
 		$(document).ready(
 				function() {
+					// Application Context Path
+					CONTEXT_PATH = $("#context-path").val();
+					console.log("context path: " + CONTEXT_PATH)
 					// Content animation - slide up from bottom
 					setTimeout(function() {
 						$('.content-wrapper').addClass('animate-in');

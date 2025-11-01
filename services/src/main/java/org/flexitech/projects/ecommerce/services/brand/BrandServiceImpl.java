@@ -68,19 +68,19 @@ public class BrandServiceImpl implements BrandService {
         }
         
         Brand savedBrand = brandRepository.save(brand);
-        return new BrandDTO(savedBrand);
+        return resolvedImagePath(savedBrand);
     }
 
 	@Override
 	public BrandDTO getBrandById(Long id) throws Exception {
 		Brand brand = this.brandRepository.findById(id)
 				.orElseThrow(()-> new EntityNotFoundException("Brand doesn't exist!"));
-		return new BrandDTO(brand);
+		return resolvedImagePath(brand);
 	}
 
 	@Override
 	public List<BrandDTO> getBrandsByStatus(Integer status) throws Exception {
-		return this.brandRepository.findByStatusOrNull(status).stream().map(BrandDTO::new).collect(Collectors.toList());
+		return this.brandRepository.findByStatusOrNull(status).stream().map(b-> resolvedImagePath(b)).collect(Collectors.toList());
 	}
 
 	@Override
@@ -89,5 +89,12 @@ public class BrandServiceImpl implements BrandService {
 				.orElseThrow(()-> new EntityNotFoundException("Brand doesn't exist!"));
 		this.brandRepository.delete(brand);
 		return false;
+	}
+	
+	private BrandDTO resolvedImagePath(Brand b) {
+		
+		BrandDTO bb = new BrandDTO(b);
+		bb.setLogoImage(imageUtils.getImageUrl(bb.getLogoImage()));
+		return bb;
 	}
 }

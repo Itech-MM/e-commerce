@@ -68,19 +68,19 @@ public class ProductTypeServiceImpl implements ProductTypeService {
         }
         
         ProductType savedProductType = productTypeRepository.save(brand);
-        return new ProductTypeDTO(savedProductType);
+        return resolvedImagePath(savedProductType);
     }
 
 	@Override
 	public ProductTypeDTO getProductTypeById(Long id) throws Exception {
 		ProductType brand = this.productTypeRepository.findById(id)
 				.orElseThrow(()-> new EntityNotFoundException("ProductType doesn't exist!"));
-		return new ProductTypeDTO(brand);
+		return resolvedImagePath(brand);
 	}
 
 	@Override
 	public List<ProductTypeDTO> getProductTypesByStatus(Integer status) throws Exception {
-		return this.productTypeRepository.findByStatusOrNull(status).stream().map(ProductTypeDTO::new).collect(Collectors.toList());
+		return this.productTypeRepository.findByStatusOrNull(status).stream().map(p-> resolvedImagePath(p)).collect(Collectors.toList());
 	}
 
 	@Override
@@ -89,5 +89,11 @@ public class ProductTypeServiceImpl implements ProductTypeService {
 				.orElseThrow(()-> new EntityNotFoundException("ProductType doesn't exist!"));
 		this.productTypeRepository.delete(brand);
 		return false;
+	}
+	
+	private ProductTypeDTO resolvedImagePath(ProductType pt) {
+		ProductTypeDTO p = new ProductTypeDTO(pt);
+		p.setIconImage(imageUtils.getImageUrl(p.getIconImage()));
+		return p;
 	}
 }
