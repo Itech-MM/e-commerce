@@ -18,13 +18,14 @@ import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
 import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryDTO;
 import org.flexitech.projects.ecommerce.dto.product_type.ProductTypeDTO;
 import org.flexitech.projects.ecommerce.dto.size.SizeTemplateDTO;
+import org.flexitech.projects.ecommerce.dto.size.SizeTemplateItemDTO;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.color.ColorTemplateService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product.ProductService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.product_type.ProductTypeService;
-import org.flexitech.projects.ecommerce.services.size.SizeTemplateService;
+import org.flexitech.projects.ecommerce.services.size.SizeTemplateItemService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -50,26 +51,28 @@ public class ProductController {
 	private final ProductTypeService productTypeService;
 	private final ProductCategoryService productCategoryService;
 	private final ColorTemplateService colorTemplateService;
-	private final SizeTemplateService sizeTemplateService;
+	private final SizeTemplateItemService sizeTemplateItemService;
 	private final ItemService itemService;
 
 	public ProductController(ProductService productService, BrandService brandService,
 			ProductTypeService productTypeService, ProductCategoryService productCategoryService,
-			ColorTemplateService colorTemplateService, SizeTemplateService sizeTemplateService,
-			ItemService itemService) {
+			ColorTemplateService colorTemplateService, ItemService itemService,
+			SizeTemplateItemService sizeTemplateItemService) {
 		this.productService = productService;
 		this.brandService = brandService;
 		this.productTypeService = productTypeService;
 		this.productCategoryService = productCategoryService;
 		this.colorTemplateService = colorTemplateService;
-		this.sizeTemplateService = sizeTemplateService;
+		this.sizeTemplateItemService = sizeTemplateItemService;
 		this.itemService = itemService;
 	}
 
 	@GetMapping("/product")
-	public String productSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request, @RequestParam(required = false) Boolean openItemsTab, @RequestParam(required = false) Boolean openItemForm) {
+	public String productSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request,
+			@RequestParam(required = false) Boolean openItemsTab,
+			@RequestParam(required = false) Boolean openItemForm) {
 		ProductDTO product = new ProductDTO();
-		
+
 		if (CommonValidators.validLong(id)) {
 			try {
 				product = productService.getProductById(id);
@@ -89,7 +92,6 @@ public class ProductController {
 			}
 		}
 
-		
 		return "pages/product/setup";
 	}
 
@@ -161,7 +163,8 @@ public class ProductController {
 		return "redirect:/products";
 	}
 
-	private void commonModel(Model model, ProductDTO productDTO, Long itemId, Boolean openItemsTab, Boolean openItemForm) {
+	private void commonModel(Model model, ProductDTO productDTO, Long itemId, Boolean openItemsTab,
+			Boolean openItemForm) {
 		model.addAttribute("productDTO", productDTO);
 		model.addAttribute("statusList", ActiveStatus.getAll());
 
@@ -177,22 +180,22 @@ public class ProductController {
 					.getCategoryTree(ActiveStatus.ACTIVE.getCode());
 			model.addAttribute("productCategoryList", productCategoryList);
 
-			/*
-			 * List<ColorTemplateDTO> colorTemplateList =
-			 * colorTemplateService.getAllByStatus(ActiveStatus.ACTIVE.getCode());
-			 * model.addAttribute("colorTemplateList", colorTemplateList);
-			 */
-			/*
-			 * List<SizeTemplateDTO> sizeTemplateList =
-			 * sizeTemplateService.getAllSizeTemplateByStatus(ActiveStatus.ACTIVE.getCode())
-			 * ; model.addAttribute("sizeTemplateList", sizeTemplateList);
-			 */
 			ItemDTO itemDTO = new ItemDTO();
 			if (CommonValidators.validLong(productDTO.getId()) || CommonValidators.validLong(itemId)) {
-				
+				List<ColorTemplateDTO> colorTemplateList = colorTemplateService
+						.getAllByStatus(ActiveStatus.ACTIVE.getCode());
+				model.addAttribute("colorTemplateList", colorTemplateList);
+				List<SizeTemplateItemDTO> sizeTemplateItemList = new ArrayList<SizeTemplateItemDTO>();
+
 				if (CommonValidators.validLong(itemId)) {
 					itemDTO = itemService.getItemById(itemId);
 				}
+
+				if (productDTO.getProductCategory() != null && CommonValidators.validLong(productDTO.getProductCategory().getId())) {
+					sizeTemplateItemList = this.sizeTemplateItemService.getAllSizeTemplateItemByTemplateAndStatus(
+							productDTO.getProductCategory().getSizeTemplateId(), ActiveStatus.ACTIVE.getCode());
+				}
+				model.addAttribute("sizeTemplateItemList", sizeTemplateItemList);
 				model.addAttribute("itemList", itemService.getAllProductItem(productDTO.getId()));
 			}
 			model.addAttribute("itemDTO", itemDTO);

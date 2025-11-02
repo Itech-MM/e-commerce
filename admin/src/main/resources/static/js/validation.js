@@ -279,7 +279,7 @@ class FormValidator {
         if (!file || !file.type.startsWith('image/')) return;
         
         // Find preview container
-        const previewContainer = input.closest('.row').querySelector('.image-preview') || 
+        const previewContainer = input.closest('.img-container').querySelector('.image-preview') || 
                                 input.parentElement.nextElementSibling?.querySelector('.image-preview');
         
         if (!previewContainer) return;

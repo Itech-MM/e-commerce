@@ -394,7 +394,6 @@
 														type="hidden" th:field="*{productId}"
 														th:value="${productDTO.id}">
 
-													<!-- Section 1: Basic Information -->
 													<div class="section-header mb-4">
 														<h6 class="section-title text-success">
 															<i class="fas fa-info-circle me-2"></i>Basic Information
@@ -475,7 +474,6 @@
 														</div>
 													</div>
 
-													<!-- Section 2: Pricing -->
 													<div class="section-header mb-4">
 														<h6 class="section-title text-success">
 															<i class="fas fa-tags me-2"></i>Pricing Information
@@ -522,7 +520,6 @@
 														</div>
 													</div>
 
-													<!-- Section 3: Status Flags -->
 													<div class="section-header mb-4">
 														<h6 class="section-title text-success">
 															<i class="fas fa-flag me-2"></i>Status Flags
@@ -576,7 +573,38 @@
 														</div>
 													</div>
 
-													<!-- Section 4: Item Images -->
+													<div class="section-header mb-4">
+														<h6 class="section-title text-success">
+															<i class="fas fa-layer-group me-2"></i>Template
+														</h6>
+														<div class="section-divider"></div>
+													</div>
+
+													<div class="row g-3 mb-4">
+														<div class="col-md-3">
+															<label for="colorTemplateId"
+																class="form-label fw-bold small text-dark">
+																Product Color Template </label> <select
+																th:field="*{colorTemplateId}" class="form-select"
+																id="colorTemplateId">
+																<option value="">Select Color Template</option>
+																<option th:each="product:${colorTemplateList}"
+																	th:value="${product.id}" th:text="${product.name}"></option>
+
+															</select>
+														</div>
+														<div class="col-md-3">
+															<label for="sizeTemplateItemId"
+																class="form-label fw-bold small text-dark"> Size
+																Template </label> <select th:field="*{sizeTemplateItemId}"
+																class="form-select" id="sizeTemplateItemId">
+																<option value="">Select Size Template</option>
+																<option th:each="product:${sizeTemplateItemList}"
+																	th:value="${product.id}" th:text="${product.name}"></option>
+															</select>
+														</div>
+													</div>
+
 													<div class="section-header mb-4">
 														<h6 class="section-title text-success">
 															<i class="fas fa-images me-2"></i>Item Images
@@ -586,7 +614,7 @@
 
 													<div class="row g-3 mb-4">
 														<!-- Default Image -->
-														<div class="col-md-6 mb-3">
+														<div class="col-md-6 mb-3 img-container">
 															<label for="defaultImageFile"
 																class="form-label fw-bold small text-dark">
 																Default Image <span class="text-danger">*</span>
@@ -608,8 +636,7 @@
 															</div>
 														</div>
 
-														<!-- Additional Images -->
-														<div class="col-md-6 mb-3">
+														<div class="col-md-6 mb-3 img-container">
 															<label for="image1File"
 																class="form-label fw-bold small text-dark">
 																Image 1 </label> <input type="file" th:field="*{image1File}"
@@ -623,7 +650,7 @@
 															</div>
 														</div>
 
-														<div class="col-md-6 mb-3">
+														<div class="col-md-6 mb-3 img-container">
 															<label for="image2File"
 																class="form-label fw-bold small text-dark">
 																Image 2 </label> <input type="file" th:field="*{image2File}"
@@ -637,7 +664,7 @@
 															</div>
 														</div>
 
-														<div class="col-md-6 mb-3">
+														<div class="col-md-6 mb-3 img-container">
 															<label for="image3File"
 																class="form-label fw-bold small text-dark">
 																Image 3 </label> <input type="file" th:field="*{image3File}"
@@ -651,7 +678,7 @@
 															</div>
 														</div>
 
-														<div class="col-md-6 mb-3">
+														<div class="col-md-6 mb-3 img-container">
 															<label for="image4File"
 																class="form-label fw-bold small text-dark">
 																Image 4 </label> <input type="file" th:field="*{image4File}"

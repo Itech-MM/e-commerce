@@ -55,7 +55,7 @@ function searchProducts(page) {
             currentRequest = null;
         },
         error: function(xhr, status, error) {
-            showError('Error: ' + (xhr.responseJSON?.message || error));
+            showToast('Error: ' + (xhr.responseJSON?.message || error), "error");
             isLoading = false;
             currentRequest = null;
             showLoading(false);
@@ -141,12 +141,9 @@ function showLoading(show) {
     $('#tableContainer').toggleClass('d-none', show);
 }
 
-function showError(msg) {
-    alert(msg); // simple alert, can replace with toast
-}
 
 function deleteProduct(id, name) {
-	$("#deleteModalForm").attr("action", `/product/delete?id=${id}`);
+	$("#deleteModalForm").attr("action", `${CONTEXT_PATH}product/delete?id=${id}`);
 	$("#deleteProductName").text(name);
 	$('#deleteProductModal').modal('show');
 }

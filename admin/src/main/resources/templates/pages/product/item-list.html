@@ -42,7 +42,7 @@
 						<!-- Product -->
 						<div class="col-md-3">
 							<label class="form-label fw-bold small text-dark">Product</label>
-							<select th:field="*{productId}" class="form-select">
+							<select th:field="*{productId}" class="form-select search-select2">
 								<option value="">All Products</option>
 								<option th:each="product:${productList}"
 									th:value="${product.id}" th:text="${product.name}"></option>

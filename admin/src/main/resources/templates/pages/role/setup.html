@@ -164,15 +164,7 @@
             showToast('Form cleared', 'info');
         }
 
-        function showToast(message, type = 'info') {
-            const toast = $(`
-                <div class="toast-message-container ${type === 'error' ? 'bg-danger' : type === 'success' ? 'bg-success' : 'bg-info'} text-white">
-                    ${message}
-                </div>
-            `);
-            $('.toast-container').html(toast).fadeIn();
-            setTimeout(() => $('.toast-container').fadeOut(), 3000);
-        }
+       
     </script>
 </div>
 </body>

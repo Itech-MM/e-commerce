@@ -350,16 +350,7 @@
             }
 
             function showError(message) {
-                const toast = $(`
-                    <div class="toast-message-container bg-danger text-white">
-                        <i class="fas fa-exclamation-circle me-2"></i>
-                        ${message}
-                    </div>
-                `);
-                $('.toast-container').html(toast).fadeIn();
-                setTimeout(() => {
-                    $('.toast-container').fadeOut();
-                }, 5000);
+                showToast(message, 'error')
             }
 
             function editUser(userId) {

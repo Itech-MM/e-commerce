@@ -37,7 +37,7 @@ public class ItemController {
 			@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
 
 		redirectAttributes.addFlashAttribute("itemDTO", itemDTO);
-
+		itemService.validateItemDTO(itemDTO, result);
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute(BindingResult.MODEL_KEY_PREFIX + "itemDTO", result);
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE,

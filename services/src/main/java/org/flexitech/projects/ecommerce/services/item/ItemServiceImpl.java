@@ -12,11 +12,15 @@ import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.color.ColorTemplate;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
+import org.flexitech.projects.ecommerce.persistence.entities.size.SizeTemplateItem;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
+import org.flexitech.projects.ecommerce.persistence.repositories.color.ColorTemplateRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.size.SizeTemplateItemRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.flexitech.projects.ecommerce.services.specifications.item.ItemSpecification;
 import org.springframework.data.domain.Page;
@@ -25,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -36,13 +41,17 @@ public class ItemServiceImpl implements ItemService {
 	private final ItemRepository itemRepository;
 	private final ProductRepository productRepository;
 	private final ImageUtils imageUtils;
+	private final ColorTemplateRepository colorTemplateRepository;
+	private final SizeTemplateItemRepository sizeTemplateItemRepository;
 
 	public ItemServiceImpl(ProductRepository productRepository, ItemRepository itemRepository, ImageUtils imageUtils,
-			AuthenticationService authService) {
+			AuthenticationService authService, SizeTemplateItemRepository sizeTemplateItemRepository, ColorTemplateRepository colorTemplateRepository) {
 		this.authService = authService;
 		this.itemRepository = itemRepository;
 		this.productRepository = productRepository;
 		this.imageUtils = imageUtils;
+		this.colorTemplateRepository = colorTemplateRepository;
+		this.sizeTemplateItemRepository = sizeTemplateItemRepository;
 	}
 
 	@Override
@@ -86,6 +95,22 @@ public class ItemServiceImpl implements ItemService {
 			item.setProduct(product);
 		} else {
 			item.setProduct(null);
+		}
+		
+		if(CommonValidators.validLong(dto.getColorTemplateId())) {
+			ColorTemplate color = colorTemplateRepository.findById(dto.getColorTemplateId())
+					.orElseThrow(()-> new Exception("Color template not found with id: " + dto.getColorTemplateId()));
+			item.setColor(color);
+		}else {
+			item.setColor(null);
+		}
+		
+		if(CommonValidators.validLong(dto.getSizeTemplateItemId())) {
+			SizeTemplateItem size = sizeTemplateItemRepository.findById(dto.getSizeTemplateItemId())
+					.orElseThrow(()-> new Exception("Size not found with id: " + dto.getSizeTemplateItemId()));
+			item.setSize(size);
+		}else {
+			item.setSize(null);
 		}
 
 		// Save item first to ensure it has an ID
@@ -174,7 +199,7 @@ public class ItemServiceImpl implements ItemService {
 	public ItemDTO getItemById(Long id) throws Exception {
 		Item item = this.itemRepository.findById(id)
 				.orElseThrow(()-> new EntityNotFoundException("Item doesn't exist!"));
-		return new ItemDTO(item);
+		return resolveImagePath(item);
 	}
 	
 	private ItemDTO resolveImagePath(Item it) {
@@ -185,5 +210,21 @@ public class ItemServiceImpl implements ItemService {
 		i.setImage3(imageUtils.getImageUrl(i.getImage3()));
 		i.setImage4(imageUtils.getImageUrl(i.getImage4()));
 		return i;
+	}
+
+	@Override
+	public void validateItemDTO(ItemDTO itemDTO, BindingResult result) {
+		if (CommonValidators.validString(itemDTO.getName())
+				&& itemRepository.existsByNameIgnoringId(itemDTO.getName(), itemDTO.getId())) {
+			result.rejectValue("name", "Unique.itemDTO.name");
+		}
+		if (CommonValidators.validString(itemDTO.getNameMm())
+				&& itemRepository.existsByNameMmIgnoringId(itemDTO.getNameMm(), itemDTO.getId())) {
+			result.rejectValue("nameMm", "Unique.itemDTO.nameMm");
+		}
+		if (CommonValidators.validString(itemDTO.getCode())
+				&& itemRepository.existsByCodeIgnoringId(itemDTO.getCode(), itemDTO.getId())) {
+			result.rejectValue("code", "Unique.itemDTO.code");
+		}
 	}
 }

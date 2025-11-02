@@ -30,7 +30,10 @@ public class Product extends BasedEntity{
 	private String productImage;
 	private Integer sequence;
 	private Integer status;
+	@Column(columnDefinition = "TEXT", nullable = true)
 	private String description;
+
+	@Column(columnDefinition = "TEXT", nullable = true)
 	private String specification;
 	
 	@Column(name = "price")

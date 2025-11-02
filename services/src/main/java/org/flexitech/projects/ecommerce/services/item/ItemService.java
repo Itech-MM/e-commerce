@@ -5,6 +5,7 @@ import java.util.List;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+import org.springframework.validation.BindingResult;
 
 public interface ItemService {
 	ItemDTO manageItem(ItemDTO dto) throws Exception;
@@ -12,4 +13,6 @@ public interface ItemService {
 	List<ItemDTO> getAllProductItem(Long productId);
 	SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO);
 	void deleteItem(Long id) throws Exception;
+	
+	void validateItemDTO(ItemDTO itemDTO, BindingResult result);
 }

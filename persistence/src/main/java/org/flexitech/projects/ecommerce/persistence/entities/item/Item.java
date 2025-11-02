@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 
 import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
+import org.flexitech.projects.ecommerce.persistence.entities.color.ColorTemplate;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
+import org.flexitech.projects.ecommerce.persistence.entities.size.SizeTemplateItem;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -48,4 +50,12 @@ public class Item extends BasedEntity{
 	@ManyToOne
 	@JoinColumn(name = "product_id")
 	private Product product;
+	
+	@ManyToOne
+	@JoinColumn(name = "color_id")
+	private ColorTemplate color;
+	
+	@ManyToOne
+	@JoinColumn(name = "size_id")
+	private SizeTemplateItem size;
 }
