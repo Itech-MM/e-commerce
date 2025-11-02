@@ -42,9 +42,7 @@ public class ItemController {
 			redirectAttributes.addFlashAttribute(BindingResult.MODEL_KEY_PREFIX + "itemDTO", result);
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE,
 					"Please check all fields in the item form!");
-			redirectAttributes.addFlashAttribute("openItemsTab", true);
-			redirectAttributes.addFlashAttribute("openItemForm", true);
-			return "redirect:/product?id=" + id;
+			return "redirect:/product?id=" + id + "&openItemsTab=true&openItemForm=true";
 		}
 
 		try {
@@ -63,7 +61,7 @@ public class ItemController {
 			redirectAttributes.addFlashAttribute("openItemForm", true);
 		}
 
-		return "redirect:/product?id=" + id;
+		return "redirect:/product?id=" + id+ "&openItemsTab=true&openItemForm=false";
 	}
 
 	@GetMapping("/product/{productId}/items/{itemId}/edit")
@@ -78,7 +76,7 @@ public class ItemController {
 			log.error("Error fetching item for edit: {}", ExceptionUtils.getStackTrace(e));
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, "Error loading item for edit");
 		}
-		return "redirect:/product?id=" + productId;
+		return "redirect:/product?id=" + productId + "&openItemsTab=true&openItemForm=true";
 	}
 
 	@GetMapping("/products/items")
@@ -116,7 +114,7 @@ public class ItemController {
 					"Error deleting item: " + e.getMessage());
 			redirectAttributes.addFlashAttribute("openItemsTab", true);
 		}
-		return "redirect:/product?id=" + productId;
+		return "redirect:/product?id=" + productId + "&openItemsTab=true&openItemForm=false";
 	}
 
 }

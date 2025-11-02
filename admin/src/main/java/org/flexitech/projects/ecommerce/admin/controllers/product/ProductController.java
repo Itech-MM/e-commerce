@@ -69,9 +69,7 @@ public class ProductController {
 	@GetMapping("/product")
 	public String productSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request, @RequestParam(required = false) Boolean openItemsTab, @RequestParam(required = false) Boolean openItemForm) {
 		ProductDTO product = new ProductDTO();
-		model.addAttribute("openItemsTab", CommonUtils.getDefaultValue(openItemsTab, false));
-		model.addAttribute("openItemForm", CommonUtils.getDefaultValue(openItemForm, false));
-
+		
 		if (CommonValidators.validLong(id)) {
 			try {
 				product = productService.getProductById(id);
@@ -80,12 +78,11 @@ public class ProductController {
 				model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
 			}
 		}
-		commonModel(model, product, null);
+		commonModel(model, product, null, openItemsTab, openItemForm);
 		Map<String, ?> inputFlashMap = RequestContextUtils.getInputFlashMap(request);
 		if (inputFlashMap != null) {
 			inputFlashMap.forEach(model::addAttribute);
 
-			// Handle BindingResult from flash attributes
 			if (inputFlashMap.containsKey(BindingResult.MODEL_KEY_PREFIX + "itemDTO")) {
 				model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "itemDTO",
 						inputFlashMap.get(BindingResult.MODEL_KEY_PREFIX + "itemDTO"));
@@ -103,7 +100,7 @@ public class ProductController {
 		this.productService.validateProductDTO(productDTO, result);
 
 		if (result.hasErrors()) {
-			commonModel(model, productDTO, null);
+			commonModel(model, productDTO, null, false, false);
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, "Please check all fields!");
 			return "pages/product/setup";
 		}
@@ -124,7 +121,7 @@ public class ProductController {
 		} catch (Exception e) {
 			log.error("Error saving product: {}", ExceptionUtils.getStackTrace(e));
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
-			commonModel(model, productDTO, null);
+			commonModel(model, productDTO, null, false, false);
 			return "pages/product/setup";
 		}
 	}
@@ -164,7 +161,7 @@ public class ProductController {
 		return "redirect:/products";
 	}
 
-	private void commonModel(Model model, ProductDTO productDTO, Long itemId) {
+	private void commonModel(Model model, ProductDTO productDTO, Long itemId, Boolean openItemsTab, Boolean openItemForm) {
 		model.addAttribute("productDTO", productDTO);
 		model.addAttribute("statusList", ActiveStatus.getAll());
 
@@ -199,6 +196,8 @@ public class ProductController {
 				model.addAttribute("itemList", itemService.getAllProductItem(productDTO.getId()));
 			}
 			model.addAttribute("itemDTO", itemDTO);
+			model.addAttribute("openItemsTab", CommonUtils.getDefaultValue(openItemsTab, false));
+			model.addAttribute("openItemForm", CommonUtils.getDefaultValue(openItemForm, false));
 
 		} catch (Exception e) {
 			log.error("Error loading dropdown data: {}", e.getMessage());

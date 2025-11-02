@@ -118,7 +118,7 @@ public class ItemServiceImpl implements ItemService {
 		List<Item> items = itemRepository.findByProduct_Id(productId);
 		List<ItemDTO> dtoList = new ArrayList<>();
 		for (Item i : items) {
-			dtoList.add(new ItemDTO(i));
+			dtoList.add(resolveImagePath(i));
 		}
 		return dtoList;
 	}

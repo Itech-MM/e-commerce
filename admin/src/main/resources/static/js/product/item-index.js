@@ -143,7 +143,7 @@ function renderTable(items, requestedPage, pageNoFromServer) {
                 <td>${statusHtml}</td>
                 <td>
                     <div class="btn-group btn-group-sm">
-                        <a href="/product/${item.productId ?? (item.product?.id ?? '')}/items/${item.id}/edit" class="btn btn-outline-primary btn-sm">
+                        <a href="${CONTEXT_PATH}product/${item.productId ?? (item.product?.id ?? '')}/items/${item.id}/edit" class="btn btn-outline-primary btn-sm">
                             <i class="fas fa-edit"></i>
                         </a>
                         <button type="button" class="btn btn-outline-danger btn-sm"
