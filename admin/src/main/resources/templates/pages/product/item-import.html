@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
+<head>
+    <title>Product Data Import</title>
+    
+    <!-- Additional CSS for this page -->
+    <style>
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #0d6efd;
+            background-color: #e7f1ff;
+        }
+        .upload-area.dragover {
+            border-color: #0d6efd;
+            background-color: #e7f1ff;
+        }
+        .file-info {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .progress {
+            height: 8px;
+        }
+        .error-row {
+            background-color: #f8d7da;
+        }
+        .success-row {
+            background-color: #d1edff;
+        }
+        .import-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+        }
+    </style>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800">Product Data Import</h1>
+        <p class="text-muted mb-0">Import product data using Excel files and associated images in ZIP format</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${warningMessage}" class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${warningMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Left Column - Import Form -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-import me-2"></i>
+                        Import Files
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Import Steps -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="step-icon">1</div>
+                            <div>
+                                <h6 class="mb-1">Upload Excel File</h6>
+                                <p class="text-muted mb-0">Upload your product data in Excel format</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="step-icon">2</div>
+                            <div>
+                                <h6 class="mb-1">Upload Image ZIP</h6>
+                                <p class="text-muted mb-0">Upload images in a ZIP file matching Excel file names</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="step-icon">3</div>
+                            <div>
+                                <h6 class="mb-1">Process & Import</h6>
+                                <p class="text-muted mb-0">System will validate and import your data</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import Form -->
+                    <form id="importForm" th:action="@{/products/item-import}" 
+                          method="post" enctype="multipart/form-data" novalidate>
+                        
+                        <!-- Excel File Upload -->
+                        <div class="mb-4">
+                            <label for="excelFile" class="form-label fw-semibold">
+                                <i class="fas fa-file-excel text-success me-2"></i>
+                                Excel File *
+                            </label>
+                            <div class="upload-area" id="excelUploadArea">
+                                <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+                                <h5>Drop your Excel file here or click to browse</h5>
+                                <p class="text-muted">Supported formats: .xlsx, .xls (Max: 10MB)</p>
+                                <input type="file" class="form-control d-none" id="excelFile" 
+                                       name="excelFile" accept=".xlsx,.xls" required>
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('excelFile').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Browse Files
+                                </button>
+                                <div id="excelFileInfo" class="file-info d-none"></div>
+                            </div>
+                        </div>
+
+                        <!-- ZIP File Upload -->
+                        <div class="mb-4">
+                            <label for="imageZipFile" class="form-label fw-semibold">
+                                <i class="fas fa-file-archive text-warning me-2"></i>
+                                Image ZIP File *
+                            </label>
+                            <div class="upload-area" id="zipUploadArea">
+                                <i class="fas fa-file-archive fa-3x text-warning mb-3"></i>
+                                <h5>Drop your ZIP file here or click to browse</h5>
+                                <p class="text-muted">Contains product images (Max: 50MB)</p>
+                                <input type="file" class="form-control d-none" id="imageZipFile" 
+                                       name="imageZipFile" accept=".zip" required>
+                                <button type="button" class="btn btn-outline-warning" onclick="document.getElementById('imageZipFile').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Browse Files
+                                </button>
+                                <div id="zipFileInfo" class="file-info d-none"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-outline-secondary me-md-2" id="validateBtn">
+                                <i class="fas fa-check me-2"></i>Validate Files
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="importBtn" disabled>
+                                <i class="fas fa-upload me-2"></i>Start Import
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-download fa-2x text-primary mb-3"></i>
+                            <h6>Download Template</h6>
+                            <p class="text-muted small">Get the Excel template with proper format</p>
+                            <a th:href="@{/products/item-import/download-template}" 
+                               class="btn btn-outline-primary btn-sm">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-images fa-2x text-success mb-3"></i>
+                            <h6>Sample Images</h6>
+                            <p class="text-muted small">Download sample image structure</p>
+                            <a th:href="@{/products/item-import/download-sample/ZIP}" 
+                               class="btn btn-outline-success btn-sm">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="fas fa-book fa-2x text-info mb-3"></i>
+                            <h6>Import Guide</h6>
+                            <p class="text-muted small">Complete import instructions</p>
+                            <a th:href="@{/products/item-import/download-sample/GUIDE}" 
+                               class="btn btn-outline-info btn-sm">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Import Results -->
+            <div th:if="${importResult}" class="card mb-4">
+                <div class="card-header" 
+                     th:classappend="${importResult.statusCode == 1 ? 'bg-success text-white' : 
+                                     importResult.statusCode == 2? 'bg-warning text-white' : 'bg-danger text-white'}">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Import Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h4 th:text="${importResult.totalCount}" class="text-primary mb-0">0</h4>
+                                <small class="text-muted">Total</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h4 th:text="${importResult.successCount}" class="text-success mb-0">0</h4>
+                                <small class="text-muted">Success</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-2">
+                                <h4 th:text="${importResult.errorCount}" class="text-danger mb-0">0</h4>
+                                <small class="text-muted">Errors</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div th:if="${importResult.totalCount > 0}" class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Success Rate</small>
+                            <small th:text="${#numbers.formatDecimal((importResult.successCount / importResult.totalCount) * 100, 1, 1) + '%'}">0%</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" 
+                                 th:classappend="${importResult.statusCode == 1 ? 'bg-success' : 
+                                                 importResult.statusCode == 2 ? 'bg-warning' : 'bg-danger'}"
+                                 th:style="'width: ' + ${(importResult.successCount / importResult.totalCount) * 100 + '%;'}"
+                                 role="progressbar">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error List -->
+                    <div th:if="${importResult.errorCount > 0}">
+                        <h6 class="mb-3">Errors Found:</h6>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <div th:each="error : ${importResult.errorList}" class="alert alert-danger py-2 mb-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>Row <span th:text="${error.rowNumber}">0</span>:</strong>
+                                        <span th:text="${error.field}">field</span> - 
+                                        <span th:text="${error.errorMessage}">message</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-sm w-100 mt-2" 
+                                onclick="downloadErrorReport()">
+                            <i class="fas fa-download me-2"></i>Download Error Report
+                        </button>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div th:if="${importResult.errorCount == 0 && importResult.successCount > 0}" 
+                         class="alert alert-success text-center">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h6 class="mb-1">Import Completed Successfully!</h6>
+                        <p class="mb-0" th:text="${importResult.successCount} + ' items imported'"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Import Statistics -->
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Import Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="statisticsContent">
+                        <!-- Statistics will be loaded via AJAX -->
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Loading statistics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Scripts for this page -->
+<div layout:fragment="scripts">
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFileUpload('excelFile', 'excelUploadArea', 'excelFileInfo');
+            initializeFileUpload('imageZipFile', 'zipUploadArea', 'zipFileInfo');
+            loadStatistics();
+        });
+
+        function initializeFileUpload(inputId, dropAreaId, infoDivId) {
+            const fileInput = document.getElementById(inputId);
+            const dropArea = document.getElementById(dropAreaId);
+            const fileInfo = document.getElementById(infoDivId);
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                dropArea.classList.add('dragover');
+            }
+
+            function unhighlight() {
+                dropArea.classList.remove('dragover');
+            }
+
+            dropArea.addEventListener('drop', handleDrop, false);
+            fileInput.addEventListener('change', handleFileSelect, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                fileInput.files = files;
+                handleFileSelect();
+            }
+
+            function handleFileSelect() {
+                const files = fileInput.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    fileInfo.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file me-2"></i>
+                                <strong>${file.name}</strong>
+                                <br>
+                                <small class="text-muted">${formatFileSize(file.size)}</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFile('${inputId}', '${infoDivId}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    fileInfo.classList.remove('d-none');
+                    validateFiles();
+                }
+            }
+        }
+
+        function clearFile(inputId, infoDivId) {
+            document.getElementById(inputId).value = '';
+            document.getElementById(infoDivId).innerHTML = '';
+            document.getElementById(infoDivId).classList.add('d-none');
+            validateFiles();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // File validation
+        async function validateFiles() {
+            const excelFile = document.getElementById('excelFile').files[0];
+            const zipFile = document.getElementById('imageZipFile').files[0];
+            const validateBtn = document.getElementById('validateBtn');
+            const importBtn = document.getElementById('importBtn');
+
+            if (!excelFile || !zipFile) {
+                importBtn.disabled = true;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('excelFile', excelFile);
+            formData.append('imageZipFile', zipFile);
+
+            try {
+                validateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Validating...';
+                validateBtn.disabled = true;
+
+                const response = await fetch(CONTEXT_PATH + 'products/item-import/validate-files', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.valid) {
+                    validateBtn.innerHTML = '<i class="fas fa-check me-2"></i>Files Valid';
+                    validateBtn.className = 'btn btn-success me-md-2';
+                    importBtn.disabled = false;
+                } else {
+                    validateBtn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Validation Failed';
+                    validateBtn.className = 'btn btn-danger me-md-2';
+                    importBtn.disabled = true;
+                    
+                    console.log(result)
+                    
+                    // Show validation errors
+                    showError('Validation errors:\\n' + result.errors.join('\\n'));
+                }
+            } catch (error) {
+                console.error('Validation error:', error);
+                validateBtn.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>Validation Error';
+                validateBtn.className = 'btn btn-danger me-md-2';
+                importBtn.disabled = true;
+                showError('Validation failed: ' + error.message);
+            } finally {
+                validateBtn.disabled = false;
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch(CONTEXT_PATH + 'item-import/statistics');
+                const stats = await response.json();
+                
+                document.getElementById('statisticsContent').innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h4 class="text-primary mb-0">${stats.totalImports}</h4>
+                                <small class="text-muted">Total Imports</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h4 class="text-success mb-0">${stats.successRate}%</h4>
+                                <small class="text-muted">Success Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <small class="text-muted">Last import: ${stats.lastImportDate}</small>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+                document.getElementById('statisticsContent').innerHTML = `
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Failed to load statistics
+                    </div>
+                `;
+            }
+        }
+
+        function downloadErrorReport() {
+            /*<![CDATA[*/
+            const errors = /*[[${importResult.errorList}]]*/ [];
+            /*]]>*/
+            
+            if (!errors || errors.length === 0) {
+                showError("No errors available to download");
+                return;
+            }
+            
+            // Process and download errors
+            const safeErrors = errors.map(error => ({
+                rowNumber: error.rowNumber || 0,
+                field: error.field || '',
+                value: error.value || '',
+                errorMessage: error.errorMessage || ''
+            }));
+            
+            fetch(CONTEXT_PATH + 'products/item-import/download-error-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(safeErrors)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error(`Download failed: ${response.status}`);
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'import_errors_' + new Date().toISOString().split('T')[0] + '.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showSuccess("Error report downloaded successfully");
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                showError('Failed to download error report: ' + error.message);
+            });
+        }
+
+        // Form submission handling
+        document.getElementById('importForm').addEventListener('submit', function(e) {
+            const importBtn = document.getElementById('importBtn');
+            importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
+            importBtn.disabled = true;
+        });
+        
+    </script>
+</div>
+
+</body>
+</html>

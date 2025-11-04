@@ -33,4 +33,8 @@ public class BasedEntity {
     @ManyToOne
     @JoinColumn(name = "updated_by")
     private User updatedBy;
+    
+    @ManyToOne
+    @JoinColumn(name = "upload_by")
+    private User uploadBy;
 }

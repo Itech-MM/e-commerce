@@ -45,7 +45,8 @@ public class ItemServiceImpl implements ItemService {
 	private final SizeTemplateItemRepository sizeTemplateItemRepository;
 
 	public ItemServiceImpl(ProductRepository productRepository, ItemRepository itemRepository, ImageUtils imageUtils,
-			AuthenticationService authService, SizeTemplateItemRepository sizeTemplateItemRepository, ColorTemplateRepository colorTemplateRepository) {
+			AuthenticationService authService, SizeTemplateItemRepository sizeTemplateItemRepository,
+			ColorTemplateRepository colorTemplateRepository) {
 		this.authService = authService;
 		this.itemRepository = itemRepository;
 		this.productRepository = productRepository;
@@ -96,20 +97,20 @@ public class ItemServiceImpl implements ItemService {
 		} else {
 			item.setProduct(null);
 		}
-		
-		if(CommonValidators.validLong(dto.getColorTemplateId())) {
+
+		if (CommonValidators.validLong(dto.getColorTemplateId())) {
 			ColorTemplate color = colorTemplateRepository.findById(dto.getColorTemplateId())
-					.orElseThrow(()-> new Exception("Color template not found with id: " + dto.getColorTemplateId()));
+					.orElseThrow(() -> new Exception("Color template not found with id: " + dto.getColorTemplateId()));
 			item.setColor(color);
-		}else {
+		} else {
 			item.setColor(null);
 		}
-		
-		if(CommonValidators.validLong(dto.getSizeTemplateItemId())) {
+
+		if (CommonValidators.validLong(dto.getSizeTemplateItemId())) {
 			SizeTemplateItem size = sizeTemplateItemRepository.findById(dto.getSizeTemplateItemId())
-					.orElseThrow(()-> new Exception("Size not found with id: " + dto.getSizeTemplateItemId()));
+					.orElseThrow(() -> new Exception("Size not found with id: " + dto.getSizeTemplateItemId()));
 			item.setSize(size);
-		}else {
+		} else {
 			item.setSize(null);
 		}
 
@@ -127,8 +128,8 @@ public class ItemServiceImpl implements ItemService {
 		return resolveImagePath(savedItem);
 	}
 
-	private void handleImageUpload(MultipartFile file, String existingPath, Item item,
-			String setterMethod) throws Exception {
+	private void handleImageUpload(MultipartFile file, String existingPath, Item item, String setterMethod)
+			throws Exception {
 		if (CommonValidators.validateFile(file)) {
 			if (CommonValidators.validString(existingPath)) {
 				imageUtils.deleteImage(existingPath);
@@ -150,40 +151,35 @@ public class ItemServiceImpl implements ItemService {
 
 	@Override
 	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO) {
-		
+
 		Specification<Item> specification = ItemSpecification.searchItems(searchDTO);
-		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0)
-	            ? searchDTO.getPageNo() - 1
-	            : 0;
+		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
 
-	    int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0)
-	            ? searchDTO.getLimit()
-	            : CommonConstants.ROW_PER_PAGE;
+		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
+				: CommonConstants.ROW_PER_PAGE;
 
-	    Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
+		Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
 
-	    Page<Item> pageResult = itemRepository.findAll(specification, pageable);
-	    
-	    List<ItemDTO> dtoList = pageResult.getContent().stream()
-	            .map(i-> resolveImagePath(i))
-	            .collect(Collectors.toList());
+		Page<Item> pageResult = itemRepository.findAll(specification, pageable);
 
-	    SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
-	    result.setPageNo(pageNo + 1);
-	    result.setLimit(limit);
-	    result.setTotalRecords((int) pageResult.getTotalElements());
-	    result.setTotalPage(pageResult.getTotalPages());
-	    result.setResults(dtoList);
-	    result.setPageCount(dtoList.size());
-	    result.setHasNextPage(pageResult.hasNext());
+		List<ItemDTO> dtoList = pageResult.getContent().stream().map(i -> resolveImagePath(i))
+				.collect(Collectors.toList());
 
-	    return result;
+		SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
+		result.setPageNo(pageNo + 1);
+		result.setLimit(limit);
+		result.setTotalRecords((int) pageResult.getTotalElements());
+		result.setTotalPage(pageResult.getTotalPages());
+		result.setResults(dtoList);
+		result.setPageCount(dtoList.size());
+		result.setHasNextPage(pageResult.hasNext());
+
+		return result;
 	}
 
 	@Override
 	public void deleteItem(Long id) throws Exception {
-		Item item = itemRepository.findById(id)
-				.orElseThrow(() -> new Exception("Item not found with id: " + id));
+		Item item = itemRepository.findById(id).orElseThrow(() -> new Exception("Item not found with id: " + id));
 
 		// Delete images
 		imageUtils.deleteImage(item.getDefaultImage());
@@ -198,10 +194,10 @@ public class ItemServiceImpl implements ItemService {
 	@Override
 	public ItemDTO getItemById(Long id) throws Exception {
 		Item item = this.itemRepository.findById(id)
-				.orElseThrow(()-> new EntityNotFoundException("Item doesn't exist!"));
+				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
 		return resolveImagePath(item);
 	}
-	
+
 	private ItemDTO resolveImagePath(Item it) {
 		ItemDTO i = new ItemDTO(it);
 		i.setDefaultImage(imageUtils.getImageUrl(i.getDefaultImage()));
@@ -226,5 +222,10 @@ public class ItemServiceImpl implements ItemService {
 				&& itemRepository.existsByCodeIgnoringId(itemDTO.getCode(), itemDTO.getId())) {
 			result.rejectValue("code", "Unique.itemDTO.code");
 		}
+	}
+
+	@Override
+	public void batchSave(List<Item> entities) {
+		itemRepository.saveAll(entities);
 	}
 }

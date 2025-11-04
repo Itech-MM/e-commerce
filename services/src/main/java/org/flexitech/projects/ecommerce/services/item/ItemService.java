@@ -5,6 +5,7 @@ import java.util.List;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.springframework.validation.BindingResult;
 
 public interface ItemService {
@@ -15,4 +16,5 @@ public interface ItemService {
 	void deleteItem(Long id) throws Exception;
 	
 	void validateItemDTO(ItemDTO itemDTO, BindingResult result);
+	void batchSave(List<Item> entities);
 }

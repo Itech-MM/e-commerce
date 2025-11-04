@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.item;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,4 +21,6 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
 	
 	@Query("SELECT COUNT(p) > 0 FROM Item p WHERE p.code = :code AND (:id IS NULL OR p.id != :id)")
     boolean existsByCodeIgnoringId(@Param("code") String code, @Param("id") Long id);
+
+	Optional<Item> findByCode(String code);
 }

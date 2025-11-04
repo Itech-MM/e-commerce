@@ -1,6 +1,8 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.product_category;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.flexitech.projects.ecommerce.persistence.entities.product_category.ProductCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,5 +29,9 @@ public interface ProductCategoryRepository extends JpaRepository<ProductCategory
 			+ "AND (:status IS NULL OR c.status = :status) " + "ORDER BY c.sequence ASC")
 	List<ProductCategory> findByParentAndStatusOrNull(@Param("parent") ProductCategory parent,
 			@Param("status") Integer status);
+
+	Optional<ProductCategory> findByName(String name);
+
+	List<ProductCategory> findByNameIn(Set<String> names);
 
 }
