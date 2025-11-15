@@ -26,6 +26,7 @@ import org.flexitech.projects.ecommerce.services.product.ProductService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.product_type.ProductTypeService;
 import org.flexitech.projects.ecommerce.services.size.SizeTemplateItemService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -157,7 +158,11 @@ public class ProductController {
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "Product deleted successfully!");
 		} catch (Exception e) {
 			log.error("Error deleting product: {}", ExceptionUtils.getStackTrace(e));
-			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
+			String message = e.getMessage();
+			if(e instanceof DataIntegrityViolationException d) {
+				message = "Product has been used! To delete product the related data of product should clear first!";
+			}
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);
 		}
 
 		return "redirect:/products";

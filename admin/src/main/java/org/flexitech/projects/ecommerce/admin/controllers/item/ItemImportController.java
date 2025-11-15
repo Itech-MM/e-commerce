@@ -1,9 +1,11 @@
 package org.flexitech.projects.ecommerce.admin.controllers.item;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.FileValidationResult;
 import org.flexitech.projects.ecommerce.commons.ImportStatistics;
 import org.flexitech.projects.ecommerce.commons.enums.ImportStatus;
@@ -11,6 +13,7 @@ import org.flexitech.projects.ecommerce.commons.excel.ExcelImportResult;
 import org.flexitech.projects.ecommerce.commons.excel.ImportError;
 import org.flexitech.projects.ecommerce.dto.item.ItemImportDTO;
 import org.flexitech.projects.ecommerce.services.excel.item.ItemImportService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpHeaders;
@@ -29,6 +32,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.alibaba.excel.EasyExcel;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +45,9 @@ public class ItemImportController {
 
 	private final ItemImportService itemImportService;
 	private final ResourceLoader resourceLoader;
+	
+	@Value("${file.export.path}")
+	private String exportPath;
 
 	public ItemImportController(ItemImportService itemImportService, ResourceLoader resourceLoader) {
 		this.itemImportService = itemImportService;
@@ -57,11 +65,11 @@ public class ItemImportController {
 		model.addAttribute("maxFileSize", "10MB");
 		model.addAttribute("supportedFormats", List.of(".xlsx", ".xls", ".zip"));
 		ExcelImportResult<ItemImportDTO> importResult = new ExcelImportResult<ItemImportDTO>();
-		
-		if(model.containsAttribute("importResult")) {
+
+		if (model.containsAttribute("importResult")) {
 			importResult = (ExcelImportResult<ItemImportDTO>) model.getAttribute("importResult");
 		}
-		
+
 		model.addAttribute("importResult", importResult);
 
 		return "pages/product/item-import";
@@ -72,7 +80,7 @@ public class ItemImportController {
 	 */
 	@PostMapping
 	public String importItems(@RequestParam("excelFile") MultipartFile excelFile,
-			@RequestParam("imageZipFile") MultipartFile imageZipFile, RedirectAttributes redirectAttributes) {
+			@RequestParam(value = "imageZipFile", required = false) MultipartFile imageZipFile, RedirectAttributes redirectAttributes) {
 
 		try {
 			// Validate file types
@@ -81,7 +89,7 @@ public class ItemImportController {
 				return "redirect:/products/item-import";
 			}
 
-			if (!isZipFile(imageZipFile)) {
+			if ((imageZipFile != null && !imageZipFile.isEmpty()) && !isZipFile(imageZipFile)) {
 				redirectAttributes.addFlashAttribute("errorMsg", "Please upload a valid ZIP file containing images");
 				return "redirect:/products/item-import";
 			}
@@ -92,7 +100,7 @@ public class ItemImportController {
 				return "redirect:/products/item-import";
 			}
 
-			if (imageZipFile.getSize() > 50 * 1024 * 1024) { // 50MB
+			if ((imageZipFile != null && !imageZipFile.isEmpty()) && imageZipFile.getSize() > 50 * 1024 * 1024) { // 50MB
 				redirectAttributes.addFlashAttribute("errorMsg", "ZIP file size must be less than 50MB");
 				return "redirect:/products/item-import";
 			}
@@ -133,15 +141,37 @@ public class ItemImportController {
 
 	/**
 	 * Download error report
+	 * @throws IOException 
 	 */
 	@PostMapping("/download-error-report")
 	public void downloadErrorReport(@RequestBody List<ImportError> errors, HttpServletResponse response) {
-		try {
-			itemImportService.exportErrorReport(errors, response);
-		} catch (Exception e) {
-			throw new RuntimeException("Error report download failed", e);
-		}
+	    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	    try {
+	        // Write Excel directly to ByteArrayOutputStream
+	        EasyExcel.write(baos, ImportError.class)
+	                .sheet("Error Report")
+	                .doWrite(errors);
+
+	        String fileName = "error_report_" + System.currentTimeMillis() + ".xlsx";
+
+	        // ✅ CORRECT Content-Type for Excel
+	        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+	        response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+	        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+	        response.setHeader("Pragma", "no-cache");
+	        response.setHeader("Expires", "0");
+	        response.setContentLength(baos.size());
+
+	        baos.writeTo(response.getOutputStream());
+	        response.flushBuffer();
+
+	    } catch (Exception e) {
+	        log.error("Error on excel export error report: {}", ExceptionUtils.getStackTrace(e));
+	        throw new RuntimeException("Error report download failed", e);
+	    }
 	}
+
+
 
 	/**
 	 * Get sample files for download
@@ -199,7 +229,7 @@ public class ItemImportController {
 	@PostMapping("/validate-files")
 	@ResponseBody
 	public FileValidationResult validateFiles(@RequestParam("excelFile") MultipartFile excelFile,
-			@RequestParam("imageZipFile") MultipartFile imageZipFile) {
+			@RequestParam(value = "imageZipFile", required = false) MultipartFile imageZipFile) {
 
 		FileValidationResult result = new FileValidationResult();
 
@@ -213,14 +243,13 @@ public class ItemImportController {
 				result.getErrors().add("Excel file size must be less than 10MB");
 			}
 
-			// Validate ZIP file
-			if (imageZipFile.isEmpty()) {
-				result.getErrors().add("ZIP file is required");
-			} else if (!isZipFile(imageZipFile)) {
-				result.getErrors().add("Please upload a valid ZIP file");
-			} else if (imageZipFile.getSize() > 50 * 1024 * 1024) {
-				result.getErrors().add("ZIP file size must be less than 50MB");
-			}
+			if (imageZipFile != null)
+				// Validate ZIP file
+				if (!imageZipFile.isEmpty() && !isZipFile(imageZipFile)) {
+					result.getErrors().add("Please upload a valid ZIP file");
+				} else if (!imageZipFile.isEmpty() && imageZipFile.getSize() > 50 * 1024 * 1024) {
+					result.getErrors().add("ZIP file size must be less than 50MB");
+				}
 
 			result.setValid(result.getErrors().isEmpty());
 

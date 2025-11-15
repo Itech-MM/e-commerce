@@ -116,7 +116,7 @@
                         <div class="d-flex align-items-center mb-3">
                             <div class="step-icon">2</div>
                             <div>
-                                <h6 class="mb-1">Upload Image ZIP</h6>
+                                <h6 class="mb-1">Upload Image ZIP (Optional)</h6>
                                 <p class="text-muted mb-0">Upload images in a ZIP file matching Excel file names</p>
                             </div>
                         </div>
@@ -156,14 +156,14 @@
                         <div class="mb-4">
                             <label for="imageZipFile" class="form-label fw-semibold">
                                 <i class="fas fa-file-archive text-warning me-2"></i>
-                                Image ZIP File *
+                                Image ZIP File (Optional)
                             </label>
                             <div class="upload-area" id="zipUploadArea">
                                 <i class="fas fa-file-archive fa-3x text-warning mb-3"></i>
                                 <h5>Drop your ZIP file here or click to browse</h5>
                                 <p class="text-muted">Contains product images (Max: 50MB)</p>
                                 <input type="file" class="form-control d-none" id="imageZipFile" 
-                                       name="imageZipFile" accept=".zip" required>
+                                       name="imageZipFile" accept=".zip">
                                 <button type="button" class="btn btn-outline-warning" onclick="document.getElementById('imageZipFile').click()">
                                     <i class="fas fa-folder-open me-2"></i>Browse Files
                                 </button>
@@ -334,7 +334,10 @@
 <!-- Additional Scripts for this page -->
 <div layout:fragment="scripts">
     <script th:inline="javascript">
-        document.addEventListener('DOMContentLoaded', function() {
+        // Global variables
+        var CONTEXT_PATH = /*[[@{/}]]*/ '';
+        
+        $(document).ready(function() {
             initializeFileUpload('excelFile', 'excelUploadArea', 'excelFileInfo');
             initializeFileUpload('imageZipFile', 'zipUploadArea', 'zipFileInfo');
             loadStatistics();
@@ -418,97 +421,100 @@
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         }
 
-        // File validation
-        async function validateFiles() {
+        // File validation using jQuery AJAX
+        function validateFiles() {
             const excelFile = document.getElementById('excelFile').files[0];
             const zipFile = document.getElementById('imageZipFile').files[0];
             const validateBtn = document.getElementById('validateBtn');
             const importBtn = document.getElementById('importBtn');
 
-            if (!excelFile || !zipFile) {
+            // Only require Excel file, ZIP is optional
+            if (!excelFile) {
                 importBtn.disabled = true;
                 return;
             }
 
             const formData = new FormData();
             formData.append('excelFile', excelFile);
-            formData.append('imageZipFile', zipFile);
+            if (zipFile) {
+                formData.append('imageZipFile', zipFile);
+            }
 
-            try {
-                validateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Validating...';
-                validateBtn.disabled = true;
+            validateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Validating...';
+            validateBtn.disabled = true;
 
-                const response = await fetch(CONTEXT_PATH + 'products/item-import/validate-files', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (result.valid) {
-                    validateBtn.innerHTML = '<i class="fas fa-check me-2"></i>Files Valid';
-                    validateBtn.className = 'btn btn-success me-md-2';
-                    importBtn.disabled = false;
-                } else {
-                    validateBtn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Validation Failed';
+            $.ajax({
+                url: CONTEXT_PATH + 'products/item-import/validate-files',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(result) {
+                    if (result.valid) {
+                        validateBtn.innerHTML = '<i class="fas fa-check me-2"></i>Files Valid';
+                        validateBtn.className = 'btn btn-success me-md-2';
+                        importBtn.disabled = false;
+                    } else {
+                        validateBtn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Validation Failed';
+                        validateBtn.className = 'btn btn-danger me-md-2';
+                        importBtn.disabled = true;
+                        
+                        // Show validation errors
+                        showError('Validation errors:\n' + result.errors.join('\n'));
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Validation error:', error);
+                    validateBtn.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>Validation Error';
                     validateBtn.className = 'btn btn-danger me-md-2';
                     importBtn.disabled = true;
-                    
-                    console.log(result)
-                    
-                    // Show validation errors
-                    showError('Validation errors:\\n' + result.errors.join('\\n'));
+                    showError('Validation failed: ' + error);
+                },
+                complete: function() {
+                    validateBtn.disabled = false;
                 }
-            } catch (error) {
-                console.error('Validation error:', error);
-                validateBtn.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>Validation Error';
-                validateBtn.className = 'btn btn-danger me-md-2';
-                importBtn.disabled = true;
-                showError('Validation failed: ' + error.message);
-            } finally {
-                validateBtn.disabled = false;
-            }
+            });
         }
 
-        async function loadStatistics() {
-            try {
-                const response = await fetch(CONTEXT_PATH + 'item-import/statistics');
-                const stats = await response.json();
-                
-                document.getElementById('statisticsContent').innerHTML = `
-                    <div class="row text-center">
-                        <div class="col-6 mb-3">
-                            <div class="border rounded p-2">
-                                <h4 class="text-primary mb-0">${stats.totalImports}</h4>
-                                <small class="text-muted">Total Imports</small>
+        function loadStatistics() {
+            $.ajax({
+                url: CONTEXT_PATH + 'products/item-import/statistics',
+                type: 'GET',
+                success: function(stats) {
+                    $('#statisticsContent').html(`
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <h4 class="text-primary mb-0">${stats.totalImports}</h4>
+                                    <small class="text-muted">Total Imports</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <h4 class="text-success mb-0">${stats.successRate}%</h4>
+                                    <small class="text-muted">Success Rate</small>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-6 mb-3">
-                            <div class="border rounded p-2">
-                                <h4 class="text-success mb-0">${stats.successRate}%</h4>
-                                <small class="text-muted">Success Rate</small>
-                            </div>
+                        <div class="text-center">
+                            <small class="text-muted">Last import: ${stats.lastImportDate}</small>
                         </div>
-                    </div>
-                    <div class="text-center">
-                        <small class="text-muted">Last import: ${stats.lastImportDate}</small>
-                    </div>
-                `;
-            } catch (error) {
-                console.error('Failed to load statistics:', error);
-                document.getElementById('statisticsContent').innerHTML = `
-                    <div class="alert alert-warning text-center">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Failed to load statistics
-                    </div>
-                `;
-            }
+                    `);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Failed to load statistics:', error);
+                    $('#statisticsContent').html(`
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Failed to load statistics
+                        </div>
+                    `);
+                }
+            });
         }
 
         function downloadErrorReport() {
-            /*<![CDATA[*/
             const errors = /*[[${importResult.errorList}]]*/ [];
-            /*]]>*/
             
             if (!errors || errors.length === 0) {
                 showError("No errors available to download");
@@ -523,38 +529,35 @@
                 errorMessage: error.errorMessage || ''
             }));
             
-            fetch(CONTEXT_PATH + 'products/item-import/download-error-report', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
+            console.log(safeErrors, errors)
+            
+            $.ajax({
+                url: CONTEXT_PATH + 'products/item-import/download-error-report',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(safeErrors),
+                success: function(data, status, xhr) {
+                    // Create a blob from the response
+                    const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = 'import_errors_' + new Date().toISOString().split('T')[0] + '.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    showSuccess("Error report downloaded successfully");
                 },
-                body: JSON.stringify(safeErrors)
-            })
-            .then(response => {
-                if (response.ok) {
-                    return response.blob();
+                error: function(xhr, status, error) {
+                    console.error('Download error:', error);
+                    showError('Failed to download error report: ' + error);
                 }
-                throw new Error(`Download failed: ${response.status}`);
-            })
-            .then(blob => {
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = url;
-                a.download = 'import_errors_' + new Date().toISOString().split('T')[0] + '.xlsx';
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                showSuccess("Error report downloaded successfully");
-            })
-            .catch(error => {
-                console.error('Download error:', error);
-                showError('Failed to download error report: ' + error.message);
             });
         }
 
         // Form submission handling
-        document.getElementById('importForm').addEventListener('submit', function(e) {
+        $('#importForm').on('submit', function(e) {
             const importBtn = document.getElementById('importBtn');
             importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
             importBtn.disabled = true;

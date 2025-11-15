@@ -1,5 +1,6 @@
 package org.flexitech.projects.ecommerce.services.excel;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -17,7 +18,7 @@ public interface ExcelImportService<T extends CommonImportDTO> {
     
     ExcelImportResult<T> importData(MultipartFile file, Consumer<List<T>> saveListener);
     
-    void exportErrorReport(List<ImportError> errors, HttpServletResponse response);
+    Path exportErrorReport(List<ImportError> errors, String path);
     
     void downloadTemplate(HttpServletResponse response);
 }

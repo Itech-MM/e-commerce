@@ -8,6 +8,7 @@ import org.flexitech.projects.ecommerce.persistence.entities.role.Role;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.role.RoleRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.user.UserRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,7 @@ import jakarta.annotation.PostConstruct;
  * For Development Only
  */
 @Component
+@Profile("dev")
 public class DeploymentHandler {
 
 	private final UserRepository userRepository;

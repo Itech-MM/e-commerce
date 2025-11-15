@@ -26,7 +26,9 @@ public class ZipFileProcessingService {
 
     public ZipExtractionResult extractZipFile(MultipartFile zipFile) {
         ZipExtractionResult result = new ZipExtractionResult();
-
+        if(zipFile == null || zipFile.isEmpty()) {
+        	return result;
+        }
         try {
             Path tempDir = createTempDirectory();
             result.setExtractionPath(tempDir.toString());
