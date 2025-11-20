@@ -94,6 +94,7 @@ function updateTable(products) {
                     <td>
                         <div class="btn-group btn-group-sm">
                             <a href="${CONTEXT_PATH}product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
+							<a href="${CONTEXT_PATH}product?id=${product.id}&type=copy" class="btn btn-outline-info"><i class="fas fa-copy"></i></a>
                             <button class="btn btn-outline-danger" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')"><i class="fas fa-trash"></i></button>
                         </div>
                     </td>

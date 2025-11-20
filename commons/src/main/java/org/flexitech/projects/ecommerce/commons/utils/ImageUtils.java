@@ -177,4 +177,42 @@ public class ImageUtils {
 		}
 		return applicationContextPath + relativePath;
 	}
+	
+	public String copyImage(String sourceImageUrl, String targetEntityType, Long targetEntityId) throws IOException {
+
+	    if (sourceImageUrl == null || sourceImageUrl.trim().isEmpty()) {
+	        throw new IllegalArgumentException("Source image URL cannot be null or empty");
+	    }
+
+	    if (!sourceImageUrl.startsWith(imageContextPath)) {
+	        throw new IllegalArgumentException("Invalid image URL: does not match image context path");
+	    }
+
+	    String relativePath = sourceImageUrl.substring(imageContextPath.length());
+	    Path sourcePath = Paths.get(imagePath, relativePath);
+
+	    if (!Files.exists(sourcePath)) {
+	        throw new IOException("Source image does not exist: " + sourcePath);
+	    }
+
+	    String entityDirectory = targetEntityType.toLowerCase() + "s";
+	    String targetDirectoryPath = Paths.get(imagePath, entityDirectory, targetEntityId.toString()).toString();
+
+	    File targetDir = new File(targetDirectoryPath);
+	    if (!targetDir.exists()) {
+	        targetDir.mkdirs();
+	    }
+
+	    String fileExtension = getFileExtension(sourcePath.getFileName().toString());
+	    String newFileName = generateUniqueFileName(fileExtension);
+
+	    Path targetPath = Paths.get(targetDirectoryPath, newFileName);
+
+	    Files.copy(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+	    return Paths.get(imageContextPath, entityDirectory, targetEntityId.toString(), newFileName)
+	            .toString()
+	            .replace("\\", "/");
+	}
+
 }

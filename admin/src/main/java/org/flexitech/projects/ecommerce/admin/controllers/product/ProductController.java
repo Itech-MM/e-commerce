@@ -8,6 +8,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
+import org.flexitech.projects.ecommerce.commons.enums.OperationType;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
@@ -69,7 +70,8 @@ public class ProductController {
 	}
 
 	@GetMapping("/product")
-	public String productSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request,
+	public String productSetup(Model model, @RequestParam(required = false) Long id,
+			@RequestParam(required = false) OperationType type, HttpServletRequest request,
 			@RequestParam(required = false) Boolean openItemsTab,
 			@RequestParam(required = false) Boolean openItemForm) {
 		ProductDTO product = new ProductDTO();
@@ -77,6 +79,10 @@ public class ProductController {
 		if (CommonValidators.validLong(id)) {
 			try {
 				product = productService.getProductById(id);
+				if (type != null && OperationType.copy == type) {
+					product = copyProduct(product);
+					product.setOperationType(type);
+				}
 			} catch (Exception e) {
 				log.error("Error on fetching product: {}", ExceptionUtils.getStackTrace(e));
 				model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
@@ -109,9 +115,10 @@ public class ProductController {
 		}
 
 		try {
-			productService.manageProduct(productDTO);
+			boolean update = productDTO.getId() != null;
+			productDTO = productService.manageProduct(productDTO);
 
-			if (productDTO.getId() != null) {
+			if (update) {
 				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
 						"Product updated successfully!");
 			} else {
@@ -159,7 +166,7 @@ public class ProductController {
 		} catch (Exception e) {
 			log.error("Error deleting product: {}", ExceptionUtils.getStackTrace(e));
 			String message = e.getMessage();
-			if(e instanceof DataIntegrityViolationException d) {
+			if (e instanceof DataIntegrityViolationException) {
 				message = "Product has been used! To delete product the related data of product should clear first!";
 			}
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);
@@ -196,7 +203,8 @@ public class ProductController {
 					itemDTO = itemService.getItemById(itemId);
 				}
 
-				if (productDTO.getProductCategory() != null && CommonValidators.validLong(productDTO.getProductCategory().getId())) {
+				if (productDTO.getProductCategory() != null
+						&& CommonValidators.validLong(productDTO.getProductCategory().getId())) {
 					sizeTemplateItemList = this.sizeTemplateItemService.getAllSizeTemplateItemByTemplateAndStatus(
 							productDTO.getProductCategory().getSizeTemplateId(), ActiveStatus.ACTIVE.getCode());
 				}
@@ -215,5 +223,16 @@ public class ProductController {
 			model.addAttribute("colorTemplateList", new ArrayList<ColorTemplateDTO>());
 			model.addAttribute("sizeTemplateList", new ArrayList<SizeTemplateDTO>());
 		}
+	}
+
+	private ProductDTO copyProduct(ProductDTO dto) {
+		dto.setSourceId(dto.getId());
+		dto.setId(null);
+		if (CommonValidators.validString(dto.getName()))
+			dto.setName(dto.getName() + " (Copy)");
+		if (CommonValidators.validString(dto.getNameMm()))
+			dto.setNameMm(dto.getNameMm() + " (Copy)");
+		dto.setSequence(CommonUtils.getDefaultValue(dto.getSequence(), 0) + 1);
+		return dto;
 	}
 }
