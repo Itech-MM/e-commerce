@@ -1,0 +1,110 @@
+let isLoading = false;
+let currentRequest = null;
+
+$(document).ready(function() {
+    $('#searchBtn').off('click').on('click', () => searchCustomer(0));
+    $('#resetBtn').off('click').on('click', () => {
+        $('#searchForm')[0].reset();
+        searchCustomer(0);
+    });
+
+    $('#searchForm input, #searchForm select').on('keypress change', function(e) {
+        if (e.type === 'keypress' && e.which === 13) {
+            e.preventDefault();
+            searchCustomer(0);
+        } else if (e.type === 'change' && $(this).attr('id') === 'limit') {
+            searchCustomer(0);
+        }
+    });
+
+    // Initial load
+    searchCustomer(0);
+});
+
+function searchCustomer(page) {
+    if (isLoading) return;
+    if (currentRequest) currentRequest.abort();
+
+    isLoading = true;
+    showLoading(true);
+
+    const searchData = {
+        name: $('#searchTerm').val(),
+        phoneNo: $('#phoneNo').val(),
+		email: $('#email').val(),
+		password: $('#password').val(),
+		dob: $('#dob').val(),
+        status: $('#status').val(),
+        
+        
+      
+        pageNo: page + 1,
+        limit: $('#limit').val()
+    };
+
+    currentRequest = $.ajax({
+        url: CONTEXT_PATH +'customers/search',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(searchData),
+        success: function(response) {
+            updateTable(response.results);
+            updatePagination(response.pageNo - 1, response.totalPage);
+            updateResultCount(response.pageCount, response.totalRecords);
+            currentPage = response.pageNo - 1;
+            isLoading = false;
+            currentRequest = null;
+        },
+        error: function(xhr, status, error) {
+            showToast('Error: ' + (xhr.responseJSON?.message || error), "error");
+            isLoading = false;
+            currentRequest = null;
+            showLoading(false);
+        }
+    });
+}
+
+function updateTable(products) {
+    const tbody = $('#productsTableBody');
+    tbody.empty();
+
+    if (products && products.length > 0) {
+        products.forEach((product, index) => {
+            const statusBadge = product.status === 1 ? '<span class="badge bg-success">Active</span>'
+                : product.status === 0 ? '<span class="badge bg-secondary">Inactive</span>' : '<span class="text-muted">-</span>';
+            const brandBadge = product.brand ? `<span class="badge bg-info">${escapeHtml(product.brand.name)}</span>` : '<span class="text-muted">-</span>';
+            const categoryBadge = product.productCategory ? `<span class="badge bg-secondary">${escapeHtml(product.productCategory.name)}</span>` : '<span class="text-muted">-</span>';
+            const typeBadge = product.productType ? `<span class="badge bg-warning text-dark">${escapeHtml(product.productType.name)}</span>` : '<span class="text-muted">-</span>';
+            const imageHtml = product.productImage ? `<img src="${product.productImage}" class="img-thumbnail" style="width:50px;height:50px;object-fit:cover;">` : '<span class="text-muted">No Image</span>';
+            const priceHtml = product.price != null ? `<span class="fw-bold text-success">${escapeHtml(product.priceDesc || product.price)}</span>` : '<span class="text-muted">-</span>';
+            const nameHtml = `<div class="fw-bold">${escapeHtml(product.name || '-')}</div>${product.nameMm ? `<small class="text-muted">${escapeHtml(product.nameMm)}</small>` : ''}`;
+
+            tbody.append(`
+                <tr>
+					<td>${index + 1}</td>
+                    <td>${imageHtml}</td>
+                    <td>${nameHtml}</td>
+                    <td>${escapeHtml(product.code || '-')}</td>
+                    <td>${priceHtml}</td>
+                    <td>${brandBadge}</td>
+                    <td>${categoryBadge}</td>
+                    <td>${typeBadge}</td>
+                    <td>${statusBadge}</td>
+                    <td>${product.sequence || '-'}</td>
+                    <td>${escapeHtml(product.createdTime || '-')}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="${CONTEXT_PATH}product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
+                            <button class="btn btn-outline-danger" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `);
+        });
+    } else {
+        tbody.append(`<tr><td colspan="14" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No products found</td></tr>`);
+    }
+
+    showLoading(false);
+}
+
