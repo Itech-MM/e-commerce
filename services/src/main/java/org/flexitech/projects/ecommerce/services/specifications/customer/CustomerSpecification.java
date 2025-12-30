@@ -48,7 +48,7 @@ public class CustomerSpecification {
 
 			}
 
-			if (searchDTO.getStatus() != null) {
+			if (CommonValidators.validInteger(searchDTO.getStatus())) {
 				predicates.add(builder.equal(root.get("status"), searchDTO.getStatus()));
 			}
 

@@ -1,152 +1,148 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layouts/base-layout}">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
 
 <head>
-	<title>Customer List</title>
+    <title>Customer List</title>
 </head>
 
 <body>
-	<div layout:fragment="content">
-		<!-- Page Header -->
-		<div class="page-header">
-			<h1 class="h3 mb-0 text-gray-800">Customer Management</h1>
-			<p class="text-muted mb-0">Search and manage store customer</p>
-		</div>
+<div layout:fragment="content">
 
-		<!-- Search Card -->
-		<div class="card mb-4">
-			<div class="card-header bg-white py-3">
-				<h6 class="card-title mb-0">
-					<i class="fas fa-search me-2 text-primary"></i>Search Customer
-				</h6>
-			</div>
-			<div class="card-body">
-				<form id="searchForm" th:object="${customerSearchDTO}">
-					<div class="row g-3">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800">Customer Management</h1>
+        <p class="text-muted mb-0">Search and manage store customer</p>
+    </div>
 
+    <!-- Search Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="card-title mb-0">
+                <i class="fas fa-search me-2 text-primary"></i>Search Customer
+            </h6>
+        </div>
 
-						<div class="col-md-3">
-							<label for="searchTerm" class="form-label fw-bold small text-dark"> Customer Name
-							</label> <input type="text" th:field="*{name}" class="form-control" id="searchTerm"
-								placeholder="Enter customer name">
-						</div>
+        <div class="card-body">
+            <form id="searchForm" th:object="${customerSearchDTO}">
+                <div class="row g-3">
 
+                    <!-- Customer Name -->
+                    <div class="col-md-3">
+                        <label for="name" class="form-label fw-bold small text-dark">Customer Name</label>
+                        <input type="text" th:field="*{name}" class="form-control"
+                               id="name" placeholder="Enter customer name">
+                    </div>
 
-						<div class="col-md-3">
-							<label for="searchTerm" class="form-label fw-bold small text-dark"> Phone No
-							</label>
-							<input type="text" th:field="*{phoneNo}" class="form-control" id="searchTerm"
-								placeholder="Enter phone no">
-						</div>
+                    <!-- Phone No -->
+                    <div class="col-md-3">
+                        <label for="phoneNo" class="form-label fw-bold small text-dark">Phone No</label>
+                        <input type="text" th:field="*{phoneNo}" class="form-control"
+                               id="phoneNo" placeholder="Enter phone no">
+                    </div>
 
-						<div class="col-md-3">
-							<label for="searchTerm" class="form-label fw-bold small text-dark"> Email
-							</label>
-							<input type="text" th:field="*{email}" class="form-control" id="searchTerm"
-								placeholder="Enter email">
-						</div>
+                    <!-- Email -->
+                    <div class="col-md-3">
+                        <label for="email" class="form-label fw-bold small text-dark">Email</label>
+                        <input type="text" th:field="*{email}" class="form-control"
+                               id="email" placeholder="Enter email">
+                    </div>
 
-						<div class="col-md-3">
-							<label for="searchTerm" class="form-label fw-bold small text-dark">Password
-							</label>
-							<input type="text" th:field="*{password}" class="form-control" id="searchTerm"
-								placeholder="Enter password">
-						</div>
+                    <!-- Date of Birth -->
+                    <div class="col-md-3">
+                        <label for="dob" class="form-label fw-bold small text-dark">Date Of Birth</label>
+                        <input type="text" th:field="*{dob}" class="form-control"
+                               id="dob" placeholder="Enter dob">
+                    </div>
 
-						<div class="col-md-3">
-							<label for="searchTerm" class="form-label fw-bold small text-dark">Date Of Birth
-							</label>
-							<input type="text" th:field="*{dob}" class="form-control" id="searchTerm"
-								placeholder="Enter dob">
-						</div>
-						<!-- Status -->
-						<div class="col-md-3">
-							<label for="status" class="form-label fw-bold small text-dark">Status</label>
-							<select th:field="*{status}" class="form-select" id="status">
-								<option value="">All Status</option>
-								<option value="1">Active</option>
-								<option value="2">Inactive</option>
-							</select>
-						</div>
+                    <!-- Status -->
+                    <div class="col-md-3">
+                        <label for="status" class="form-label fw-bold small text-dark">Status</label>
+                        <select th:field="*{status}" class="form-select" id="status">
+                            <option value="-1">All Status</option>
+                            <option value="1">Active</option>
+                            <option value="2">Inactive</option>
+                        </select>
+                    </div>
 
-						<!-- Buttons -->
-						<div class="col-12">
-							<div class="d-flex gap-2">
-								<button type="button" id="searchBtn" class="btn btn-primary">
-									<i class="fas fa-search me-1"></i> Search
-								</button>
-								<button type="button" id="resetBtn" class="btn btn-outline-secondary">
-									<i class="fas fa-redo me-1"></i> Reset
-								</button>
-							</div>
-						</div>
-					</div>
-				</form>
-			</div>
-		</div>
+                    <!-- Buttons -->
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <button type="button" id="searchBtn" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                            <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-1"></i> Reset
+                            </button>
+                        </div>
+                    </div>
 
-		<!-- Customer Table & Pagination -->
-		<div class="card">
-			<div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-				<h6 class="card-title mb-0">
-					<i class="fas fa-cubes me-2 text-primary"></i>Customer List
-				</h6>
-				<div class="text-muted small" id="resultCount">Showing 0 of 0
-					customers</div>
-			</div>
-			<div class="card-body">
-				<div id="loadingSpinner" class="text-center d-none">
-					<div class="spinner-border text-primary" role="status">
-						<span class="visually-hidden">Loading...</span>
-					</div>
-					<p class="mt-2 text-muted">Loading customer...</p>
-				</div>
+                </div>
+            </form>
+        </div>
+    </div>
 
-				<div class="table-responsive" id="tableContainer">
-					<table class="table table-hover table-striped" id="customerTable">
-						<thead class="table-light">
-							<tr>
-								<th>No.</th>
-								<th>Customer Name</th>
-								<th>Email</th>
-								<th>Profile Image</th>
-								<th>Password</th>
-								<th>Date Of Birth</th>
-								<th>Status</th>
-								<th>Created Time</th>
-								<th>Actions</th>
-							</tr>
-						</thead>
-						<tbody id="customerTableBody">
-							<!-- Rendered by JS -->
-						</tbody>
-					</table>
-				</div>
+    <!-- Customer Table -->
+    <div class="card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="card-title mb-0">
+                <i class="fas fa-cubes me-2 text-primary"></i>Customer List
+            </h6>
+            <div class="text-muted small" id="resultCount">Showing 0 of 0 customers</div>
+        </div>
 
-				<!-- Pagination -->
-				<div class="d-flex justify-content-between align-items-center mt-4">
-					<div class="text-muted small" id="pageInfo">Page 1 of 1</div>
-					<nav>
-						<ul id="pagination" class="pagination pagination-sm"></ul>
-					</nav>
-				</div>
-			</div>
-		</div>
+        <div class="card-body">
+            <div id="loadingSpinner" class="text-center d-none">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2 text-muted">Loading customer...</p>
+            </div>
 
-	</div>
+            <div class="table-responsive" id="tableContainer">
+                <table class="table table-hover table-striped" id="customerTable">
+                    <thead class="table-light">
+                    <tr>
+                        <th>No.</th>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Profile Image</th>
+                        <th>Phone No</th>
+                        <th>Date Of Birth</th>
+                        <th>Status</th>
+                        <th>Created Time</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                    <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
 
-	<!--writing-->
-	<div layout:fragment="scripts">
-		<script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="text-muted small" id="pageInfo">Page 1 of 1</div>
+                <nav>
+                    <ul id="pagination" class="pagination pagination-sm"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
 
-		<script th:inline="javascript">
-			let currentPage = 0;
-			let totalPages = 1;
-			let customerList = [];
-		</script>
-		<script th:src="@{/js/customer/index.js}"></script>
-	</div>
+</div>
+
+<!-- Scripts -->
+<div layout:fragment="scripts">
+    <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+
+    <script th:inline="javascript">
+        let currentPage = 0;
+        let totalPages = 1;
+        let customerList = [];
+    </script>
+
+    <script th:src="@{/js/customer/index.js}"></script>
+</div>
+
 </body>
-
 </html>

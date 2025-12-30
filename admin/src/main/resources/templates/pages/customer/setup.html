@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+
+<head>
+	<title>Customer Setup</title>
+	<link rel="stylesheet" th:href="@{/plugins/summernote/summernote-bs5.min.css}">
+</head>
+
+<body>
+	<div layout:fragment="content">
+
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800">Update Customer</h1>
+			<p class="text-muted mb-0">Update existing customer information</p>
+		</div>
+
+		<!-- Tabs -->
+		<nav>
+			<div class="nav nav-tabs">
+				<button class="nav-link" th:classappend="${openItemsTab == false} ? 'active' : ''" id="nav-setup-tab"
+					data-bs-toggle="tab" data-bs-target="#nav-setup" type="button" role="tab"
+					th:aria-selected="${openItemsTab == false}">
+					<i class="fas fa-edit me-2"></i> Customer
+				</button>
+			</div>
+		</nav>
+
+		<div class="tab-content">
+			<div class="tab-pane fade" th:classappend="${openItemsTab == false} ? 'active show' : ''" id="nav-setup"
+				role="tabpanel">
+
+				<div class="card mt-3">
+					<div class="card-header bg-white">
+						<h6 class="mb-0">
+							<i class="fas fa-cube me-2 text-primary"></i> Update Customer
+						</h6>
+					</div>
+
+					<div class="card-body">
+						<form th:action="@{/customer}" th:object="${customerDTO}" method="post"
+							enctype="multipart/form-data" id="customerForm" class="needs-validation" novalidate>
+
+							<input type="hidden" th:field="*{id}" />
+
+							<div class="row mb-3">
+
+								<!-- Customer Name -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Customer Name</label>
+									<input type="text" th:field="*{name}" class="form-control" id="customerName"
+										readonly>
+								</div>
+
+								<!-- Phone -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Phone No</label>
+									<input type="text" th:field="*{phoneNo}" class="form-control" id="phoneNo">
+								</div>
+							</div>
+							<div class="row mb-3">
+								<!-- Email -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Email</label>
+									<input type="email" th:field="*{email}" class="form-control" readonly>
+								</div>
+
+								<!-- DOB -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Date of Birth</label>
+									<input type="date" th:field="*{dob}" class="form-control" readonly>
+								</div>
+							</div>
+							<div class="row mb-3">
+								<!-- Status -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Status</label>
+									<select th:field="*{status}" class="form-select">
+										<option value="">All Status</option>
+										<option value="1">Active</option>
+										<option value="2">Inactive</option>
+									</select>
+								</div>
+
+								<!-- Profile Image -->
+								<div class="col-md-6">
+									<label class="form-label fw-bold small">Profile Image</label>
+									<div class="border rounded p-3 text-center" th:if="${customerDTO.profileImage}">
+										<img th:src="${customerDTO.profileImage}" class="img-thumbnail"
+											style="max-height:150px">
+									</div>
+								</div>
+							</div>
+
+
+							<!-- Actions -->
+							<div class="col-12 text-end mt-4">
+								<a th:href="@{/customers}" class="btn btn-outline-secondary">
+									Back
+								</a>
+								<button type="submit" class="btn btn-primary">
+									Save
+								</button>
+							</div>
+
+					</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	</div>
+
+	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
+		<script>
+
+			function resetProductForm() {
+				if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
+					window.resetForm('productForm');
+
+					$('.summernote-editor').summernote('reset');
+
+					$('#productForm select').each(function () {
+						$(this).prop('selectedIndex', 0);
+					});
+				}
+			}
+
+			window.resetProductForm = resetProductForm;
+
+		</script>
+	</div>
+</body>
+
+</html>
