@@ -20,7 +20,6 @@ $(document).ready(function() {
 	searchCity(0);
 });
 
-
 function searchCity(page) {
 	if (isLoading) return;
 	if (currentRequest) currentRequest.abort();
@@ -32,7 +31,7 @@ function searchCity(page) {
 		name: $('#searchTerm').val(),
 		code: $('#code').val(),
 		status: $('#status').val(),
-		brandId: $('#stateId').val(),
+		stateId: $('#stateId').val(),
 		pageNo: page + 1,
 		limit: $('#limit').val()
 	};
@@ -134,8 +133,20 @@ function showLoading(show) {
     $('#tableContainer').toggleClass('d-none', show);
 }
 
-function deleteCities(id, name) {
+function deleteCity(id, name) {
 	$("#deleteModalForm").attr("action", `${CONTEXT_PATH}city/delete?id=${id}`);
 	$("#deleteCityName").text(name);
-	$('#deletecityModal').modal('show');
+	$('#deleteCityModal').modal('show');
 }
+
+function escapeHtml(unsafe) {
+    if (!unsafe) return '';
+    return unsafe.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+window.deleteCity = deleteCity;

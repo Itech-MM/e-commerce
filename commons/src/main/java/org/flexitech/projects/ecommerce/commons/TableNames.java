@@ -16,4 +16,7 @@ public class TableNames {
     public static final String ITEM_TBL = "items";
     
     public static final String CUSTOMER_TBL = "customer";
+    public static final String CITY_TBL = "city";
+    public static final String STATE_TBL = "state";
+    public static final String ZONE_TBL = "zone";
 }

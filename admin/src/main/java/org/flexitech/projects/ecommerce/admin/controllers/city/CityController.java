@@ -1,4 +1,5 @@
 package org.flexitech.projects.ecommerce.admin.controllers.city;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.flexitech.projects.ecommerce.dto.city.CitySearchDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.services.city.CityService;
 import org.flexitech.projects.ecommerce.services.state.StateService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,33 +37,36 @@ import lombok.extern.slf4j.Slf4j;
 public class CityController {
 	private final CityService cityService;
 	private final StateService stateService;
+
 	public CityController(CityService cityService, StateService stateService) {
 		this.cityService = cityService;
 		this.stateService = stateService;
 	}
-	
+
 	@GetMapping("/city")
-	public String CitySetup(Model model, @RequestParam(required = false) Long id,HttpServletRequest request,@RequestParam(required = false) Boolean openItemsTab,
+	public String CitySetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request,
+			@RequestParam(required = false) Boolean openItemsTab,
 			@RequestParam(required = false) Boolean openItemForm) {
-		CityDTO city = new CityDTO();
+		CityDTO cityDTO = new CityDTO();
 
-	    if (CommonValidators.validLong(id)) {
-	        try {
-	            city = cityService.getCityById(id); //why
-	        } catch (Exception e) {
-	            log.error("Error on fetching city", e);
-	            model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
-	        }
-	    }
-	    commonModel(model, city, openItemsTab, openItemForm);// why
-	  Map<String, ?> inputFlashMap = RequestContextUtils.getInputFlashMap(request);
-	    if (inputFlashMap != null) {
-	        inputFlashMap.forEach(model::addAttribute);
-	    }
+		if (CommonValidators.validLong(id)) {
+			try {
+				cityDTO = cityService.getCityById(id);
+			} catch (Exception e) {
+				log.error("Error on fetching city", e);
+				model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
+			}
+		}
 
-	    return "pages/city/setup";
+		commonModel(model, cityDTO, openItemsTab, openItemForm);// why
+		Map<String, ?> inputFlashMap = RequestContextUtils.getInputFlashMap(request);
+		if (inputFlashMap != null) {
+			inputFlashMap.forEach(model::addAttribute);
+		}
+
+		return "pages/city/setup";
 	}
-	
+
 	@PostMapping("/city")
 	public String manageCity(@Valid @ModelAttribute CityDTO cityDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
@@ -91,23 +96,18 @@ public class CityController {
 			log.error("Error saving city: {}", ExceptionUtils.getStackTrace(e));
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
 			commonModel(model, cityDTO, false, false);
-			 return "pages/city/setup";
+			return "pages/city/setup";
 		}
 	}
-	
-	private void commonModel(Model model, CityDTO cityDTO, Boolean openItemsTab,
-			Boolean openItemForm) {
+
+	private void commonModel(Model model, CityDTO cityDTO, Boolean openItemsTab, Boolean openItemForm) {
+
 		model.addAttribute("cityDTO", cityDTO);
 		model.addAttribute("cityList", ActiveStatus.getAll());
 
 		try {
 			List<StateDTO> stateList = stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode());
-			stateList.forEach(s -> System.out.println(
-				    "Name: " + s.getName() +
-				    ", Code: " + s.getCode() +
-				    ", NRC Code: " + s.getNrcCode() +
-				    ", Status: " + s.getStatus()
-				));
+
 			model.addAttribute("stateList", stateList);
 			model.addAttribute("openItemsTab", CommonUtils.getDefaultValue(openItemsTab, false));
 			model.addAttribute("openItemForm", CommonUtils.getDefaultValue(openItemForm, false));
@@ -117,16 +117,18 @@ public class CityController {
 			model.addAttribute("stateList", new ArrayList<>());
 		}
 	}
-	
+
+	@GetMapping("/cities")
 	public String cityList(Model model) {
 		model.addAttribute("citySearchDTO", new CitySearchDTO());
 		return "pages/city/city-list";
 	}
-	
-	@PostMapping("/city/search")
+
+	@PostMapping("/cities/search")
 	@ResponseBody
 	public SearchResultDTO<CityDTO> searchCityAjax(@RequestBody CitySearchDTO searchDTO) {
 		try {
+
 			return cityService.searchCity(searchDTO);
 		} catch (Exception e) {
 			log.error("Error searching cities: {}", ExceptionUtils.getStackTrace(e));
@@ -138,4 +140,22 @@ public class CityController {
 			return errorResult;
 		}
 	}
+	
+	@PostMapping("/city/delete")
+	public String deleteCity(@RequestParam Long id, RedirectAttributes redirectAttributes) {
+		try {
+			cityService.deleteCity(id);
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "City deleted successfully!");
+		} catch (Exception e) {
+			log.error("Error deleting city: {}", ExceptionUtils.getStackTrace(e));
+			String message = e.getMessage();
+			if(e instanceof DataIntegrityViolationException d) {
+				message = "City has been used! To delete city the related data of city should clear first!";
+			}
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);
+		}
+
+		return "redirect:/cities";
+	}
+
 }

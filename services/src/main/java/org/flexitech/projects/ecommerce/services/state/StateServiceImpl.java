@@ -51,20 +51,20 @@ public class StateServiceImpl implements StateService {
 		state.setCode(dto.getCode());
 		state.setNrcCode(dto.getNrcCode());
 		state.setStatus(dto.getStatus());
-		state = this.stateRepository.save(state);
-		
-		State savedState= this.stateRepository.save(state);
+
+		State savedState = this.stateRepository.save(state);
 		return mapToDto(savedState);
 	}
 
 	private StateDTO mapToDto(State state) {
 		StateDTO dto = new StateDTO();
-		  dto.setId(state.getId());
+		dto.setId(state.getId());
 		dto.setName(state.getName());
 		dto.setNameMM(state.getNameMM());
 		dto.setCode(state.getCode());
 		dto.setNrcCode(state.getNrcCode());
 		dto.setStatus(state.getStatus());
+
 		return dto;
 	}
 
@@ -84,11 +84,8 @@ public class StateServiceImpl implements StateService {
 	}
 
 	@Override
-	public List<StateDTO> getStateByStatus(Integer status) {
-		return Optional.ofNullable(stateRepository.findByStatusOrNull(status)).orElse(Collections.emptyList()).stream()
-				.map(this::mapToDto).collect(Collectors.toList());
-		
-		
+	public List<StateDTO> getStateByStatus(Integer status) throws Exception {
+		return stateRepository.findByStatusOrNull(status).stream().map(this::mapToDto).collect(Collectors.toList());
 	}
 
 }

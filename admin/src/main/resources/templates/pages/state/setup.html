@@ -82,6 +82,24 @@
 									<div class="form-text text-danger small" th:if="${#fields.hasErrors('nrcCode')}"
 										th:errors="*{nrcCode}"></div>
 								</div>
+								
+								<div class="col-md-6">
+									<label for="status"
+										class="form-label fw-bold small text-dark"> Status <span
+										class="text-danger">*</span>
+									</label> <select th:field="*{status}" class="form-select"
+										th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''"
+										id="status" required>
+										<option value="">Select Status</option>
+										<option value="1">Active</option>
+										<option value="0">Inactive</option>
+									</select>
+									<div class="invalid-feedback small"
+										th:if="${#fields.hasErrors('status')}">
+										<span th:errors="*{status}"></span>
+									</div>
+									<div class="valid-feedback"></div>
+								</div>
 							</div>
 							
 							<div class="row mt-4">
@@ -122,8 +140,8 @@
 										<th>#</th>
 										<th>State Name</th>
 										<th>Name (MM)</th>
-										<th>Status</th>
-										<th>Created Time</th>
+									<!--	<th>Status</th>
+										<th>Created Time</th>-->
 										<th>Code</th>
 										<th>NRC Code</th>
 										<th>Actions</th>
@@ -134,9 +152,9 @@
 										<td th:text="${iter.index + 1}"></td>
 										<td th:text="${state.name}"></td>
 										<td th:text="${state.nameMM}"></td>
-										<td><span th:class="${state.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+									<!--	<td><span th:class="${state.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
 											th:text="${state.statusDesc}"></span></td>
-										<td th:text="${state.createdTime}"></td>
+										<td th:text="${state.createdTime}"></td>-->
 										<td th:text="${state.code}"></td>
 										<td th:text="${state.nrcCode}"></td>
 										<td><a th:href="@{/states(id=${state.id})}"

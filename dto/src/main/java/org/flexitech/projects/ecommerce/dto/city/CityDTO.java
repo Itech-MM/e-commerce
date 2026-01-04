@@ -22,7 +22,8 @@ public class CityDTO extends CommonDTO {
 	@NotBlank
 	private String code;
 	
-	private StateDTO state;
+    private StateDTO state; 
+	private Integer status;
 
 	public CityDTO(City c) {
 		super(c);
@@ -30,10 +31,11 @@ public class CityDTO extends CommonDTO {
 		this.name = c.getName();
 		this.nameMm= c.getNameMm();
 		this.code = c.getCode();
-
+		 this.status = c.getStatus();
+		this.state = new StateDTO(); 
 		if (c.getState() != null) {
-			this.state = new StateDTO(c.getState());
-		}
+	        this.state = new StateDTO(c.getState());
+	    }
 	}
 
 }

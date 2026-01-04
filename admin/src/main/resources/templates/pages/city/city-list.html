@@ -29,7 +29,7 @@
                <div class="col-md-6">
                    <label for="name" class="form-label fw-bold small text-dark">City Name</label>
                    <input type="text" th:field="*{name}" class="form-control"
-                          id="name" placeholder="Enter customer name">
+                         id="searchTerm" placeholder="Enter customer name">
                </div>
 			   
 			   <div class="col-md-6">
@@ -80,7 +80,7 @@
    </div>
    
 
-   <!-- Product Table & Pagination -->
+   <!-- City Table & Pagination -->
    <div class="card">
    	<div
    		class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
@@ -99,13 +99,14 @@
    		</div>
 
    		<div class="table-responsive" id="tableContainer">
-   			<table class="table table-hover table-striped" id="productsTable">
+   			<table class="table table-hover table-striped">
    				<thead class="table-light">
    					<tr>
    						<th>No.</th>
    						<th>Name</th>
    						<th>Code</th>
    						<th>State</th>
+						<th>Status</th>
    						<th>Created Time</th>
    						<th>Actions</th>
    					</tr>
@@ -143,7 +144,7 @@
    					<div class="modal-body">
    						<p>
    							Are you sure you want to delete this city <strong
-   								id="deleteProductName"></strong>?
+   								id="deleteCityName"></strong>?
    						</p>
    						<p class="text-muted small">This action cannot be undone.</p>
    					</div>
@@ -171,9 +172,9 @@
 	<script th:inline="javascript">
 		let currentPage = 0;
 		let totalPages = 1;
-		let productList = [];
+		let cityList = [];
 	</script>
-	<script th:src="@{/js/product/index.js}"></script>
+	<script th:src="@{/js/city/index.js}"></script>
 </div>
 </body>
 </html>

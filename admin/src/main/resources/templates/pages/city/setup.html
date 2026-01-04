@@ -12,14 +12,13 @@
 	<div layout:fragment="content">
 
 		<!-- Header -->
-		<!--<div class="page-header">
+		<div class="page-header">
 			<h1 class="h3 mb-0 text-gray-800" th:text="${cityDTO.id != null} ? 'Update City' : 'Create City'">
 			</h1>
 			<p class="text-muted mb-0"
-				th:text="${cityDTO.id != null} ? 'Update existing city information' : 'Create new city for your store'">
+				th:text="${cityDTO.id != null} ? 'Update existing city information' : 'Create new city'">
 			</p>
-		</div>-->
-
+		</div>
 		<nav>
 			<div class="nav nav-tabs mb-0" id="nav-tab" role="tablist">
 				<button class="nav-link" th:classappend="${openItemsTab?'':'active'}" id="nav-setup-tab"
@@ -31,8 +30,7 @@
 		</nav>
 
 		<div class="tab-content" id="nav-tabContent">
-			<div class="tab-pane fade " th:classappend="${openItemsTab ? '':'active show'}" id="nav-setup"
-				role="tabpanel" aria-labelledby="nav-setup-tab">
+			<div class="tab-pane fade" th:classappend="${openItemsTab ? '':'active show'}"  id="nav-setup" role="tabpanel" aria-labelledby="nav-setup-tab">
 
 				<div class="row justify-content-center">
 					<div class="col-lg-12">
@@ -44,8 +42,8 @@
 								</h6>
 							</div>
 							<div class="card-body">
-								<form th:action="@{/city}" th:object="${cityDTO}" method="post"
-									enctype="multipart/form-data" id="cityForm" class="needs-validation" novalidate>
+								<form th:action="@{/city}" th:object="${cityDTO}" method="post" id="cityForm"
+									class="needs-validation" novalidate>
 									<input type="hidden" th:field="*{id}">
 
 									<!-- Section 1: Basic Information -->
@@ -74,9 +72,9 @@
 											</label> <input type="text" th:field="*{nameMm}" class="form-control"
 												th:classappend="${#fields.hasErrors('nameMm')} ? 'is-invalid' : ''"
 												id="nameMm" placeholder="Enter city name in Myanmar" required>
-											<div class="invalid-feedback small" th:if="${#fields.hasErrors('nameMm')}">
+											<!--<div class="invalid-feedback small" th:if="${#fields.hasErrors('nameMm')}">
 												<span th:errors="*{nameMm}"></span>
-											</div>
+											</div>-->
 											<div class="valid-feedback"></div>
 										</div>
 									</div>
@@ -93,24 +91,40 @@
 											</div>
 											<div class="valid-feedback"></div>
 										</div>
-										
+
 										<div class="col-md-6">
 											<label for="state.id"
 												class="form-label fw-bold small text-dark">State</label>
-											 <select
-												th:field="*{state.id}" class="form-select" id="state.id">
+											<select th:field="*{state.id}" class="form-select" id="state.id">
 												<option value="">Select State</option>
-												<option th:each="state : ${stateList}"
-													th:value="${state.id}" th:text="${state.name}"></option>
+												<option th:each="state : ${stateList}" th:value="${state.id}"
+													th:text="${state.name}"></option>
 											</select>
+										</div>
+
+										<div class="col-md-6">
+											<label for="status" class="form-label fw-bold small text-dark"> Status <span
+													class="text-danger">*</span>
+											</label>
+											<select th:field="*{status}" class="form-select"
+												th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''"
+												id="status" required>
+												<option value="">Select Status</option>
+												<option value="1">Active</option>
+												<option value="0">Inactive</option>
+											</select>
+											<div class="invalid-feedback small" th:if="${#fields.hasErrors('status')}">
+												<span th:errors="*{status}"></span>
+											</div>
+											<div class="valid-feedback"></div>
 										</div>
 									</div>
 									<!-- Section 6: Actions -->
 									<div class="row g-3">
 										<div class="col-12">
-											<div
-												class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
-												<a th:href="@{/}" class="btn btn-outline-secondary">
+											<div class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+												<a th:href="@{/city?(id=${cityDTO.id}}"
+													class="btn btn-outline-secondary">
 													<i class="fas fa-arrow-left me-2"></i> Back to List
 												</a>
 												<button type="button" class="btn btn-outline-warning"
@@ -118,8 +132,7 @@
 													<i class="fas fa-redo me-2"></i> Reset Form
 												</button>
 												<button type="submit" class="btn btn-primary">
-													<i class="fas fa-save me-2"></i> <span
-														th:text="${cityDTO.id != null} ? 'Update Product' : 'Create Product'"></span>
+													<i class="fas fa-save me-2"></i> <span th:text="${cityDTO.id != null} ? 'Update Product' : 'Create Product'"></span>
 												</button>
 											</div>
 										</div>
@@ -132,34 +145,21 @@
 			</div>
 			<div layout:fragment="scripts">
 				<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
-					<script>
-						$(document).ready(function() {
-						    function resetCityForm() {
-						        if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
-						            window.resetForm('cityForm');
-						            
-						            $('.summernote-editor').summernote('reset');
-						            
-						            $('#cityForm select').each(function() {
-						                $(this).prop('selectedIndex', 0);
-						            });
-						        }
-						    }
+				<script>
+					function resetCityForm() {
+						if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
+							window.resetForm('cityForm');
 
-						    window.resetCityForm = resetCityForm;
-						});
+							$('.summernote-editor').summernote('reset');
 
-						function openDeleteItemModal(button) {
-							const deleteUrl = button.getAttribute('data-delete-url');
-							const itemName = button.getAttribute('data-item-name');
-
-							document.getElementById('deleteItemForm').setAttribute('action', deleteUrl);
-							document.getElementById('deleteItemName').textContent = itemName;
-
-							let modal = new bootstrap.Modal(document.getElementById('deleteItemModal'));
-							modal.show();
+							$('#cityForm select').each(function () {
+								$(this).prop('selectedIndex', 0);
+							});
 						}
-					</script>
+					}
+
+					window.resetCityForm = resetCityForm;
+				</script>
 			</div>
 </body>
 

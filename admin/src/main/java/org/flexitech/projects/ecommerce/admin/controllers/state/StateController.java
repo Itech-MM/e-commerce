@@ -38,8 +38,6 @@ public class StateController {
 		if (CommonValidators.validLong(id)) {
 			try {
 				state = this.stateService.getStateById(id);
-				System.out.println("code for get " + state.getCode() + "name for get " + state.getName() + "nrc for get"
-						+ state.getNrcCode());
 
 			} catch (Exception e) {
 				log.error("Error on state :: {}", ExceptionUtils.getStackTrace(e));

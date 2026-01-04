@@ -21,7 +21,7 @@ public class City extends BasedEntity{
 	@Column(name = "name_mm")
 	private String nameMm;
 	private String code;
-	
+	private Integer status;
 	@ManyToOne
 	@JoinColumn(name = "state_id")
 	private  State state;

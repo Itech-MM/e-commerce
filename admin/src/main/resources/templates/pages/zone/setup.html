@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title
+	th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create Zone'">Zone
+	Setup</title>
+<link rel="stylesheet"
+	th:href="@{/plugins/summernote/summernote-bs5.min.css}">
+</head>  
+<body>   
+	<div layout:fragment="content">
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create Zone'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${zoneDTO.id != null} ? 'Update existing zone information' : 'Create new zone'"></p>
+		</div>
+		
+		<nav>
+			<div class="nav nav-tabs mb-0" id="nav-tab" role="tablist">
+				<button class="nav-link" th:classappend="${openItemsTab?'':'active'}" id="nav-setup-tab"
+					data-bs-toggle="tab" data-bs-target="#nav-setup" type="button" role="tab" aria-controls="nav-setup"
+					aria-selected="true">
+					<i class="fas fa-edit me-2"></i>Zone
+				</button>
+			</div>
+		</nav>
+				
+		<div class="tab-content" id="nav-tabContent">
+			<div class="tab-pane fade " id="nav-setup" th:classappend="${openItemsTab ? '':'active show'}" role="tabpanel" aria-labelledby="nav-setup-tab">
+				<div class="row justify-content-center">
+					<div class="col-lg-12">
+						<div class="card">
+							<div class="card-header bg-white py-3">
+								<h6 class="card-title mb-0">
+									<i class="fas fa-cube me-2 text-primary"></i> <span
+										th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create New Zone'"></span>
+								</h6>
+							</div>
+							<div class="card-body">
+								<form th:action="@{/zone}" th:object="${zoneDTO}"
+									method="post" id="zoneForm"
+									class="needs-validation" novalidate>
+									<input type="hidden" th:field="*{id}">
+									<!-- Section 1: Basic Information -->
+									<div class="section-header mb-4">
+										<h6 class="section-title text-primary">
+											<i class="fas fa-info-circle me-2"></i>Basic Information
+										</h6>
+										<div class="section-divider"></div>
+									</div>
+									
+									<div class="row g-3 mb-4">
+										<div class="col-md-6">
+											<label for="name" class="form-label fw-bold small text-dark">
+												Zone Name (English) <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{name}" class="form-control"
+												th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+												id="name" placeholder="Enter zone name" required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('name')}">
+												<span th:errors="*{name}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+									<!--	<div class="col-md-6">
+											<label for="nameMm"
+												class="form-label fw-bold small text-dark"> Zone
+												Name (Myanmar) <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{nameMm}" class="form-control"
+												th:classappend="${#fields.hasErrors('nameMm')} ? 'is-invalid' : ''"
+												id="nameMm" placeholder="Enter name in Myanmar"
+												required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('nameMm')}">
+												<span th:errors="*{nameMm}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>-->
+									</div>
+									
+									<div class="row g-3 mb-4">
+										<div class="col-md-4">
+											<label for="code" class="form-label fw-bold small text-dark">
+												 Code <span class="text-danger">*</span>
+											</label> <input type="text" th:field="*{code}" class="form-control"
+												th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+												id="code" placeholder="Enter code" required>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('code')}">
+												<span th:errors="*{code}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+										
+										<div class="col-md-6">
+											<label for="state.id"
+												class="form-label fw-bold small text-dark">State</label>
+											 <select
+												th:field="*{state.id}" class="form-select" id="state.id">
+												<option value="">Select State</option>
+												<option th:each="state : ${stateList}"
+													th:value="${state.id}" th:text="${state.name}"></option>
+											</select>
+										</div>
+										
+										<div class="col-md-6">
+											<label for="state.id"
+												class="form-label fw-bold small text-dark">City</label>
+											 <select
+												th:field="*{city.id}" class="form-select" id="city.id">
+												<option value="">Select City</option>
+												<option th:each="city : ${cityList}"
+													th:value="${city.id}" th:text="${city.name}"></option>
+											</select>
+										</div>
+										
+										<div class="col-md-4">
+											<label for="status"
+												class="form-label fw-bold small text-dark"> Status <span
+												class="text-danger">*</span>
+											</label> <select th:field="*{status}" class="form-select"
+												th:classappend="${#fields.hasErrors('status')} ? 'is-invalid' : ''"
+												id="status" required>
+												<option value="">Select Status</option>
+												<option value="1">Active</option>
+												<option value="0">Inactive</option>
+											</select>
+											<div class="invalid-feedback small"
+												th:if="${#fields.hasErrors('status')}">
+												<span th:errors="*{status}"></span>
+											</div>
+											<div class="valid-feedback"></div>
+										</div>
+									</div>
+									
+									<!-- Section 6: Actions -->
+									<div class="row g-3">
+										<div class="col-12">
+											<div class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+												<a th:href="@{/zone?(id=${zoneDTO.id}}"
+													class="btn btn-outline-secondary">
+													<i class="fas fa-arrow-left me-2"></i> Back to List
+												</a>
+												<button type="button" class="btn btn-outline-warning"
+													onclick="resetForm()">
+													<i class="fas fa-redo me-2"></i> Reset Form
+												</button>
+												<button type="submit" class="btn btn-primary">
+													<i class="fas fa-save me-2"></i> <span th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create Zone'"></span>
+												</button>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div> 
+</body>
+</html>                                           

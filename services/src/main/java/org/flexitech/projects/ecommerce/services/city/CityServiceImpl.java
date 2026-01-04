@@ -1,8 +1,6 @@
 package org.flexitech.projects.ecommerce.services.city;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
@@ -12,6 +10,7 @@ import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.city.CitySearchDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.city.City;
+import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.flexitech.projects.ecommerce.persistence.entities.state.State;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.city.CityRepository;
@@ -25,8 +24,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.BindingResult;
-
-import jakarta.validation.Valid;
 @Service
 public class CityServiceImpl implements CityService {
 	private final CityRepository cityRepository;
@@ -43,7 +40,6 @@ public class CityServiceImpl implements CityService {
 	public CityDTO getCityById(Long id) throws Exception {
 	    City city = cityRepository.findById(id)
 	            .orElseThrow(() -> new Exception("City not found with id: " + id));
-	    System.out.println("state name"+city.getState().getName());
 	    return mapToDTO(city);
 	}
 	
@@ -65,7 +61,7 @@ public class CityServiceImpl implements CityService {
 	}
 
 	@Override
-	public CityDTO manageCity(@Valid CityDTO cityDTO) throws Exception {
+	public CityDTO manageCity(CityDTO cityDTO) throws Exception {
 
 	    City city= null;
 	    User user = authenticationService.getLoggedInUser();
@@ -86,7 +82,7 @@ public class CityServiceImpl implements CityService {
 	    city.setName(cityDTO.getName());
 	    city.setNameMm(cityDTO.getNameMm());
 	    city.setCode(cityDTO.getCode());
-
+	    city.setStatus(cityDTO.getStatus());	
 	    if (cityDTO.getState() != null
 	            && CommonValidators.validLong(cityDTO.getState().getId())) {
 
@@ -95,7 +91,6 @@ public class CityServiceImpl implements CityService {
 	                        new Exception("State not found with id: " + cityDTO.getState().getId()));
 
 	        city.setState(state);
-	        System.out.println(city.getState().getName());
 	    } else {
 	        city.setState(null);
 	    }
@@ -111,12 +106,16 @@ public class CityServiceImpl implements CityService {
 	    dto.setName(city.getName());
 	    dto.setNameMm(city.getNameMm());
 	    dto.setCode(city.getCode());
+	    dto.setStatus(city.getStatus());
 
 	    if (city.getState() != null) {
 	        StateDTO stateDTO = new StateDTO();
 	        stateDTO.setId(city.getState().getId());
 	        stateDTO.setName(city.getState().getName());
-	       // stateDTO.setNameMM(city.getState().getNameMM());
+	        stateDTO.setNameMM(city.getState().getNameMM());
+	        stateDTO.setCode(city.getState().getCode());
+	        stateDTO.setNrcCode(city.getState().getNrcCode());
+	        stateDTO.setStatus(city.getState().getStatus());
 	        dto.setState(stateDTO);
 	    }
 	    return dto;
@@ -131,7 +130,7 @@ public class CityServiceImpl implements CityService {
 		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
 				: CommonConstants.ROW_PER_PAGE;
 
-		Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
+		Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("createdTime").descending());
 
 		Page<City> pageResult = cityRepository.findAll(specification, pageable);
 
@@ -150,6 +149,24 @@ public class CityServiceImpl implements CityService {
 		result.setHasNextPage(pageResult.hasNext());
 
 		return result;
+	}
+
+	@Override
+	public List<CityDTO> getCityByStatus(Integer status) throws Exception {
+		 return cityRepository	 
+				 .findByStatusOrNull(status)
+		            .stream()
+		            .map(this::mapToDTO)
+		            .collect(Collectors.toList());
+	}
+
+	@Override
+	public void deleteCity(Long id) throws Exception {
+		City city = cityRepository.findById(id)
+				.orElseThrow(() -> new Exception("City not found with id: " + id));
+
+		cityRepository.delete(city);
+		
 	}
 
 }
