@@ -1,4 +1,5 @@
 package org.flexitech.projects.ecommerce.admin.controllers.zone;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -8,19 +9,24 @@ import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneDTO;
+import org.flexitech.projects.ecommerce.dto.zone.ZoneSearchDTO;
 import org.flexitech.projects.ecommerce.services.city.CityService;
 import org.flexitech.projects.ecommerce.services.state.StateService;
 import org.flexitech.projects.ecommerce.services.zone.ZoneService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
@@ -88,13 +94,12 @@ public class ZoneController {
 			if (zoneDTO.getId() != null) {
 				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
 						"Zone updated successfully!");
+				return "redirect:/zone?id=" + zoneDTO.getId();
 			} else {
 				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
 						"Zone created successfully!");
+				return "redirect:/zone"; //
 			}
-
-			return "redirect:/zone?id=" + zoneDTO.getId();
-
 		} catch (Exception e) {
 			log.error("Error saving product: {}", ExceptionUtils.getStackTrace(e));
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
@@ -103,8 +108,7 @@ public class ZoneController {
 		}
 	}
 
-	private void commonModel(Model model, ZoneDTO zoneDTO, Long itemId, Boolean openItemsTab,
-		Boolean openItemForm) {
+	private void commonModel(Model model, ZoneDTO zoneDTO, Long itemId, Boolean openItemsTab, Boolean openItemForm) {
 		model.addAttribute("zoneDTO", zoneDTO);
 		model.addAttribute("statusList", ActiveStatus.getAll());
 
@@ -114,7 +118,7 @@ public class ZoneController {
 
 			List<CityDTO> cityList = cityService.getCityByStatus(ActiveStatus.ACTIVE.getCode());
 			model.addAttribute("cityList", cityList);
-			
+
 			model.addAttribute("openItemsTab", CommonUtils.getDefaultValue(openItemsTab, false));
 			model.addAttribute("openItemForm", CommonUtils.getDefaultValue(openItemForm, false));
 
@@ -123,5 +127,46 @@ public class ZoneController {
 			model.addAttribute("stateList", new ArrayList<>());
 			model.addAttribute("cityList", new ArrayList<>());
 		}
+	}
+
+	@GetMapping("/zones")
+	public String productList(Model model) throws Exception {
+		model.addAttribute("zoneSearchDTO", new ZoneSearchDTO());
+		model.addAttribute("stateList", stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode()));
+		model.addAttribute("cityList", cityService.getCityByStatus(ActiveStatus.ACTIVE.getCode()));
+		return "pages/zone/list";
+	}
+
+	@PostMapping("/zones/search")
+	@ResponseBody
+	public SearchResultDTO<ZoneDTO> searchZonesAjax(@RequestBody ZoneSearchDTO searchDTO) {
+		try {
+			return zoneService.searchZone(searchDTO);
+		} catch (Exception e) {
+			log.error("Error searching products: {}", ExceptionUtils.getStackTrace(e));
+			SearchResultDTO<ZoneDTO> errorResult = new SearchResultDTO<>();
+			errorResult.setResults(new ArrayList<>());
+			errorResult.setTotalRecords(0);
+			errorResult.setPageNo(1);
+			errorResult.setLimit(CommonConstants.ROW_PER_PAGE);
+			return errorResult;
+		}
+	}
+	
+	@PostMapping("/zone/delete")
+	public String deleteZone(@RequestParam Long id, RedirectAttributes redirectAttributes) {
+		try {
+			zoneService.deleteZone(id);
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "Product deleted successfully!");
+		} catch (Exception e) {
+			log.error("Error deleting zone: {}", ExceptionUtils.getStackTrace(e));
+			String message = e.getMessage();
+			if(e instanceof DataIntegrityViolationException d) {
+				message = "Zone has been used! To delete zone the related data of zone should clear first!";
+			}
+			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);
+		}
+
+		return "redirect:/zones";
 	}
 }

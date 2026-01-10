@@ -85,12 +85,12 @@ public class CityController {
 			if (cityDTO.getId() != null) {
 				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
 						"City updated successfully!");
+				return "redirect:/city?id=" + cityDTO.getId();
 			} else {
 				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
 						"City created successfully!");
+				return "redirect:/city"; //
 			}
-
-			return "redirect:/city?id=" + cityDTO.getId();
 
 		} catch (Exception e) {
 			log.error("Error saving city: {}", ExceptionUtils.getStackTrace(e));
@@ -119,8 +119,9 @@ public class CityController {
 	}
 
 	@GetMapping("/cities")
-	public String cityList(Model model) {
+	public String cityList(Model model) throws Exception {
 		model.addAttribute("citySearchDTO", new CitySearchDTO());
+		model.addAttribute("stateList", stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode()));
 		return "pages/city/city-list";
 	}
 
@@ -140,7 +141,7 @@ public class CityController {
 			return errorResult;
 		}
 	}
-	
+
 	@PostMapping("/city/delete")
 	public String deleteCity(@RequestParam Long id, RedirectAttributes redirectAttributes) {
 		try {
@@ -149,7 +150,7 @@ public class CityController {
 		} catch (Exception e) {
 			log.error("Error deleting city: {}", ExceptionUtils.getStackTrace(e));
 			String message = e.getMessage();
-			if(e instanceof DataIntegrityViolationException d) {
+			if (e instanceof DataIntegrityViolationException d) {
 				message = "City has been used! To delete city the related data of city should clear first!";
 			}
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);

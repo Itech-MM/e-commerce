@@ -66,10 +66,8 @@ function updateTable(cities) {
 		cities.forEach((city, index) => {
 			const statusBadge = city.status === 1 ? '<span class="badge bg-success">Active</span>'
 				: city.status === 0 ? '<span class="badge bg-secondary">Inactive</span>' : '<span class="text-muted">-</span>';
-			const stateBadge = city.state ? `<span class="badge bg-info">${escapeHtml(city.state.name)}</span>` : '<span class="text-muted">-</span>';
-		/*	const codeHtml = city.code
-				? `<span>${city.code}</span>`
-				: '<span class="text-muted">N/A</span>';*/
+
+			const stateBadge = city.state ? `<span class="badge bg-warning text-dark">${escapeHtml(city.state.name)}</span>` : '<span class="text-muted">-</span>';
 
 			const nameHtml = `<div class="fw-bold">${escapeHtml(city.name || '-')}</div>${city.nameMm ? `<small class="text-muted">${escapeHtml(city.nameMm)}</small>` : ''}`;
 
@@ -135,6 +133,7 @@ function showLoading(show) {
 
 function deleteCity(id, name) {
 	$("#deleteModalForm").attr("action", `${CONTEXT_PATH}city/delete?id=${id}`);
+	$("#deleteCityId").val(id);        
 	$("#deleteCityName").text(name);
 	$('#deleteCityModal').modal('show');
 }

@@ -123,7 +123,7 @@ public class CityServiceImpl implements CityService {
 
 	@Override
 	public SearchResultDTO<CityDTO> searchCity(CitySearchDTO searchDTO) throws Exception {
-		Specification<City> specification = CitySpecification.searchCities(searchDTO);
+		Specification<City> specification = CitySpecification.searchCity(searchDTO);
 
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
 

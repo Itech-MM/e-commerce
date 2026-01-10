@@ -13,7 +13,7 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 
 public class CitySpecification {
-	public static Specification<City> searchCities(CitySearchDTO searchDTO) {
+	public static Specification<City> searchCity(CitySearchDTO searchDTO) {
 		return (root, query, builder) -> {
 			List<Predicate> predicates = new ArrayList<>();
 
@@ -29,6 +29,7 @@ public class CitySpecification {
 				Join<Object, Object> stateJoin = root.join("state", JoinType.LEFT);
 				predicates.add(builder.equal(stateJoin.get("id"), searchDTO.getStateId()));
 			}
+			
 			if (searchDTO.getStatus() != null) {
 				predicates.add(builder.equal(root.get("status"), searchDTO.getStatus()));
 			}

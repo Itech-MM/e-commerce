@@ -133,6 +133,7 @@
    			<div class="modal-content">
    				<form th:action="@{/city/delete}" id="deleteModalForm"
    					method="post">
+					<input type="hidden" name="id" id="deleteCityId"/>
    					<div class="modal-header">
    						<h5 class="modal-title" id="deleteItemModalLabel">
    							<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
