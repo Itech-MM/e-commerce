@@ -80,7 +80,7 @@ public class StateServiceImpl implements StateService {
 		State state = this.stateRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("state doesn't exist!"));
 		this.stateRepository.delete(state);
-		return false;
+		return true;
 	}
 
 	@Override
