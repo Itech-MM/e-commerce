@@ -21,4 +21,6 @@ public interface CityService {
 
 	void deleteCity(Long id) throws Exception;
 
+	List<CityDTO> getCityByState(Long stateId, Integer code);
+
 }

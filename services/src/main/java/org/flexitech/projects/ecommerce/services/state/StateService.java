@@ -12,5 +12,4 @@ public interface StateService {
 	List<StateDTO> getStateByStatus(Integer status) throws Exception;
 
 	boolean deleteState(Long id) throws Exception;
-
 }

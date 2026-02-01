@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.city.CitySearchDTO;
@@ -167,6 +168,15 @@ public class CityServiceImpl implements CityService {
 
 		cityRepository.delete(city);
 		
+	}
+
+	@Override
+	public List<CityDTO> getCityByState(Long stateId, Integer code) {
+		 return cityRepository
+		            .findByStateAndStatus(stateId, ActiveStatus.ACTIVE.getCode())
+		            .stream()
+		            .map(CityDTO::new)
+		            .toList();
 	}
 
 }

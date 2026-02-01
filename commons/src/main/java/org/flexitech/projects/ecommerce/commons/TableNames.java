@@ -19,4 +19,7 @@ public class TableNames {
     public static final String CITY_TBL = "city";
     public static final String STATE_TBL = "state";
     public static final String ZONE_TBL = "zone";
+    public static final String ZONE_CITIES_TBL = "zone_cities";
+    
+    
 }

@@ -7,17 +7,11 @@ import java.util.stream.Collectors;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
-import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneSearchDTO;
-import org.flexitech.projects.ecommerce.persistence.entities.city.City;
-import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
-import org.flexitech.projects.ecommerce.persistence.entities.state.State;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.entities.zone.Zone;
-import org.flexitech.projects.ecommerce.persistence.repositories.city.CityRepository;
-import org.flexitech.projects.ecommerce.persistence.repositories.state.StateRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.zone.ZoneRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.flexitech.projects.ecommerce.services.specifications.zone.ZoneSpecification;
@@ -35,16 +29,11 @@ import jakarta.validation.Valid;
 @Service
 @Transactional
 public class ZoneServiceImpl implements ZoneService {
-	private final ZoneRepository zoneRepository;
-	private final StateRepository stateRepository;
-	private final CityRepository cityRepository;
+	private final ZoneRepository zoneRepository;	
 	private final AuthenticationService authenticationService;
 
-	public ZoneServiceImpl(ZoneRepository zoneRepository, StateRepository stateRepository,
-			CityRepository cityRepository, AuthenticationService authenticationService) {
+	public ZoneServiceImpl(ZoneRepository zoneRepository, AuthenticationService authenticationService) {
 		this.zoneRepository = zoneRepository;
-		this.stateRepository = stateRepository;
-		this.cityRepository = cityRepository;
 		this.authenticationService = authenticationService;
 
 	}
@@ -70,7 +59,7 @@ public class ZoneServiceImpl implements ZoneService {
 		zone.setCode(zoneDTO.getCode());
 		zone.setStatus(zoneDTO.getStatus());
 
-		if (zoneDTO.getState() != null && CommonValidators.validLong(zoneDTO.getState().getId())) {
+	/*	if (zoneDTO.getState() != null && CommonValidators.validLong(zoneDTO.getState().getId())) {
 
 			State state = stateRepository.findById(zoneDTO.getState().getId())
 					.orElseThrow(() -> new Exception("State not found with id: " + zoneDTO.getState().getId()));
@@ -88,7 +77,7 @@ public class ZoneServiceImpl implements ZoneService {
 			zone.setCity(city);
 		} else {
 			zone.setCity(null);
-		}
+		}*/
 
 		Zone savedZone = zoneRepository.save(zone);
 		return mapToDTO(savedZone);
@@ -107,7 +96,7 @@ public class ZoneServiceImpl implements ZoneService {
 
 		dto.setCode(zone.getCode());
 		dto.setStatus(zone.getStatus());
-		if (zone.getState() != null) {
+		/*if (zone.getState() != null) {
 			StateDTO stateDTO = new StateDTO();
 			stateDTO.setId(zone.getState().getId());
 			stateDTO.setName(zone.getState().getName());
@@ -116,9 +105,9 @@ public class ZoneServiceImpl implements ZoneService {
 			stateDTO.setNrcCode(zone.getState().getNrcCode());
 			stateDTO.setStatus(zone.getState().getStatus());
 			dto.setState(stateDTO);
-		}
+		}*/
 
-		if (zone.getCity() != null) {
+		/*if (zone.getCity() != null) {
 			CityDTO cityDTO = new CityDTO();
 			cityDTO.setId(zone.getCity().getId());
 			cityDTO.setName(zone.getCity().getName());
@@ -130,7 +119,7 @@ public class ZoneServiceImpl implements ZoneService {
 				cityDTO.setState(new StateDTO(zone.getCity().getState()));
 			} // to ask
 			dto.setCity(cityDTO);
-		}
+		}*/
 		return dto;
 	}
 
@@ -148,10 +137,22 @@ public class ZoneServiceImpl implements ZoneService {
 
 	}
 
-	// to ask
+	@Override
+	public void deleteZone(Long id) throws Exception {
+		Zone zone = zoneRepository.findById(id).orElseThrow(() -> new Exception("Zone not found with id: " + id));
+
+		zoneRepository.delete(zone);
+
+	}
+
+	@Override
+	public List<ZoneDTO> getAllZoneByStatus(Integer status) {
+		return this.zoneRepository.findByStatusOrNull(status).stream().map(ZoneDTO::new).toList();
+
+	}
+
 	@Override
 	public SearchResultDTO<ZoneDTO> searchZone(ZoneSearchDTO searchDTO) {
-
 		Specification<Zone> specification = ZoneSpecification.searchZone(searchDTO);
 
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
@@ -175,13 +176,5 @@ public class ZoneServiceImpl implements ZoneService {
 		result.setHasNextPage(pageResult.hasNext());
 
 		return result;
-	}
-
-	@Override
-	public void deleteZone(Long id) throws Exception {
-		Zone zone = zoneRepository.findById(id).orElseThrow(() -> new Exception("Zone not found with id: " + id));
-
-		zoneRepository.delete(zone);
-
 	}
 }

@@ -24,4 +24,7 @@ public interface StateRepository extends JpaRepository<State, Long> {
 	
 	@Query("SELECT s FROM State s WHERE s.status = :status OR :status IS NULL")
 	List<State> findByStatusOrNull(@Param("status") Integer status);
+	
+	/*@Query("SELECT s FROM State s WHERE s.country.id = :id")
+	List<State> findByCountry(@Param("id") int id);*/
 }

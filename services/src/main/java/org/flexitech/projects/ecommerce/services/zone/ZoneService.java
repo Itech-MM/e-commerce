@@ -1,4 +1,6 @@
 package org.flexitech.projects.ecommerce.services.zone;
+import java.util.List;
+
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneSearchDTO;
@@ -12,8 +14,9 @@ public interface ZoneService {
 	ZoneDTO getZoneById(Long id) throws Exception;
 
 	void validateZoneDTO(@Valid ZoneDTO zoneDTO, BindingResult result);
-
-	SearchResultDTO<ZoneDTO> searchZone(ZoneSearchDTO searchDTO);
-
+	
 	void deleteZone(Long id) throws Exception;
+	
+	List<ZoneDTO> getAllZoneByStatus(Integer status);
+	SearchResultDTO<ZoneDTO> searchZone(ZoneSearchDTO searchDTO);
 }
