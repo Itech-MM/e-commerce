@@ -1,5 +1,7 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.customer;
 
+import java.util.Optional;
+
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -10,5 +12,7 @@ public interface CustomerRepository  extends JpaRepository<Customer, Long>, JpaS
 
 	@Query("SELECT COUNT(c) > 0 FROM Customer c WHERE c.name = :name AND (:id IS NULL OR c.id != :id)")
     boolean existsByNameIgnoringId(@Param("name") String name, @Param("id") Long id);
+
+	Optional<Customer> findByPhoneNo(String phoneNo);
 
 }

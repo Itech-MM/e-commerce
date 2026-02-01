@@ -31,6 +31,7 @@
 
 	<modules>
 		<module>../admin</module>
+		<module>../api</module>
 		<module>../services</module>
 		<module>../persistence</module>
 		<module>../commons</module>
