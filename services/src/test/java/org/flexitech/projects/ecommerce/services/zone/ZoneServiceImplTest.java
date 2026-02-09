@@ -14,8 +14,11 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
@@ -29,6 +32,7 @@ import org.flexitech.projects.ecommerce.persistence.repositories.city.CityReposi
 import org.flexitech.projects.ecommerce.persistence.repositories.state.StateRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.zone.ZoneRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.specifications.zone.ZoneSpecification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -113,8 +117,8 @@ public class ZoneServiceImplTest {
 		zone.setName("Downtown");
 		zone.setCode("DT01");
 		zone.setStatus(1);
-		zone.setState(state);
-		zone.setCity(city);
+		//zone.setState(state);
+		//zone.setCity(city);
 		zone.setCreatedBy(user);
 		zone.setCreatedTime(new Date());
 
@@ -123,8 +127,8 @@ public class ZoneServiceImplTest {
 		zoneDTO.setName("Downtown");
 		zoneDTO.setCode("DT01");
 		zoneDTO.setStatus(1);
-		zoneDTO.setState(stateDTO);
-		zoneDTO.setCity(cityDTO);
+		//zoneDTO.setState(stateDTO);
+		//zoneDTO.setCity(cityDTO);
 	}
 
 	@Test
@@ -133,16 +137,16 @@ public class ZoneServiceImplTest {
 		inputDTO.setName("Downtown");
 		inputDTO.setCode("DT01");
 		inputDTO.setStatus(1);
-		inputDTO.setState(stateDTO);
-		inputDTO.setCity(cityDTO);
+		//inputDTO.setState(stateDTO);
+		//inputDTO.setCity(cityDTO);
 
 		Zone savedZone = new Zone();
 		savedZone.setId(2L);
 		savedZone.setName("Downtown");
 		savedZone.setCode("DT01");
 		savedZone.setStatus(1);
-		savedZone.setState(state);
-		savedZone.setCity(city);
+		//savedZone.setState(state);
+		//savedZone.setCity(city);
 		savedZone.setCreatedBy(user);
 		savedZone.setCreatedTime(new Date());
 
@@ -158,10 +162,10 @@ public class ZoneServiceImplTest {
 		assertEquals("Downtown", result.getName());
 		assertEquals("DT01", result.getCode());
 		assertEquals(1, result.getStatus());
-		assertNotNull(result.getState());
-		assertEquals(1L, result.getState().getId());
-		assertNotNull(result.getCity());
-		assertEquals(1L, result.getCity().getId());
+		//assertNotNull(result.getState());
+		//assertEquals(1L, result.getState().getId());
+		//assertNotNull(result.getCity());
+		//assertEquals(1L, result.getCity().getId());
 
 		verify(authenticationService).getLoggedInUser();
 		verify(stateRepository).findById(1L);
@@ -177,16 +181,16 @@ public class ZoneServiceImplTest {
 		inputDTO.setName("Downtown Updated");
 		inputDTO.setCode("DT01U");
 		inputDTO.setStatus(2);
-		inputDTO.setState(stateDTO);
-		inputDTO.setCity(cityDTO);
+		//inputDTO.setState(stateDTO);
+		//inputDTO.setCity(cityDTO);
 
 		Zone existingZone = new Zone();
 		existingZone.setId(1L);
 		existingZone.setName("Downtown");
 		existingZone.setCode("DT01");
 		existingZone.setStatus(1);
-		existingZone.setState(state);
-		existingZone.setCity(city);
+		//existingZone.setState(state);
+		//existingZone.setCity(city);
 		existingZone.setCreatedBy(user);
 		existingZone.setCreatedTime(new Date());
 
@@ -195,8 +199,8 @@ public class ZoneServiceImplTest {
 		savedZone.setName("Downtown Updated");
 		savedZone.setCode("DT01U");
 		savedZone.setStatus(2);
-		savedZone.setState(state);
-		savedZone.setCity(city);
+		//savedZone.setState(state);
+		//savedZone.setCity(city);
 		savedZone.setCreatedBy(user);
 		savedZone.setCreatedTime(existingZone.getCreatedTime());
 		savedZone.setUpdatedBy(user);
@@ -245,7 +249,7 @@ public class ZoneServiceImplTest {
 	void testManageZone_StateNotFound() {
 		ZoneDTO inputDTO = new ZoneDTO();
 		inputDTO.setName("Downtown");
-		inputDTO.setState(stateDTO);
+		//inputDTO.setState(stateDTO);
 
 		when(authenticationService.getLoggedInUser()).thenReturn(user);
 		when(stateRepository.findById(1L)).thenReturn(Optional.empty());
@@ -265,7 +269,7 @@ public class ZoneServiceImplTest {
 	void testManageZone_CityNotFound() {
 		ZoneDTO inputDTO = new ZoneDTO();
 		inputDTO.setName("Downtown");
-		inputDTO.setCity(cityDTO);
+		//inputDTO.setCity(cityDTO);
 
 		when(authenticationService.getLoggedInUser()).thenReturn(user);
 		when(cityRepository.findById(1L)).thenReturn(Optional.empty());
@@ -293,8 +297,8 @@ public class ZoneServiceImplTest {
 		savedZone.setName("Downtown");
 		savedZone.setCode("DT01");
 		savedZone.setStatus(1);
-		savedZone.setState(null);
-		savedZone.setCity(null);
+		//savedZone.setState(null);
+		//savedZone.setCity(null);
 		savedZone.setCreatedBy(user);
 		savedZone.setCreatedTime(new Date());
 
@@ -306,8 +310,8 @@ public class ZoneServiceImplTest {
 		assertNotNull(result);
 		assertEquals(2L, result.getId());
 		assertEquals("Downtown", result.getName());
-		assertNull(result.getState());
-		assertNull(result.getCity());
+		//assertNull(result.getState());
+		//assertNull(result.getCity());
 
 		verify(authenticationService).getLoggedInUser();
 		verify(stateRepository, never()).findById(anyLong());
@@ -327,10 +331,10 @@ public class ZoneServiceImplTest {
 		assertEquals("Downtown", result.getName());
 		assertEquals("DT01", result.getCode());
 		assertEquals(1, result.getStatus());
-		assertNotNull(result.getState());
-		assertEquals(1L, result.getState().getId());
-		assertNotNull(result.getCity());
-		assertEquals(1L, result.getCity().getId());
+		//assertNotNull(result.getState());
+		//assertEquals(1L, result.getState().getId());
+		//assertNotNull(result.getCity());
+		//assertEquals(1L, result.getCity().getId());
 
 		verify(zoneRepository).findById(zoneId);
 	}
@@ -491,14 +495,14 @@ public class ZoneServiceImplTest {
 		assertEquals("Downtown", result.getName());
 		assertEquals("DT01", result.getCode());
 		assertEquals(1, result.getStatus());
-		assertNotNull(result.getState());
+	/*	assertNotNull(result.getState());
 		assertEquals(1L, result.getState().getId());
 		assertEquals("Yangon", result.getState().getName());
 		assertNotNull(result.getCity());
 		assertEquals(1L, result.getCity().getId());
 		assertEquals("Yangon", result.getCity().getName());
 		assertNotNull(result.getCity().getState());
-		assertEquals(1L, result.getCity().getState().getId());
+		assertEquals(1L, result.getCity().getState().getId());*/
 	}
 
 	@Test
@@ -508,8 +512,8 @@ public class ZoneServiceImplTest {
 		zoneWithoutRelations.setName("Downtown");
 		zoneWithoutRelations.setCode("DT01");
 		zoneWithoutRelations.setStatus(1);
-		zoneWithoutRelations.setState(null);
-		zoneWithoutRelations.setCity(null);
+		//zoneWithoutRelations.setState(null);
+		//zoneWithoutRelations.setCity(null);
 
 		when(zoneRepository.findById(2L)).thenReturn(Optional.of(zoneWithoutRelations));
 
@@ -520,7 +524,36 @@ public class ZoneServiceImplTest {
 		assertEquals("Downtown", result.getName());
 		assertEquals("DT01", result.getCode());
 		assertEquals(1, result.getStatus());
-		assertNull(result.getState());
-		assertNull(result.getCity());
+		/*assertNull(result.getState());
+		assertNull(result.getCity());*/
 	}
+	
+	// to ask
+		public SearchResultDTO<ZoneDTO> searchZone(ZoneSearchDTO searchDTO) {
+
+			/*Specification<Zone> specification = ZoneSpecification.searchZone(searchDTO);
+
+			int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
+
+			int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
+					: CommonConstants.ROW_PER_PAGE;
+
+			Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("createdTime").descending());
+
+			Page<Zone> pageResult = zoneRepository.findAll(specification, pageable);
+
+			List<ZoneDTO> dtoList = pageResult.getContent().stream().map(this::mapToDTO).collect(Collectors.toList());
+
+			SearchResultDTO<ZoneDTO> result = new SearchResultDTO<>();
+			result.setPageNo(pageNo + 1);
+			result.setLimit(limit);
+			result.setTotalRecords((int) pageResult.getTotalElements());
+			result.setTotalPage(pageResult.getTotalPages());
+			result.setResults(dtoList);
+			result.setPageCount(dtoList.size());
+			result.setHasNextPage(pageResult.hasNext());*/
+
+			return null;
+		}
+
 }

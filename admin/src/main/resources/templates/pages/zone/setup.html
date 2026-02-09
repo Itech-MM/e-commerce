@@ -8,27 +8,42 @@
 
 <body>
 	<div layout:fragment="content">
-
-		<!-- Page Header -->
-		<div class="page-header mb-4">
-			<h1 class="h3 mb-0 text-gray-800" th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Add Zone'"></h1>
-			<p class="text-muted mb-0">Manage zones and their cities</p>
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800" th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Zone Setup'"></h1>
+			<p class="text-muted mb-0" th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create Zone Setup'"></p>
 		</div>
 
-		<!-- Tabs -->
-		<div class="row mb-3">
+		<!-- Alerts -->
+		<div th:if="${param.error != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<div th:if="${param.success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<!-- Tabs Navigation - Show 2 tabs only in edit mode -->
+		<div class="row">
 			<div class="col-lg-12">
 				<ul class="nav nav-tabs" id="zoneTabs" role="tablist">
+					<!-- Always show Templates tab -->
 					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="zones-tab" data-bs-toggle="tab" data-bs-target="#zones"
-							type="button" role="tab" aria-controls="zones" aria-selected="false">
-							<i class="fas fa-ruler-combined me-1"></i> Zone
+						<button class="nav-link"
+							th:classappend="${activeTab == 'zones' || activeTab == null} ? 'active'" id="zones-tab"
+							data-bs-toggle="tab" data-bs-target="#zones" type="button" role="tab" aria-controls="zones"
+							th:aria-selected="${activeTab == 'zones' || activeTab == null} ? 'true' : 'false'">
+							<i class="fas fa-ruler-combined me-1"></i> Zones
 						</button>
 					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link active" id="zone-cities-tab" data-bs-toggle="tab"
-							data-bs-target="#zone-cities" type="button" role="tab" aria-controls="zone-cities"
-							aria-selected="true">
+					<!-- Show Items tab only in edit mode -->
+					<li class="nav-item" role="presentation" th:if="${zoneDTO.id != null}">
+						<button class="nav-link" th:classappend="${activeTab == 'zone-cities'} ? 'active'"
+							id="zone-cities-tab" data-bs-toggle="tab" data-bs-target="#zone-cities" type="button"
+							role="tab" aria-controls="zone-cities"
+							th:aria-selected="${activeTab == 'zone-cities'} ? 'true' : 'false'">
 							<i class="fas fa-list-ol me-1"></i> Zone Cities
 						</button>
 					</li>
@@ -37,269 +52,337 @@
 		</div>
 
 		<!-- Tab Content -->
-		<div class="tab-content" id="zoneTabsContent">
+		<div class="row justify-content-start py-2">
+			<div class="col-lg-12">
+				<div class="">
+					<div class="">
+						<div class="tab-content" id="zoneTabsContent">
 
-			<!-- ZONES TAB -->
-			<div class="tab-pane fade" id="zones" role="tabpanel" aria-labelledby="zones-tab">
+							<!-- ZONES TAB -->
+							<div class="tab-pane fade"
+								th:classappend="${activeTab == 'zones' || activeTab == null} ? 'show active'" id="zones"
+								role="tabpanel" aria-labelledby="zones-tab">
+								<!-- Zone Form -->
+								<div class="row mb-4">
+									<div class="col-lg-12">
+										<div class="card">
+											<div class="card-header bg-white py-3">
+												<h6 class="card-title mb-0">
+													<i class="fas fa-ruler-combined me-2 text-primary"></i>
+													<span
+														th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Add Zone'"></span>
+												</h6>
+											</div>
+											<div class="card-body">
+												<form th:action="@{/zone}" th:object="${zoneDTO}" method="post"
+													class="needs-validation" id="zoneForm">
+													<input type="hidden" th:field="*{id}">
+													<input type="hidden" name="activeTab" th:value="'zones'">
+													<div class="row g-3 mb-3">
+														<div class="col-md-6">
+															<label for="zoneName"
+																class="form-label fw-bold small text-dark">Zone Name
+																(English) <span class="text-danger">*</span></label>
+															<input type="text" th:field="*{name}" class="form-control"
+																id="zoneName" placeholder="Enter zone name" required>
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('name')}"
+																th:errors="*{name}"></div>
+														</div>
+														<div class="col-md-6">
+															<label for="zoneCode"
+																class="form-label fw-bold small text-dark">Code <span
+																	class="text-danger">*</span></label>
+															<input type="text" th:field="*{code}" class="form-control"
+																id="zoneCode" placeholder="Enter code" required>
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('code')}"
+																th:errors="*{code}"></div>
+														</div>
+													</div>
 
-				<!-- Zone Form -->
-				<div class="row mb-4">
-					<div class="col-lg-12">
-						<div class="card">
-							<div class="card-header bg-white py-3">
-								<h6 class="card-title mb-0">
-									<i class="fas fa-ruler-combined me-2 text-primary"></i>
-									<span th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Add Zone'"></span>
-								</h6>
-							</div>
-							<div class="card-body">
-								<form th:object="${zoneDTO}" action="/ecommerce-admin/zone" method="post"
-									class="needs-validation" novalidate>
-									<input type="hidden" th:field="*{id}">
+													<div class="row g-3 mb-3">
+														<div class="col-md-6">
+															<label for="zoneStatus"
+																class="form-label fw-bold small text-dark">Status
+																<span class="text-danger">*</span></label>
+															<select th:field="*{status}" class="form-select"
+																id="zoneStatus" required>
+																<option value="">Select Status</option>
+																<option th:each="status : ${statusList}"
+																	th:value="${status.code}" th:text="${status.desc}">
+																</option>
+															</select>
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('status')}"
+																th:errors="*{status}"></div>
+														</div>
+													</div>
 
-									<div class="row g-3 mb-3">
-										<div class="col-md-6">
-											<label for="zoneName" class="form-label fw-bold small text-dark">Zone Name
-												(English) <span class="text-danger">*</span></label>
-											<input type="text" th:field="*{name}" class="form-control" id="zoneName"
-												placeholder="Enter zone name" required>
-											<div class="form-text text-danger small"
-												th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-										</div>
-										<div class="col-md-6">
-											<label for="zoneCode" class="form-label fw-bold small text-dark">Code <span
-													class="text-danger">*</span></label>
-											<input type="text" th:field="*{code}" class="form-control" id="zoneCode"
-												placeholder="Enter code" required>
-											<div class="form-text text-danger small"
-												th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-										</div>
-									</div>
-
-									<div class="row g-3 mb-3">
-										<div class="col-md-6">
-											<label for="zoneStatus" class="form-label fw-bold small text-dark">Status
-												<span class="text-danger">*</span></label>
-											<select th:field="*{status}" class="form-select" id="zoneStatus" required>
-												<option value="">Select Status</option>
-												<option th:each="status : ${statusList}" th:value="${status.code}"
-													th:text="${status.desc}"></option>
-											</select>
-											<div class="form-text text-danger small"
-												th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
-										</div>
-									</div>
-
-									<div class="row g-3">
-										<div class="col-12 d-flex justify-content-end gap-3">
-											<a href="/ecommerce-admin/zones" class="btn btn-outline-secondary">Back to
-												List</a>
-											<button type="reset" class="btn btn-outline-warning"><i
-													class="fas fa-redo me-2"></i> Reset Form</button>
-											<button type="submit" class="btn btn-primary"><i
-													class="fas fa-save me-2"></i> <span
-													th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Add Zone'"></span></button>
-										</div>
-									</div>
-								</form>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- Existing Zones Table -->
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="card">
-							<div class="card-header bg-white py-3">
-								<h6 class="card-title mb-0">
-									<i class="fas fa-list me-2 text-primary"></i> Existing Zones
-								</h6>
-							</div>
-							<div class="card-body">
-								<div class="table-responsive">
-									<table class="table table-bordered align-middle">
-										<thead class="table-light">
-											<tr>
-												<th>#</th>
-												<th>Zone</th>
-												<th>Status</th>
-												<th>Created Time</th>
-												<th>Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											<tr th:each="zone, iter : ${zoneList}">
-												<td th:text="${iter.index + 1}"></td>
-												<td th:text="${zone.name}"></td>
-												<td><span
-														th:class="${zone.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
-														th:text="${zone.statusDesc}"></span></td>
-												<td th:text="${zone.createdTime}"></td>
-												<td>
-													<a th:href="@{/zone(id=${zone.id}, activeTab='zones')}"
-														class="btn btn-sm btn-outline-primary me-1"><i
-															class="fas fa-edit"></i> Edit</a>
-													<a th:href="@{/zone(id=${zone.id}, activeTab='zone-cities')}"
-														class="btn btn-sm btn-outline-info"><i
-															class="fas fa-list-ol"></i> Zone Cities</a>
-												</td>
-											</tr>
-											<tr th:if="${#lists.isEmpty(zoneList)}">
-												<td colspan="5" class="text-center text-muted">No zones found</td>
-											</tr>
-										</tbody>
-									</table>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- ZONE CITIES TAB -->
-			<div class="tab-pane fade show active" id="zone-cities" role="tabpanel" aria-labelledby="zone-cities-tab">
-
-				<!-- Zone Cities Form -->
-				<div class="row mb-4">
-					<div class="col-lg-12">
-						<div class="card">
-							<div class="card-header bg-white py-3">
-								<h6 class="card-title mb-0">
-									<i class="fas fa-plus me-2 text-primary"></i> <span>Add / Update Zone City</span>
-								</h6>
-							</div>
-							<div class="card-body">
-								<form th:object="${zoneCitiesDTO}" action="/ecommerce-admin/zone-cities" method="post">
-									<input type="hidden" th:field="*{id}">
-									<input type="hidden" th:field="*{zoneId}">
-
-									<div class="row g-3">
-										
-										<div class="col-md-6">
-										    <label for="stateId" class="form-label fw-bold small text-dark">State</label>
-										    <!-- Bind to state.id instead of stateId -->
-										    <select th:field="*{state.id}" class="form-select" id="stateId">
-										        <option value="">Select State</option>
-										        <option th:each="state : ${stateList}"
-										                th:value="${state.id}"
-										                th:text="${state.name}">
-										        </option>
-										    </select>
-										    <div class="form-text text-danger small"
-										         th:if="${#fields.hasErrors('state.id')}"
-										         th:errors="*{state.id}"></div>
-										</div>
-
-										<div class="col-md-6">
-											<label for="cityId" class="form-label fw-bold small text-dark">City</label>
-											<select th:field="*{city.id}" class="form-select" id="cityId" disabled>
-												<option value="">Select City</option>
-											</select>
-											<div class="form-text text-danger small"
-												th:if="${#fields.hasErrors('city.id')}" th:errors="*{city.id}"></div>
-										</div>
-										
-										<div class="row mb-3">
-											<!-- Status -->
-											<div class="col-md-6">
-												<label for="status"
-													class="form-label fw-bold small text-dark">
-													Status <span class="text-danger">*</span>
-												</label> <select th:field="*{status}" class="form-select"
-													id="status" required>
-													<option value="">Select Status</option>
-													<option th:each="status : ${statusList}"
-														th:value="${status.code}" th:text="${status.desc}"></option>
-												</select>
-												<div class="form-text text-danger small"
-													th:if="${#fields.hasErrors('status')}"
-													th:errors="*{status}"></div>
+													<div class="row mt-4">
+														<div class="col-12 d-flex justify-content-end gap-2">
+															<a th:if="${zoneDTO.id != null}" th:href="@{/zone}"
+																class="btn btn-outline-secondary"> <i
+																	class="fas fa-arrow-left me-1"></i> Cancel
+															</a>
+															<button type="button" class="btn btn-outline-secondary"
+																onclick="clearForm()">
+																<i class="fas fa-redo me-1"></i> Clear
+															</button>
+															<button type="submit" class="btn btn-primary">
+																<i class="fas fa-save me-1"></i> <span
+																	th:text="${zoneDTO.id != null} ? 'Update Zone' : 'Create Zone'"></span>
+															</button>
+														</div>
+													</div>
+												</form>
 											</div>
 										</div>
+									</div>
+								</div>
 
-										<div class="col-md-3">
-											<label for="sequence"
-												class="form-label fw-bold small text-dark">Sequence</label>
-											<input type="number" th:field="*{sequence}" class="form-control"
-												id="sequence" placeholder="Enter sequence">
-											<div class="form-text text-danger small"
-												th:if="${#fields.hasErrors('sequence')}" th:errors="*{sequence}"></div>
-										</div>
-
-										<div class="col-md-2 d-grid">
-											<button type="submit" class="btn btn-primary">
-												<i class="fas fa-save me-1"></i> <span
-													th:text="${zoneCitiesDTO.id != null} ? 'Update' : 'Add'"></span>
-											</button>
+								<!-- Existing Zones Table -->
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="card">
+											<div class="card-header bg-white py-3">
+												<h6 class="card-title mb-0">
+													<i class="fas fa-list me-2 text-primary"></i> Existing Zones
+												</h6>
+											</div>
+											<div class="card-body">
+												<div class="table-responsive">
+													<table class="table table-bordered align-middle">
+														<thead class="table-light">
+															<tr>
+																<th>#</th>
+																<th>Zone</th>
+																<th>Status</th>
+																<th>Created Time</th>
+																<th>Actions</th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr th:each="zone, iter : ${zoneList}">
+																<td th:text="${iter.index + 1}"></td>
+																<td th:text="${zone.name}"></td>
+																<td><span
+																		th:class="${zone.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+																		th:text="${zone.statusDesc}"></span></td>
+																<td th:text="${zone.createdTime}"></td>
+																<td>
+																	<!--<a th:href="@{/zone(id=${zone.id}, activeTab='zones')}"
+																		class="btn btn-sm btn-outline-primary me-1"><i
+																			class="fas fa-edit"></i> Edit</a>-->
+																	<a th:href="@{/zone(id=${zone.id}, activeTab='zones')}"
+																	   class="btn btn-sm btn-outline-primary">
+																	    <i class="fas fa-edit"></i> Edit
+																	</a>
+																	<a th:href="@{/zone(id=${zone.id}, activeTab='zone-cities')}"
+																		class="btn btn-sm btn-outline-info"><i
+																			class="fas fa-list-ol"></i> Zone Cities</a>
+																</td>
+															</tr>
+															<tr th:if="${#lists.isEmpty(zoneList)}">
+																<td colspan="5" class="text-center text-muted">No zones
+																	found</td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+											</div>
 										</div>
 									</div>
-								</form>
+								</div>
 							</div>
-						</div>
-					</div>
-				</div>
 
-				<!-- Existing Zone Cities Table -->
-				<div class="row">
-					<div class="col-lg-12">
-						<div class="card">
-							<div class="card-header bg-white py-3">
-								<h6 class="card-title mb-0">
-									<i class="fas fa-list me-2 text-primary"></i> Existing Zone Cities
-								</h6>
-							</div>
-							<div class="card-body">
-								<div class="table-responsive">
-									<table class="table table-bordered align-middle">
-										<thead class="table-light">
-											<tr>
-												<th>#</th>
-												<th>City</th>
-												<th>State</th>
-												<th>Sequence</th>
-												<th>Status</th>
-												<th>Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											<tr th:each="zoneCity, iter : ${zoneCities}">
-												<td th:text="${iter.index + 1}"></td>
-												<td th:text="${zoneCity.city.name}"></td>
-												<td th:text="${zoneCity.state.name}"></td>
-												<td th:text="${zoneCity.sequence}"></td>
-												<td>
-													<span
-														th:class="${zoneCity.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
-														th:text="${zoneCity.status == 1} ? 'Active' : 'Inactive'"></span>
-												</td>
-												<td>
-													<a th:href="@{/zone(id=${zoneDTO.id}, zoneId=${zoneCity.id}, activeTab='zone-cities')}"
-														class="btn btn-sm btn-outline-primary me-1"><i
-															class="fas fa-edit"></i> Edit</a>
-													<button type="button" class="btn btn-sm btn-outline-danger"
-														th:data-item-id="${zoneCity.id}" th:data-zone-id="${zoneDTO.id}"
-														onclick="showDeleteModal(this)">
-														<i class="fas fa-trash"></i> Delete
-													</button>
-												</td>
-											</tr>
-											<tr th:if="${#lists.isEmpty(zoneCities)}">
-												<td colspan="6" class="text-center text-muted">No cities found for this
-													zone</td>
-											</tr>
-										</tbody>
-									</table>
+							<!-- ZONE CITIES TAB -->
+							<div th:if="${zoneDTO.id != null}" class="tab-pane fade"
+								th:classappend="${activeTab == 'zone-cities'} ? 'show active'" id="zone-cities"
+								role="tabpanel" aria-labelledby="zone-cities-tab">
+
+								<!-- Current Zone Info -->
+								<div class="alert alert-info mb-2">
+									<i class="fas fa-info-circle me-2"></i> Managing Zone Cities <strong
+										th:text="${zoneDTO.name}"></strong>
+								</div>
+
+								<!-- Zone Cities Form -->
+								<div class="row mb-4">
+									<div class="col-lg-12">
+										<div class="card">
+											<div class="card-header bg-white py-3">
+												<h6 class="card-title mb-0">
+													<i class="fas fa-plus me-2 text-primary"></i> <span>Add / Update
+														Zone City</span>
+												</h6>
+											</div>
+											<div class="card-body">
+												<form th:object="${zoneCitiesDTO}" th:action="@{/zone-cities}"
+													method="post">
+													<input type="hidden" th:field="*{id}">
+													<input type="hidden" th:field="*{zoneId}">
+
+													<div class="row g-3">
+
+														<div class="col-md-6">
+															<label for="stateId"
+																class="form-label fw-bold small text-dark">State</label>
+															<!-- Bind to state.id instead of stateId -->
+															<!--<select th:field="*{state.id}" class="form-select"
+																id="stateId">
+																<option value="">Select State</option>
+																<option th:each="state : ${stateList}"
+																	th:value="${state.id}" th:text="${state.name}">
+																</option>
+															</select>-->
+															<select th:field="*{state.id}" class="form-select" id="stateId">
+															       <option value="">Select State</option>
+															       <option th:each="state : ${stateList}"
+															               th:value="${state.id}"
+															               th:text="${state.name}">
+															       </option>
+															   </select>
+
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('state.id')}"
+																th:errors="*{state.id}"></div>
+														</div>
+
+														<div class="col-md-6">
+															<label for="cityId"
+																class="form-label fw-bold small text-dark">City</label>
+															
+															<select th:field="*{city.id}" class="form-select" id="cityId">
+														       <option value="">Select City</option>
+														   </select>
+
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('city.id')}"
+																th:errors="*{city.id}"></div>
+														</div>
+														
+														<!-- State -->
+														  
+														   <!-- City -->
+														   
+														<!-- Status -->
+														<div class="col-md-6">
+															<label for="status"
+																class="form-label fw-bold small text-dark">
+																Status <span class="text-danger">*</span>
+															</label> <select th:field="*{status}" class="form-select"
+																id="status" required>
+																<option value="">Select Status</option>
+																<option th:each="status : ${statusList}"
+																	th:value="${status.code}" th:text="${status.desc}">
+																</option>
+															</select>
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('status')}"
+																th:errors="*{status}"></div>
+														</div>
+
+														<div class="col-md-6">
+															<label for="sequence"
+																class="form-label fw-bold small text-dark">Sequence</label>
+															<input type="number" th:field="*{sequence}"
+																class="form-control" id="sequence"
+																placeholder="Enter sequence">
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('sequence')}"
+																th:errors="*{sequence}"></div>
+														</div>
+
+														<div class="col-md-2">
+															<label
+																class="form-label fw-bold small text-dark">&nbsp;</label>
+															<div class="d-grid">
+																<button type="submit" class="btn btn-primary">
+																	<i class="fas fa-save me-1"></i> <span
+																		th:text="${zoneCitiesDTO.id != null} ? 'Update' : 'Add'"></span>
+																</button>
+															</div>
+														</div>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<!-- Existing Zone Cities Table -->
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="card">
+											<div class="card-header bg-white py-3">
+												<h6 class="card-title mb-0">
+													<i class="fas fa-list me-2 text-primary"></i> Existing Zone Cities
+												</h6>
+											</div>
+											<div class="card-body">
+												<div class="table-responsive">
+													<table class="table table-bordered align-middle">
+														<thead class="table-light">
+															<tr>
+																<th>#</th>
+																<th>City</th>
+																<th>State</th>
+																<th>Sequence</th>
+																<th>Status</th>
+																<th>Actions</th>
+															</tr>
+														</thead>
+														<tbody>
+															<tr th:each="zoneCity, iter : ${zoneCities}">
+																<td th:text="${iter.index + 1}"></td>
+																<td th:text="${zoneCity.city.name}"></td>
+																<td th:text="${zoneCity.state.name}"></td>
+																<td th:text="${zoneCity.sequence}"></td>
+																<td>
+																	<span
+																		th:class="${zoneCity.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+																		th:text="${zoneCity.status == 1} ? 'Active' : 'Inactive'"></span>
+																</td>
+																<td>
+																	<!--<a th:href="@{/zone(id=${zoneDTO.id}, zoneId=${zoneCity.id}, activeTab='zone-cities')}"
+																		class="btn btn-sm btn-outline-primary me-1"><i
+																			class="fas fa-edit"></i> Edit</a>-->
+																	<a th:href="@{/zone(
+																	        id=${zoneDTO.id},
+																	        itemId=${zoneCity.id},
+																	        activeTab='zone-cities'
+																	)}"
+																	class="btn btn-sm btn-outline-primary">
+																	<i class="fas fa-edit"></i> Edit
+																	</a>
+																	<button type="button"
+																		class="btn btn-sm btn-outline-danger"
+																		th:data-item-id="${zoneCity.id}"
+																		th:data-zone-id="${zoneDTO.id}"
+																		onclick="showDeleteModal(this)">
+																		<i class="fas fa-trash"></i> Delete
+																	</button>
+																</td>
+															</tr>
+															<tr th:if="${#lists.isEmpty(zoneCities)}">
+																<td colspan="6" class="text-center text-muted">No cities
+																	found for this
+																	zone</td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-
 			</div>
-
 		</div>
-
 	</div>
 
 	<!-- Modals -->
@@ -328,10 +411,7 @@
 		</div>
 	</div>
 
-	<script src="/ecommerce-admin/js/script.js"></script>
-	<script src="/ecommerce-admin/js/validation.js"></script>
-
-	<div bis_skin_checked="1">
+	<div layout:fragment="scripts">
 		<script>
 			function clearForm() {
 				$('#zoneForm')[0].reset();
@@ -341,50 +421,62 @@
 
 			function showDeleteModal(button) {
 				const zoneCitiesId = button.getAttribute('data-item-id');
-				const zoneId = button.getAttribute('data-template-id');
+				const zoneId = button.getAttribute('data-zone-id');
 
-				// Set the delete URL in the confirm button
-				const deleteUrl = `/zone/delete?id=${zoneCitiesId}&zoneId=${zoneId}`;
-				document.getElementById('confirmDeleteBtn').setAttribute(
-					'href', deleteUrl);
+				
+				const deleteUrl = `/zone-cities/delete?id=${zoneCitiesId}&zoneId=${zoneId}`;
+				document.getElementById('confirmDeleteBtn')
+					.setAttribute('href', deleteUrl);
 
-				// Show the modal
-				const deleteModal = new bootstrap.Modal(document
-					.getElementById('deleteItemModal'));
+				const deleteModal = new bootstrap.Modal(
+					document.getElementById('deleteItemModal')
+				);
 				deleteModal.show();
 			}
 
-			$('#stateId').on('change', function () {
-				console.log('city part');
-				const stateId = this.value;
-				const citySelect = document.getElementById('cityId');
+			document.addEventListener('DOMContentLoaded', function () {
+				console.log("");
+			    const stateSelect = document.getElementById('stateId');
+			    const citySelect = document.getElementById('cityId');
 
-				citySelect.innerHTML = '<option value="">Loading...</option>';
+			    function loadCities(stateId, selectedCityId) {
+			        if (!stateId) {
+			            citySelect.innerHTML = '<option value="">Select City</option>';
+			            return;
+			        }
 
-				if (!stateId) {
-					citySelect.innerHTML = '<option value="">Select City</option>';
-					return;
-				}
+			        fetch(`${CONTEXT_PATH}ajax/cities-by-state?stateId=${stateId}`)
+			            .then(res => res.json())
+			            .then(data => {
+			                citySelect.innerHTML = '<option value="">Select City</option>';
+			                data.forEach(city => {
+			                    const opt = document.createElement('option');
+			                    opt.value = city.id;
+			                    opt.textContent = city.name;
 
-				fetch(`${CONTEXT_PATH}ajax/cities-by-state?stateId=${stateId}`)
-					.then(response => response.json())
-					.then(data => {
-						citySelect.innerHTML = '<option value="">Select City</option>';
-						data.forEach(city => {
-							citySelect.innerHTML +=
-								`<option value="${city.id}">${city.name}</option>`;
+			                    if (selectedCityId && city.id == selectedCityId) {
+			                        opt.selected = true;
+			                    }
+			                    citySelect.appendChild(opt);
+			                });
+			            });
+			    }
 
-							console.log('city name' + citySelect.innerHTML +
-								`<option value="${city.id}">${city.name}</option>`);
-						});
-					})
-					.catch(() => {
-						citySelect.innerHTML = '<option value="">Error loading cities</option>';
-					});
+			    // on change
+			    document.getElementById('stateId').addEventListener('change', function () {
+					console.log(this.value);
+			        loadCities(this.value, null);
+			    });
+
+			    const selectedState = stateSelect.value;
+			    const selectedCity = citySelect.getAttribute('data-selected');
+
+			    if (selectedState) {
+			        loadCities(selectedState, selectedCity);
+			    }
 			});
+
 		</script>
 	</div>
-
 </body>
-
 </html>
