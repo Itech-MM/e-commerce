@@ -2,6 +2,7 @@ package org.flexitech.projects.ecommerce.dto.product;
 
 import java.math.BigDecimal;
 
+import org.flexitech.projects.ecommerce.commons.enums.OperationType;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
@@ -50,7 +51,11 @@ public class ProductDTO extends CommonDTO {
 	/* private SizeTemplateDTO sizeTemplate; */
     
     private MultipartFile productImageFile;
+    
+    private OperationType operationType;
 
+    private Long sourceId;
+    
     public ProductDTO(Product p) {
         super(p);
 
