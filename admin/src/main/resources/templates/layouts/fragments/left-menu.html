@@ -10,20 +10,25 @@
 				</h5>
 			</div>
 			<nav class="nav flex-column p-3" id="leftMenu">
-				<a class="nav-link" href="/" th:href="@{/}"> <i class="fas fa-tachometer-alt"></i> Dashboard
+				<a class="nav-link" href="/" th:href="@{/}"> <i
+					class="fas fa-tachometer-alt"></i> Dashboard
 				</a>
 
 				<!-- User Menu -->
 				<div class="user-menu">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse" href="#userSubmenu" role="button"
-						aria-expanded="false" aria-controls="userSubmenu"> <i class="fas fa-users"></i> User
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#userSubmenu" role="button" aria-expanded="false"
+						aria-controls="userSubmenu"> <i class="fas fa-user-shield"></i>
+						User
 					</a>
 					<div class="collapse sub-menu" id="userSubmenu">
 						<!-- <a class="nav-link" href="/product-setup" th:href="@{/user-setup}">
                         <i class="fas fa-cog"></i> User Setup
                     </a> -->
-						<a class="nav-link" th:href="@{/users}"> <i class="fas fa-user-cog"></i> Users
-						</a> <a class="nav-link" th:href="@{/roles}"> <i class="fas fa-user-shield"></i> Roles
+						<a class="nav-link" th:href="@{/users}"> <i
+							class="fas fa-user-cog"></i> Users
+						</a> <a class="nav-link" th:href="@{/roles}"> <i
+							class="fas fa-user-shield"></i> Roles
 						</a>
 						<!-- <a class="nav-link" th:href="@{/menu-access}">
                         <i class="fas fa-bars"></i> Menu Access
@@ -33,134 +38,125 @@
 
 				<!-- Product -->
 				<div class="product-menu">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse" href="#productSubmenu" role="button"
-						aria-expanded="false" aria-controls="productSubmenu"> <i class="fas fa-cubes"></i>
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#productSubmenu" role="button" aria-expanded="false"
+						aria-controls="productSubmenu"> <i class="fas fa-cubes"></i>
 						Products
 					</a>
 					<div class="collapse sub-menu" id="productSubmenu">
 
-						<a class="nav-link" th:href="@{/product}"> <i class="fas fa-cog me-1"></i> Setup
-						</a> <a class="nav-link" th:href="@{/products}"> <i class="fas fa-box-open me-1"></i> Product
-							Search
-						</a> <a class="nav-link" th:href="@{/products/items}"> <i class="fas fa-list me-1"></i> Item
-							Search
+						<a class="nav-link" th:href="@{/product}"> <i
+							class="fas fa-cog me-1"></i> Setup
+						</a> <a class="nav-link" th:href="@{/products}"> <i
+							class="fas fa-box-open me-1"></i> Product Search
+						</a> <a class="nav-link" th:href="@{/products/items}"> <i
+							class="fas fa-list me-1"></i> Item Search
 						</a> <a class="nav-link" th:href="@{/products/item-import}"> <i
-								class="fas fa-file-import me-1"></i> Import
+							class="fas fa-file-import me-1"></i> Import
 						</a>
 
 					</div>
 				</div>
 
-				<!-- Product -->
-				<div class="product-menu">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse" href="#productSubmenu" role="button"
-						aria-expanded="false" aria-controls="customerSubmenu"><i class="fa-solid fa-user"></i>
-						Customer
-					</a>
-					<div class="collapse sub-menu" id="productSubmenu">
+				<!-- Customer -->
+				<div class="customer-menu">
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#customerSubmenu" role="button" aria-expanded="false"
+						aria-controls="customerSubmenu"><i class="fas fa-users"></i>
+						Customer </a>
+					<div class="collapse sub-menu" id="customerSubmenu">
 
 
-						<a class="nav-link" th:href="@{/customers}"> <i class="fas fa-box-open me-1"></i> Customer
-							Search
+						<a class="nav-link" th:href="@{/customers}"> <i
+							class="fas fa-search me-1"></i> Customer Search
 						</a>
 					</div>
 				</div>
-				
+
 				<!-- Location -->
 				<div class="master-data-menu">
-	
-				    <!-- Location Toggle -->
-				    <a class="nav-link dropdown-toggle"
-				       data-bs-toggle="collapse"
-				       href="#locationSubmenu"
-				       role="button"
-				       aria-expanded="false"
-				       aria-controls="locationSubmenu">
-				        <i class="fa-solid fa-location-dot"></i>
-				        Location
-				    </a>
-	
-				    <!-- Location Submenu -->
-				    <div class="collapse sub-menu" id="locationSubmenu">
-	
-				        <!-- State -->
-				        <a class="nav-link" th:href="@{/states}">
-				            <i class="fas fa-map me-1"></i> State
-				        </a>
-	
-				        <!-- City -->
-				        <div class="master-data-menu">
-	
-				            <a class="nav-link dropdown-toggle"
-				               data-bs-toggle="collapse"
-				               href="#citySubmenu"
-				               role="button"
-				               aria-expanded="false"
-				               aria-controls="citySubmenu">
-				                <i class="fas fa-city"></i>
-				                City
-				            </a>
-	
-				            <!-- City Submenu -->
-				            <div class="collapse sub-menu" id="citySubmenu">
-	
-				                <a class="nav-link" th:href="@{/city}">
-				                    <i class="fas fa-cog me-1"></i> Setup
-				                </a>
-	
-				                <a class="nav-link" th:href="@{/cities}">
-				                    <i class="fas fa-search me-1"></i> City Search
-				                </a>
-	
-				            </div>
-				        </div>
-						
+
+					<!-- Location Toggle -->
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#locationSubmenu" role="button" aria-expanded="false"
+						aria-controls="locationSubmenu"> <i class="fas fa-map-marker"></i>
+						Location
+					</a>
+
+					<!-- Location Submenu -->
+					<div class="collapse sub-menu" id="locationSubmenu">
+
+						<!-- State -->
+						<a class="nav-link" th:href="@{/states}"> <i
+							class="fas fa-map me-1"></i> State
+						</a>
+
+						<!-- City -->
+						<div class="master-data-menu">
+
+							<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+								href="#citySubmenu" role="button" aria-expanded="false"
+								aria-controls="citySubmenu"> <i class="fas fa-city"></i>
+								City
+							</a>
+
+							<!-- City Submenu -->
+							<div class="collapse sub-menu" id="citySubmenu">
+
+								<a class="nav-link" th:href="@{/city}"> <i
+									class="fas fa-cog me-1"></i> Setup
+								</a> <a class="nav-link" th:href="@{/cities}"> <i
+									class="fas fa-search me-1"></i> City Search
+								</a>
+
+							</div>
+						</div>
+
 						<!-- Zone -->
-				        <div class="master-data-menu">
+						<div class="master-data-menu">
 
-				            <a class="nav-link dropdown-toggle"
-				               data-bs-toggle="collapse"
-				               href="#zoneSubmenu"
-				               role="button"
-				               aria-expanded="false"
-				               aria-controls="zoneSubmenu">
-				                <i class="fas fa-city"></i>
-				                Zone
-				            </a>
+							<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+								href="#zoneSubmenu" role="button" aria-expanded="false"
+								aria-controls="zoneSubmenu"> <i class="fas fa-thumbtack"></i>
+								Zone
+							</a>
 
-				            <!-- Zone Submenu -->
-				            <div class="collapse sub-menu" id="zoneSubmenu">
+							<!-- Zone Submenu -->
+							<div class="collapse sub-menu" id="zoneSubmenu">
 
-				                <a class="nav-link" th:href="@{/zone}">
-				                    <i class="fas fa-cog me-1"></i> Setup
-				                </a>
-				            </div>
-				        </div>
-				    </div>
+								<a class="nav-link" th:href="@{/zone}"> <i
+									class="fas fa-cog me-1"></i> Setup
+								</a>
+							</div>
+						</div>
+					</div>
 				</div>
 
-			<!-- Master Data Menu -->
+				<!-- Master Data Menu -->
 				<div class="master-data-menu">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse" href="#masterSubmenu" role="button"
-						aria-expanded="false" aria-controls="masterSubmenu"> <i class="fas fa-database"></i>
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#masterSubmenu" role="button" aria-expanded="false"
+						aria-controls="masterSubmenu"> <i class="fas fa-database"></i>
 						Master Data
 					</a>
 					<div class="collapse sub-menu" id="masterSubmenu">
-
-						<a class="nav-link" th:href="@{/brands}"> <i class="fas fa-tags"></i> Brands
-						</a> <a class="nav-link" th:href="@{/product-types}"> <i class="fas fa-layer-group"></i> Product
-							Type
-						</a> <a class="nav-link" th:href="@{/manage-product-cateogry}"> <i class="fas fa-sitemap"></i>
-							Product Category
-						</a> <a class="nav-link" th:href="@{/color-templates}"> <i class="fas fa-palette"></i> Color
-							Template
-						</a> <a class="nav-link" th:href="@{/size-template}"> <i class="fas fa-ruler-combined"></i> Size
-							Template
+						<a class="nav-link" th:href="@{/brands}"> <i
+							class="fas fa-tags"></i> Brands
+						</a> <a class="nav-link" th:href="@{/banners}"> <i
+							class="fas fa-image"></i> Banners
+						</a><a class="nav-link" th:href="@{/product-types}"> <i
+							class="fas fa-layer-group"></i> Product Type
+						</a> <a class="nav-link" th:href="@{/manage-product-cateogry}"> <i
+							class="fas fa-sitemap"></i> Product Category
+						</a> <a class="nav-link" th:href="@{/color-templates}"> <i
+							class="fas fa-palette"></i> Color Template
+						</a> <a class="nav-link" th:href="@{/size-template}"> <i
+							class="fas fa-ruler-combined"></i> Size Template
 						</a>
 					</div>
 				</div>
 
-			
+
 
 
 				<!-- Additional menu items for demo -->

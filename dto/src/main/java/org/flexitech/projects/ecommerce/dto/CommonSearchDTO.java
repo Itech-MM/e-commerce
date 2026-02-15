@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class CommonSearchDTO {
 	private Integer pageNo;
 	private Integer limit = CommonConstants.ROW_PER_PAGE;
+	private Integer status;
 }

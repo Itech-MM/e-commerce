@@ -35,7 +35,7 @@
 							th:classappend="${activeTab == 'zones' || activeTab == null} ? 'active'" id="zones-tab"
 							data-bs-toggle="tab" data-bs-target="#zones" type="button" role="tab" aria-controls="zones"
 							th:aria-selected="${activeTab == 'zones' || activeTab == null} ? 'true' : 'false'">
-							<i class="fas fa-ruler-combined me-1"></i> Zones
+							<i class="fas fa-thumbtack me-1"></i> Zones
 						</button>
 					</li>
 					<!-- Show Items tab only in edit mode -->
@@ -117,6 +117,16 @@
 																th:if="${#fields.hasErrors('status')}"
 																th:errors="*{status}"></div>
 														</div>
+														<div class="col-md-6">
+															<label for="deliveryFee"
+																class="form-label fw-bold small text-dark">Delivery Fee <span
+																	class="text-danger">*</span></label>
+															<input type="number" th:field="*{deliveryFee}" class="form-control"
+																 placeholder="Enter Delivery Fee" min="0" required>
+															<div class="form-text text-danger small"
+																th:if="${#fields.hasErrors('deliveryFee')}"
+																th:errors="*{deliveryFee}"></div>
+														</div>
 													</div>
 
 													<div class="row mt-4">
@@ -157,6 +167,7 @@
 															<tr>
 																<th>#</th>
 																<th>Zone</th>
+																<th>Delivery Fee</th>
 																<th>Status</th>
 																<th>Created Time</th>
 																<th>Actions</th>
@@ -166,6 +177,7 @@
 															<tr th:each="zone, iter : ${zoneList}">
 																<td th:text="${iter.index + 1}"></td>
 																<td th:text="${zone.name}"></td>
+																<td th:text="${zone.deliveryFeeDesc}"></td>
 																<td><span
 																		th:class="${zone.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
 																		th:text="${zone.statusDesc}"></span></td>
@@ -412,71 +424,65 @@
 	</div>
 
 	<div layout:fragment="scripts">
-		<script>
-			function clearForm() {
-				$('#zoneForm')[0].reset();
-				$('input, select').removeClass('is-invalid');
-				showToast('Form cleared', 'info');
-			}
+    <script>
+        function clearForm() {
+            $('#zoneForm')[0].reset();
+            $('input, select').removeClass('is-invalid');
+            showToast('Form cleared', 'info');
+        }
 
-			function showDeleteModal(button) {
-				const zoneCitiesId = button.getAttribute('data-item-id');
-				const zoneId = button.getAttribute('data-zone-id');
+        function showDeleteModal(button) {
+            const zoneCitiesId = $(button).data('item-id');
+            const zoneId = $(button).data('zone-id');
+            
+            const deleteUrl = `${CONTEXT_PATH}zone-cities/delete?id=${zoneCitiesId}&zoneId=${zoneId}`;
+            $('#confirmDeleteBtn').attr('href', deleteUrl);
+            
+            const deleteModal = new bootstrap.Modal($('#deleteItemModal')[0]);
+            deleteModal.show();
+        }
 
-				
-				const deleteUrl = `/zone-cities/delete?id=${zoneCitiesId}&zoneId=${zoneId}`;
-				document.getElementById('confirmDeleteBtn')
-					.setAttribute('href', deleteUrl);
+        $(document).ready(function() {
+            const stateSelect = $('#stateId');
+            const citySelect = $('#cityId');
+            
+            function loadCities(stateId, selectedCityId) {
+                if (!stateId) {
+                    citySelect.html('<option value="">Select City</option>');
+                    return;
+                }
 
-				const deleteModal = new bootstrap.Modal(
-					document.getElementById('deleteItemModal')
-				);
-				deleteModal.show();
-			}
+                $.ajax({
+                    url: `${CONTEXT_PATH}ajax/cities-by-state`,
+                    type: 'GET',
+                    data: { stateId: stateId },
+                    success: function(data) {
+                        let options = '<option value="">Select City</option>';
+                        $.each(data, function(index, city) {
+                            const selected = (selectedCityId && city.id == selectedCityId) ? 'selected' : '';
+                            options += `<option value="${city.id}" ${selected}>${city.name}</option>`;
+                        });
+                        citySelect.html(options);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error loading cities:', error);
+                    }
+                });
+            }
 
-			document.addEventListener('DOMContentLoaded', function () {
-				console.log("");
-			    const stateSelect = document.getElementById('stateId');
-			    const citySelect = document.getElementById('cityId');
+            stateSelect.on('change', function() {
+                console.log($(this).val());
+                loadCities($(this).val(), null);
+            });
 
-			    function loadCities(stateId, selectedCityId) {
-			        if (!stateId) {
-			            citySelect.innerHTML = '<option value="">Select City</option>';
-			            return;
-			        }
+            const selectedState = stateSelect.val();
+            const selectedCity = citySelect.data('selected');
 
-			        fetch(`${CONTEXT_PATH}ajax/cities-by-state?stateId=${stateId}`)
-			            .then(res => res.json())
-			            .then(data => {
-			                citySelect.innerHTML = '<option value="">Select City</option>';
-			                data.forEach(city => {
-			                    const opt = document.createElement('option');
-			                    opt.value = city.id;
-			                    opt.textContent = city.name;
-
-			                    if (selectedCityId && city.id == selectedCityId) {
-			                        opt.selected = true;
-			                    }
-			                    citySelect.appendChild(opt);
-			                });
-			            });
-			    }
-
-			    // on change
-			    document.getElementById('stateId').addEventListener('change', function () {
-					console.log(this.value);
-			        loadCities(this.value, null);
-			    });
-
-			    const selectedState = stateSelect.value;
-			    const selectedCity = citySelect.getAttribute('data-selected');
-
-			    if (selectedState) {
-			        loadCities(selectedState, selectedCity);
-			    }
-			});
-
-		</script>
-	</div>
+            if (selectedState) {
+                loadCities(selectedState, selectedCity);
+            }
+        });
+    </script>
+</div>
 </body>
 </html>

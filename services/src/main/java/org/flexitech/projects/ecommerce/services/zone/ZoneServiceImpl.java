@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
-import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneDTO;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
@@ -58,26 +57,7 @@ public class ZoneServiceImpl implements ZoneService {
 		zone.setName(zoneDTO.getName());
 		zone.setCode(zoneDTO.getCode());
 		zone.setStatus(zoneDTO.getStatus());
-
-	/*	if (zoneDTO.getState() != null && CommonValidators.validLong(zoneDTO.getState().getId())) {
-
-			State state = stateRepository.findById(zoneDTO.getState().getId())
-					.orElseThrow(() -> new Exception("State not found with id: " + zoneDTO.getState().getId()));
-
-			zone.setState(state);
-		} else {
-			zone.setState(null);
-		}
-
-		if (zoneDTO.getCity() != null && CommonValidators.validLong(zoneDTO.getCity().getId())) {
-
-			City city = cityRepository.findById(zoneDTO.getCity().getId())
-					.orElseThrow(() -> new Exception("City not found with id: " + zoneDTO.getCity().getId()));
-
-			zone.setCity(city);
-		} else {
-			zone.setCity(null);
-		}*/
+		zone.setDeliveryFee(zoneDTO.getDeliveryFee());
 
 		Zone savedZone = zoneRepository.save(zone);
 		return mapToDTO(savedZone);
@@ -90,37 +70,7 @@ public class ZoneServiceImpl implements ZoneService {
 	}
 
 	private ZoneDTO mapToDTO(Zone zone) {
-		ZoneDTO dto = new ZoneDTO();
-		dto.setId(zone.getId());
-		dto.setName(zone.getName());
-
-		dto.setCode(zone.getCode());
-		dto.setStatus(zone.getStatus());
-		/*if (zone.getState() != null) {
-			StateDTO stateDTO = new StateDTO();
-			stateDTO.setId(zone.getState().getId());
-			stateDTO.setName(zone.getState().getName());
-			stateDTO.setNameMM(zone.getState().getNameMM());
-			stateDTO.setCode(zone.getState().getCode());
-			stateDTO.setNrcCode(zone.getState().getNrcCode());
-			stateDTO.setStatus(zone.getState().getStatus());
-			dto.setState(stateDTO);
-		}*/
-
-		/*if (zone.getCity() != null) {
-			CityDTO cityDTO = new CityDTO();
-			cityDTO.setId(zone.getCity().getId());
-			cityDTO.setName(zone.getCity().getName());
-			cityDTO.setNameMm(zone.getCity().getNameMm());
-			cityDTO.setCode(zone.getCity().getCode());
-			cityDTO.setStatus(zone.getCity().getStatus());
-
-			if (zone.getCity().getState() != null) {
-				cityDTO.setState(new StateDTO(zone.getCity().getState()));
-			} // to ask
-			dto.setCity(cityDTO);
-		}*/
-		return dto;
+		return new ZoneDTO(zone);
 	}
 
 	@Override

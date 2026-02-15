@@ -21,5 +21,5 @@ public class TableNames {
     public static final String ZONE_TBL = "zone";
     public static final String ZONE_CITIES_TBL = "zone_cities";
     
-    
+    public static final String BANNER_TBL = "banners";
 }

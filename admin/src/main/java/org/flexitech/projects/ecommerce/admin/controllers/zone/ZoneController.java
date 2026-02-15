@@ -52,7 +52,7 @@ public class ZoneController {
 			@RequestParam(required = false) Boolean openItemForm, @RequestParam(required = false) Long itemId, @RequestParam(required = false) String activeTab) {
 			
 		ZoneDTO zone = new ZoneDTO();
-	    List<ZoneCitiesDTO> zoneCities = new ArrayList();
+	    List<ZoneCitiesDTO> zoneCities = new ArrayList<ZoneCitiesDTO>();
 		ZoneCitiesDTO zoneCitiesDTO = new ZoneCitiesDTO();
 
 		if (CommonValidators.validLong(id)) {
