@@ -141,7 +141,7 @@ public class ItemServiceImpl implements ItemService {
 
 	@Override
 	public List<ItemDTO> getAllProductItem(Long productId) {
-		List<Item> items = itemRepository.findByProduct_Id(productId);
+		List<Item> items = itemRepository.findByProduct_IdOrderBySequenceAsc(productId);
 		List<ItemDTO> dtoList = new ArrayList<>();
 		for (Item i : items) {
 			dtoList.add(resolveImagePath(i));

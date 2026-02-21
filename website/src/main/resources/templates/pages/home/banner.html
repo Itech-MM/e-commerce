@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Banner Fragment</title>
+</head>
+<body>
+<th:block th:fragment="banner">
+    <div th:if="${bannerList != null and not #lists.isEmpty(bannerList.results)}" id="bannerCarousel" class="carousel slide image-container" data-bs-ride="carousel">
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            <button th:each="banner, stat : ${bannerList.results}" type="button"
+                    th:data-bs-target="'#bannerCarousel'"
+                    th:data-bs-slide-to="${stat.index}"
+                    th:class="${stat.first} ? 'active' : ''"
+                    th:aria-current="${stat.first} ? 'true' : null"
+                    th:aria-label="'Slide ' + ${stat.count}"></button>
+        </div>
+
+        <!-- Carousel items -->
+        <div class="carousel-inner banner">
+            <div th:each="banner, stat : ${bannerList.results}" class="carousel-item" th:classappend="${stat.first} ? 'active' : ''">
+                <a th:if="${banner.link != null and !banner.link.isEmpty()}" th:href="${banner.link}">
+                    <img th:src="${banner.imageUrl}" class="d-block" th:alt="${banner.name}">
+                </a>
+                <img th:unless="${banner.link != null and !banner.link.isEmpty()}" th:src="${banner.imageUrl}" class="d-block" th:alt="${banner.name}">
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</th:block>
+</body>
+</html>

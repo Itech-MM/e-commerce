@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Register Fragment</title>
+<!-- The root.css already imported in base template, includes Inter & Montserrat -->
+</head>
+<body>
+	<th:block th:fragment="register">
+		<div class="modal fade" id="registerModal" tabindex="-1"
+			aria-labelledby="registerModalLabel" aria-hidden="true">
+			<div
+				class="modal-dialog modal-xl modal-dialog-centered bg-transparent">
+				<div class="modal-content bg-transparent border-0">
+					<!-- register-card styling from register.css -->
+					<div class="register-card">
+						<div class="brand-side">
+							<div class="brand-icon">
+								<img alt="shop" th:src="${shop.logo}" width="80">
+							</div>
+							<h2 class="title-text">Welcome!</h2>
+							<p>Join thousands of shoppers discovering amazing products
+								every day. Get exclusive offers, personalized picks, and a
+								seamless shopping experience.</p>
+							<div style="margin-top: 1.5rem;">
+								<i class="fas fa-arrow-right"
+									style="font-size: 1.5rem; opacity: 0.7;"></i>
+							</div>
+						</div>
+						<div class="form-side">
+							<h2 class="form-title title-text">Create account</h2>
+							<p class="form-subtitle">Fill in your details to get started</p>
+
+							<form method="post" th:action="@{/register}"
+								th:object="${customerDTO}" enctype="multipart/form-data"
+								id="registerForm" class="needs-validation">
+								<div class="input-group-custom">
+									<i class="fas fa-user"></i> <input type="text"
+										class="form-control" th:field="*{name}"
+										placeholder="Full name" autofocus required>
+								</div>
+								<div class="invalid-feedback">Please enter a valid email
+									address.</div>
+								<div class="error-feedback" th:if="${#fields.hasErrors('name')}"
+									th:errors="*{name}"></div>
+
+								<div class="input-group-custom">
+									<i class="fas fa-envelope"></i> <input type="email"
+										class="form-control" th:field="*{email}"
+										placeholder="Email address" required>
+								</div>
+								<div class="invalid-feedback">Please enter a valid email
+									address.</div>
+								<div class="error-feedback"
+									th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+								<div class="input-group-custom">
+									<i class="fas fa-phone-alt"></i> <input type="tel"
+										class="form-control" th:field="*{phoneNo}"
+										placeholder="Phone number" required>
+								</div>
+								<div class="invalid-feedback">Please enter your phone
+									number.</div>
+								<div class="error-feedback"
+									th:if="${#fields.hasErrors('phoneNo')}" th:errors="*{phoneNo}"></div>
+
+								<div class="input-group-custom">
+									<i class="fas fa-lock"></i> <input type="password"
+										class="form-control" th:field="*{password}"
+										placeholder="Password" id="password" required>
+								</div>
+								<div class="invalid-feedback">Password is required.</div>
+								<div class="password-strength mt-3">
+									<div class="password-strength-bar" id="passwordStrength"></div>
+								</div>
+								<div class="error-feedback"
+									th:if="${#fields.hasErrors('password')}"
+									th:errors="*{password}"></div>
+
+								<div class="input-group-custom">
+									<i class="fas fa-lock"></i> <input type="password"
+										class="form-control" name="confirmPassword"
+										placeholder="Confirm password" id="confirmPassword" required>
+								</div>
+								<div class="invalid-feedback">Please confirm your
+									password.</div>
+								<div id="confirmError" class="error-feedback"
+									style="display: none;">Passwords do not match</div>
+
+								<div class="mb-3 mt-2">
+									<label class="form-label small">Date of Birth</label>
+									<div class="dob-selects">
+										<select name="dobDay" id="dobDay" required>
+											<option value="">Day</option>
+											<option th:each="i : ${#numbers.sequence(1,31)}"
+												th:value="${i}" th:text="${i}"></option>
+										</select> <select name="dobMonth" id="dobMonth" required>
+											<option value="">Month</option>
+											<option value="1">Jan</option>
+											<option value="2">Feb</option>
+											<option value="3">Mar</option>
+											<option value="4">Apr</option>
+											<option value="5">May</option>
+											<option value="6">Jun</option>
+											<option value="7">Jul</option>
+											<option value="8">Aug</option>
+											<option value="9">Sep</option>
+											<option value="10">Oct</option>
+											<option value="11">Nov</option>
+											<option value="12">Dec</option>
+										</select> <select name="dobYear" id="dobYear" required>
+											<option value="">Year</option>
+											<option th:each="i : ${#numbers.sequence(1900, 2025)}"
+												th:value="${i}" th:text="${i}"></option>
+										</select>
+									</div>
+									<input type="hidden" th:field="*{dob}" id="dobHidden" />
+								</div>
+								<div class="invalid-feedback">Please select your date of
+									birth.</div>
+
+								<div class="img-container">
+									<div class="profile-upload-area"
+										onclick="document.getElementById('profileImage').click();">
+										<i class="fas fa-camera"></i>
+										<p class="mb-0 small">Click to upload profile picture</p>
+										<input type="file" id="profileImage" name="customerImageFile"
+											accept="image/*" style="display: none;">
+									</div>
+									<div class="image-preview"></div>
+								</div>
+
+								<div class="terms-check">
+									<input type="checkbox" id="terms" required> <label
+										for="terms" class="small">I agree to the <a href="#">Terms
+											and Conditions</a> and <a href="#">Privacy Policy</a>.
+									</label>
+								</div>
+								<div class="invalid-feedback">You must agree before
+									submitting.</div>
+
+								<button type="submit" class="btn-register">Sign Up</button>
+
+								<div class="login-link">
+									Already have an account? <a href="#" data-bs-toggle="modal"
+										data-bs-target="#loginModal" data-bs-dismiss="modal">Log
+										in</a>
+								</div>
+							</form>
+						</div>
+						<button type="button" class="btn btn-outline-dark border-0 btn-close-modal" data-bs-dismiss="modal">
+							<strong><i class="fas fa-times"></i></strong>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</th:block>
+</body>
+</html>

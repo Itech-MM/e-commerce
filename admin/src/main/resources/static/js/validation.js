@@ -135,7 +135,7 @@ class FormValidator {
      */
     validateEmail(email) {
         if (!email) return false;
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //regex pattern
         return emailRegex.test(email);
     }
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Brands Fragment</title>
+
+</head>
+<body>
+	<th:block th:fragment="brands"
+		th:if="${brandList != null and not #lists.isEmpty(brandList)}">
+		<div class="brands-section mb-3">
+			<div class="container bg-gradient-ocean rounded-3">
+				
+				<div class="brand-scroll-container">
+				<div class="p-3 pb-0">
+					<h5 class="text-white title-text">Our Brands</h5>
+					<p class="text-white title-description-text">Explore our trusted brand
+						collection.</p>
+
+				</div>
+					<div class="brand-scroll">
+						<div class="brand-scroll-track">
+							<!-- First copy of brands -->
+							<span th:each="brand : ${brandList}" class="brand-item"> <img
+								th:src="${brand.logoImage}" th:alt="${brand.name}">
+							</span>
+							<!-- Duplicate for seamless loop -->
+							<!-- <span th:each="brand : ${brandList}" class="brand-item">
+                            <img th:src="@{${brand.logoImage}}" th:alt="${brand.name}">
+                        </span> -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</th:block>
+</body>
+</html>

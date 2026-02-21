@@ -33,5 +33,8 @@ public interface ProductCategoryRepository extends JpaRepository<ProductCategory
 	Optional<ProductCategory> findByName(String name);
 
 	List<ProductCategory> findByNameIn(Set<String> names);
+	
+	@Query("SELECT b FROM ProductCategory b WHERE b.popularStatus = :popularStatus OR :popularStatus IS NULL")
+	List<ProductCategory> findByPopularStatusOrNull(@Param("popularStatus") Integer popularStatus);
 
 }

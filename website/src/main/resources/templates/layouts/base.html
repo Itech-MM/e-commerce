@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE | $LAYOUT_TITLE">Modern E-commerce</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/plugins/fontawesome/css/all.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/root.css}">
+     <link rel="stylesheet" type="text/css" th:href="@{/css/register.css}">
+    <link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
+    <th:block layout:fragment="page-css"></th:block>
+</head>
+<body class="">
+
+<div class="d-flex flex-column min-vh-100">
+    <div th:replace="~{layouts/fragments/header :: header}"></div>
+
+    <main class="flex-grow-1">
+        <div class="my-3">
+            <!-- <nav aria-label="breadcrumb" th:if="${!#strings.isEmpty(breadcrumbs)}" th:replace="~{layouts/fragments/breadcrumb :: breadcrumb}">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Current page</li>
+                </ol>
+            </nav> -->
+
+            <div layout:fragment="content">
+                <div class="p-5 mb-4 bg-light rounded-3">
+                    <div class="container-fluid py-5">
+                        <h1 class="display-5 fw-bold">Welcome to ShopName</h1>
+                        <p class="col-md-8 fs-4">Discover the best products at unbeatable prices. Free shipping on orders over $50!</p>
+                        <a th:href="@{/shop}" class="btn btn-primary btn-lg">Shop now</a>
+                    </div>
+                </div>
+
+                <h2 class="h3 mb-3">Featured products</h2>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                    <div class="col" th:each="product : ${featuredProducts ?: {1,2,3,4}}">
+                        <div class="card h-100 shadow-sm">
+                            <img th:src="@{/images/product-placeholder.jpg}" class="card-img-top" alt="Product image">
+                            <div class="card-body">
+                                <h5 class="card-title">Product name</h5>
+                                <p class="card-text text-truncate">Short description of the product goes here.</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="h5 mb-0">$49.99</span>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Add to cart</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-info-circle me-2"></i> This is the default content. Replace it by defining a
+                    <code>layout:fragment="content"</code> in your page.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{layouts/fragments/footer :: footer}"></div>
+
+    <div class="overlay" id="overlay" style="display: none;"></div>
+</div>
+
+<div layout:fragment="modals"></div>
+
+<input type="hidden" id="context-path" th:value="@{/}">
+
+<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/script.js}"></script>
+<script th:src="@{/js/validation.js}"></script>
+
+<script th:inline="javascript">
+    var CONTEXT_PATH = $("#context-path").val();
+    $(document).ready(function() {
+        var currentPath = window.location.pathname;
+        $('.navbar-nav .nav-link').each(function() {
+            var link = $(this);
+            if (link.attr('href') === currentPath) {
+                link.addClass('active');
+            }
+        });
+    });
+</script>
+
+<div layout:fragment="scripts"></div>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        var successMsg = [[${successMsg}]];
+        var errorMsg = [[${errorMsg}]];
+        if (successMsg) {
+            console.log('Success:', successMsg);
+        }
+        if (errorMsg) {
+            console.log('Error:', errorMsg);
+        }
+    });
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+    'use strict';
+
+    const $passwordInput = $('#password');
+    const $strengthBar = $('#passwordStrength');
+    const $confirmInput = $('#confirmPassword');
+    const $confirmError = $('#confirmError');
+    const $form = $('#registerForm');
+
+    function updateStrength() {
+        const val = $passwordInput.val();
+        let strength = 0;
+        if (val.match(/[a-z]+/)) strength += 1;
+        if (val.match(/[A-Z]+/)) strength += 1;
+        if (val.match(/[0-9]+/)) strength += 1;
+        if (val.match(/[$@#&!]+/)) strength += 2;
+        if (val.length > 7) strength += 1;
+
+        let width = 0;
+        let color = '#dc2626';
+        if (strength < 2) {
+            width = 25;
+            color = '#dc2626';
+        } else if (strength < 4) {
+            width = 50;
+            color = '#eab308';
+        } else if (strength < 6) {
+            width = 75;
+            color = '#16a34a';
+        } else {
+            width = 100;
+            color = '#16a34a';
+        }
+        $strengthBar.css({
+            'width': width + '%',
+            'background': color
+        });
+    }
+
+    $passwordInput.on('input', updateStrength);
+
+    function checkMatch() {
+        if ($passwordInput.val() !== $confirmInput.val()) {
+            $confirmError.show();
+            $confirmInput.addClass('is-invalid').removeClass('is-valid');
+            return false;
+        } else {
+            $confirmError.hide();
+            return true;
+        }
+    }
+
+    $confirmInput.on('input', checkMatch);
+    $passwordInput.on('input', checkMatch);
+
+    $form.on('submit', function(e) {
+    	window.validateForm("#registerForm");
+        const day = $('#dobDay').val();
+        const month = $('#dobMonth').val();
+        const year = $('#dobYear').val();
+
+        if (day && month && year) {
+            const dobStr = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
+            $('#dobHidden').val(dobStr);
+        }
+
+        if (!checkMatch()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+
+    if (typeof showToast !== 'function') {
+        window.showToast = function(message, type) {
+            console.log(message, type);
+            alert(message);
+        };
+    }
+});
+</script>
+</body>
+</html>

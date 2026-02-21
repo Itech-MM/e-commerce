@@ -5,6 +5,9 @@ import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonEnumObject;
 
+import lombok.Getter;
+
+@Getter
 public enum PlatformType {
 	WEBSITE(1, "Website"), MOBILE(2, "Mobile");
 

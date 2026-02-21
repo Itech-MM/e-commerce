@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Popular Categories Fragment</title>
+</head>
+<body>
+	<th:block th:fragment="popular-categories"
+		th:if="${popularCategoryList != null and not #lists.isEmpty(popularCategoryList)}">
+		<div class="popular-categories-section my-4">
+			<div class="">
+				<h5 class="title-text">Shop By Category</h5>
+				<p class="title-descrition-text">Explore our wide range of premium collections</p>
+			</div>
+			<div class="carousel-container">
+				<div class="items-row" id="categoriesRow">
+					<div th:each="category : ${popularCategoryList}"
+						class="category-card">
+						<div class="category-icon">
+							<img th:src="${category.iconImage}" th:alt="${category.name}">
+						</div>
+						<div class="category-name" th:text="${category.name}">Category</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</th:block>
+</body>
+</html>

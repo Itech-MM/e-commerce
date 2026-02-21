@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.product_category.ProductCategory;
@@ -36,7 +37,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 	}
 
 	/**
-	 * Create or update a category (managed by developer)
+	 * Create or update a category
 	 */
 	@Override
 	public ProductCategoryDTO manageProductCategory(ProductCategoryDTO dto) throws Exception {
@@ -61,6 +62,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 			category.setIconImage(dto.getIconImage());
 		category.setStatus(dto.getStatus());
 		category.setSequence(dto.getSequence());
+		category.setPopularStatus(dto.getPopularStatus());
 
 		if (dto.getParentId() != null) {
 			ProductCategory parent = productCategoryRepository.findById(dto.getParentId())
@@ -92,9 +94,6 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 		return resolveImagePath(saved);
 	}
 
-	/**
-	 * Get all top-level (parent) categories
-	 */
 	@Override
 	public List<ProductCategoryDTO> getAllParentCategories(Integer status) throws Exception {
 		List<ProductCategory> parents;
@@ -127,24 +126,17 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 		return subs.stream().map(pc -> buildRecursiveCategoryDTO(pc)).collect(Collectors.toList());
 	}
 
-	/**
-	 * Soft or hard delete category
-	 */
 	@Override
 	public boolean deteleteProductCategory(Long id) throws Exception {
 		ProductCategory category = productCategoryRepository.findById(id)
 				.orElseThrow(() -> new Exception("Category not found with id: " + id));
 
-		// Example: hard delete
 		productCategoryRepository.delete(category);
 
 		log.info("Deleted category with id: {}", id);
 		return true;
 	}
 
-	/**
-	 * Recursive DTO builder
-	 */
 	private ProductCategoryDTO buildRecursiveCategoryDTO(ProductCategory category) {
 		ProductCategoryDTO dto = resolveImagePath(category);
 
@@ -165,7 +157,6 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 	private ProductCategoryDTO convertToDTOWithChildren(ProductCategory category, Integer status) {
 		ProductCategoryDTO dto = resolveImagePath(category);
 
-		// Get children recursively
 		List<ProductCategory> children = productCategoryRepository.findByParentAndStatusOrNull(category, status);
 		List<ProductCategoryDTO> childDTOs = children.stream().map(t-> this.convertToDTOWithChildren(t, status))
 				.collect(Collectors.toList());
@@ -186,5 +177,11 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 		ProductCategoryDTO p = new ProductCategoryDTO(pt);
 		p.setIconImage(imageUtils.getImageUrl(p.getIconImage()));
 		return p;
+	}
+
+	@Override
+	public List<ProductCategoryDTO> getPopularCategories() {
+		return productCategoryRepository.findByPopularStatusOrNull(ActiveStatus.ACTIVE.getCode()).stream()
+				.map(this::resolveImagePath).collect(Collectors.toList());
 	}
 }

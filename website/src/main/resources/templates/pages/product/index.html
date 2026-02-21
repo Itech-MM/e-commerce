@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base}">
+<head>
+<title>Products</title>
+<th:block layout:fragment="page-css">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
+	<style>
+.selection-container {
+	max-height: 300px;
+	overflow: auto;
+}
+.products-grid .item-card{
+	width: auto;
+}
+.banner .carousel-item{
+	height: 300px;
+}
+.banner .carousel-item img{
+	height: 100%;
+}
+</style>
+</th:block>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4 mb-2">
+					<form method="get" th:action="@{/product}" th:object="${searchDTO}"
+						class="glass p-3 d-flex flex-column" id="productSearchForm">
+						<input type="hidden" id="pageNoInput" th:field="*{pageNo}">
+
+						<div class="input-group mb-3">
+							<input type="search" class="form-control"
+								placeholder="Search products..." th:field="*{name}"
+								aria-label="Search">
+							<button class="btn btn-outline-primary" type="submit">
+								<i class="fas fa-search"></i>
+							</button>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-bold">Price Range</label>
+							<div class="d-flex gap-2">
+								<input type="number" class="form-control" placeholder="Min"
+									step="0.01" th:field="*{minPrice}"> <input
+									type="number" class="form-control" placeholder="Max"
+									step="0.01" th:field="*{maxPrice}">
+							</div>
+						</div>
+
+						<div class="overflow">
+							<div class="border border-1 p-2 rounded-3">
+								<strong>Brands</strong>
+								<div class="selection-container p-2">
+									<div class="form-check" th:each="brand : ${brandList}">
+										<input class="form-check-input" type="checkbox"
+											th:id="'brand_' + ${brand.id}" th:value="${brand.id}"
+											th:field="*{brandIds}" /> <label class="form-check-label"
+											th:for="'brand_' + ${brand.id}" th:text="${brand.name}"></label>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="overflow mt-3">
+							<div class="border border-1 p-2 rounded-3">
+								<strong>Categories</strong>
+								<div class="selection-container p-2">
+									<ul class="list-unstyled mb-0"
+										th:replace="~{this :: categoryTree (categories=${productCategoryList})}">
+									</ul>
+								</div>
+							</div>
+						</div>
+
+						<div class="d-flex gap-2 mt-3">
+							<a th:href="@{/product}" class="btn btn-secondary flex-fill">Reset</a>
+							<button type="submit" class="btn btn-primary flex-fill">Apply Filters</button>
+						</div>
+					</form>
+				</div>
+				<div class="col-md-8">
+
+					<div th:replace="~{pages/home/banner :: banner}"></div>
+
+					<div class="mt-3"
+						th:if="${productList != null and not #lists.isEmpty(productList.results)}">
+						<div
+							th:replace="~{pages/product/product-list :: product-list}"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<th:block th:fragment="categoryTree (categories)">
+		<th:block th:each="category : ${categories}">
+			<li>
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox"
+						th:id="'cat_' + ${category.id}" th:value="${category.id}"
+						th:field="*{categoryIds}" /> <label class="form-check-label"
+						th:for="'cat_' + ${category.id}" th:text="${category.name}"></label>
+				</div>
+				<th:block th:if="${not #lists.isEmpty(category.subCategories)}">
+					<ul class="list-unstyled ms-3"
+						th:replace="~{this :: categoryTree (categories=${category.subCategories})}">
+					</ul>
+				</th:block>
+			</li>
+		</th:block>
+	</th:block>
+
+	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+        <script th:inline="javascript">
+            $(document).ready(function() {
+                var totalPages = /*[[${productList.totalPage}]]*/ 1;
+                var currentPage = /*[[${searchDTO.pageNo != null ? searchDTO.pageNo : 1}]]*/ 1;
+
+                if (totalPages > 1) {
+                    $('#pagination').twbsPagination({
+                        totalPages: totalPages,
+                        startPage: currentPage,
+                        visiblePages: 5,
+                        initiateStartPageClick: false,
+                        onPageClick: function(event, page) {
+                            $('#pageNoInput').val(page);
+                            $('#productSearchForm').submit();
+                        }
+                    });
+                }
+            });
+        </script>
+	</div>
+</body>
+</html>

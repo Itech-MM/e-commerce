@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.persistence.entities.banner;
 
 import org.flexitech.projects.ecommerce.commons.TableNames;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 
@@ -29,6 +30,8 @@ public class Banner extends BasedEntity{
 	private String link;
 	
 	private Integer sequence;
+	
+	private Integer status = ActiveStatus.ACTIVE.getCode();
 	
 	@ManyToOne
 	@JoinColumn(name = "product_id", nullable = true)

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
+<head>
+    <title th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop Setup</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800"
+            th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop Setup</h1>
+        <p class="text-muted mb-0">Manage your shop information and contact details</p>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${param.success != null}"
+         class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.error != null}"
+         class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Shop Form Card -->
+    <div class="row justify-content-start">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-store me-2 text-primary"></i>
+                        <span th:text="${dto.id != null} ? 'Edit Shop Information' : 'Create New Shop'">Shop Information</span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/shop}" th:object="${dto}" method="post"
+                          enctype="multipart/form-data" id="shopForm" class="needs-validation">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="row mb-3">
+                            <!-- Name (required) -->
+                            <div class="col-md-6">
+                                <label for="name" class="form-label fw-bold small text-dark">
+                                    Shop Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" th:field="*{name}" class="form-control"
+                                       id="name" placeholder="Enter shop name" required>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+                            <!-- Display Name -->
+                            <div class="col-md-6">
+                                <label for="displayName" class="form-label fw-bold small text-dark">
+                                    Display Name
+                                </label>
+                                <input type="text" th:field="*{displayName}" class="form-control"
+                                       id="displayName" placeholder="How the name appears publicly">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Address -->
+                            <div class="col-12">
+                                <label for="address" class="form-label fw-bold small text-dark">
+                                    Address
+                                </label>
+                                <textarea th:field="*{address}" class="form-control"
+                                          id="address" rows="2" placeholder="Full address"></textarea>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Contact Person -->
+                            <div class="col-md-6">
+                                <label for="contactPerson" class="form-label fw-bold small text-dark">
+                                    Contact Person
+                                </label>
+                                <input type="text" th:field="*{contactPerson}" class="form-control"
+                                       id="contactPerson" placeholder="Name of contact person">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('contactPerson')}" th:errors="*{contactPerson}"></div>
+                            </div>
+                            <!-- Contact Phone -->
+                            <div class="col-md-6">
+                                <label for="contactPhone" class="form-label fw-bold small text-dark">
+                                    Contact Phone
+                                </label>
+                                <input type="tel" th:field="*{contactPhone}" class="form-control"
+                                       id="contactPhone" placeholder="Phone number">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Contact Email -->
+                            <div class="col-md-6">
+                                <label for="contactEmail" class="form-label fw-bold small text-dark">
+                                    Contact Email
+                                </label>
+                                <input type="email" th:field="*{contactEmail}" class="form-control"
+                                       id="contactEmail" placeholder="email@example.com">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></div>
+                            </div>
+                            <!-- Map URL (Google Maps embed) -->
+                            <div class="col-md-6">
+                                <label for="mapUrl" class="form-label fw-bold small text-dark">
+                                    Map Embed URL
+                                </label>
+                                <input type="url" th:field="*{mapUrl}" class="form-control"
+                                       id="mapUrl" placeholder="https://maps.google.com/?q=...">
+                                <div class="form-text text-muted small">Google Maps embed link</div>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('mapUrl')}" th:errors="*{mapUrl}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- Logo Upload -->
+                            <div class="col-md-6">
+                                <label for="logoFile" class="form-label fw-bold small text-dark">
+                                    Shop Logo
+                                </label>
+                                <input type="file" th:field="*{logoFile}" class="form-control"
+                                       id="logoFile" accept="image/*">
+                                <div class="form-text text-muted small">
+                                    Allowed: JPG, PNG, GIF, WEBP. Max size: 5MB
+                                </div>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('logoFile')}" th:errors="*{logoFile}"></div>
+
+                                <!-- Current Logo Preview -->
+                                <div th:if="${dto.logo != null}" class="mt-2">
+                                    <label class="form-label fw-bold small text-dark">Current Logo:</label>
+                                    <div class="border rounded p-2 bg-light" style="width: fit-content;">
+                                        <img th:src="${dto.logo}" alt="Shop Logo" class="img-thumbnail"
+                                             style="max-height: 80px; max-width: 150px;">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+									<label for="currencyId" class="form-label fw-bold small text-dark">
+										Currency
+									</label> <select th:field="*{currencyId}" class="form-select" id="currencyId"
+										required>
+										<option value="">Select Currency</option>
+										<option th:each="status : ${currencyList}"
+											th:value="${status.id}" th:text="${status.suffix}">
+										</option>
+									</select>
+									
+								</div>
+                            
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                                    <i class="fas fa-redo me-1"></i> Clear
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    <span th:text="${dto.id != null} ? 'Update Shop' : 'Create Shop'">Save</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<div layout:fragment="scripts">
+    <script>
+        $(document).ready(function () {
+            $('#logoFile').on('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (!file.type.match('image.*')) {
+                        showToast('Please select a valid image file', 'error');
+                        $(this).val('');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('.image-preview').remove();
+                        const previewHtml = `
+                            <div class="image-preview mt-2">
+                                <label class="form-label fw-bold small text-dark">New Logo Preview:</label>
+                                <div class="border rounded p-2 bg-light" style="width: fit-content;">
+                                    <img src="${e.target.result}" alt="Preview" class="img-thumbnail"
+                                         style="max-height: 80px; max-width: 150px;">
+                                </div>
+                            </div>`;
+                        $('#logoFile').after(previewHtml);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+        });
+
+        function clearForm() {
+            $('#shopForm')[0].reset();
+            $('input, select, textarea').removeClass('is-invalid');
+            $('.image-preview').remove(); // Remove new preview
+            showToast('Form cleared', 'info');
+        }
+    </script>
+</div>
+</body>
+</html>

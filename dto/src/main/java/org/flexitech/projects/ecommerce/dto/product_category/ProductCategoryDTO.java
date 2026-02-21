@@ -25,6 +25,7 @@ public class ProductCategoryDTO extends CommonDTO{
 	private Integer status;
 	private String statusDesc;
 	private Integer sequence;
+	private Integer popularStatus;
 	private Long parentId;
 	private List<ProductCategoryDTO> subCategories = new ArrayList<ProductCategoryDTO>();
 	
@@ -40,6 +41,7 @@ public class ProductCategoryDTO extends CommonDTO{
 		this.status = pc.getStatus();
 		this.statusDesc = ActiveStatus.getDescByCode(status);
 		this.sequence = pc.getSequence();
+		this.popularStatus = pc.getPopularStatus();
 		
 		if(CommonValidators.isValidObject(pc.getParent())) {
 			this.parentId = pc.getParent().getId();

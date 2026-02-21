@@ -4,6 +4,7 @@ import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
 import org.flexitech.projects.ecommerce.persistence.entities.size.SizeTemplate;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -23,6 +24,10 @@ public class ProductCategory extends BasedEntity{
 	private String iconImage;
 	private Integer status = 1;
 	private Integer sequence = 1;
+	
+	@Column(name = "popular_status")
+	private Integer popularStatus = 1;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private ProductCategory parent;

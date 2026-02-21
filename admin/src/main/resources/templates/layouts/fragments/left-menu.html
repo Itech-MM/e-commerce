@@ -12,6 +12,8 @@
 			<nav class="nav flex-column p-3" id="leftMenu">
 				<a class="nav-link" href="/" th:href="@{/}"> <i
 					class="fas fa-tachometer-alt"></i> Dashboard
+				</a> <a class="nav-link" href="/" th:href="@{/shop}"> <i
+					class="fas fa-store"></i> Shop
 				</a>
 
 				<!-- User Menu -->
@@ -140,7 +142,9 @@
 						Master Data
 					</a>
 					<div class="collapse sub-menu" id="masterSubmenu">
-						<a class="nav-link" th:href="@{/brands}"> <i
+						<a class="nav-link" th:href="@{/currency-setup}"> <i
+							class="fas fa-dollar-sign"></i> Currency
+						</a> <a class="nav-link" th:href="@{/brands}"> <i
 							class="fas fa-tags"></i> Brands
 						</a> <a class="nav-link" th:href="@{/banners}"> <i
 							class="fas fa-image"></i> Banners

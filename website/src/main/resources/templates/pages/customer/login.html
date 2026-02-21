@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Fragment</title>
+</head>
+<body>
+    <th:block th:fragment="login">
+        <div class="modal fade" id="loginModal" tabindex="-1"
+             aria-labelledby="loginModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered bg-transparent">
+                <div class="modal-content bg-transparent border-0">
+                    <div class="register-card"> <!-- same class as register -->
+                        <!-- Brand side -->
+                        <div class="brand-side">
+                            <div class="brand-icon">
+                                <i class="fas fa-user-circle"></i> <!-- different icon -->
+                            </div>
+                            <h2 class="title-text">Welcome Back!</h2>
+                            <p>Sign in to continue your shopping journey. Access your wishlist, cart, and personalized recommendations.</p>
+                            <div style="margin-top: 1.5rem;">
+                                <i class="fas fa-arrow-right" style="font-size: 1.5rem; opacity: 0.7;"></i>
+                            </div>
+                        </div>
+                        <!-- Form side -->
+                        <div class="form-side">
+                            <h2 class="form-title title-text">Log in</h2>
+                            <p class="form-subtitle">Enter your credentials to access your account</p>
+
+                            <form method="post" th:action="@{/login}" id="loginForm" class="needs-validation" novalidate>
+                                <!-- Email / Username -->
+                                <div class="input-group-custom">
+                                    <i class="fas fa-envelope"></i>
+                                    <input type="email" class="form-control" name="username"
+                                           placeholder="Email address" required autofocus>
+                                    <div class="invalid-feedback">Please enter your email.</div>
+                                </div>
+
+                                <!-- Password -->
+                                <div class="input-group-custom">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" class="form-control" name="password"
+                                           placeholder="Password" required>
+                                    <div class="invalid-feedback">Password is required.</div>
+                                </div>
+
+                                <!-- Remember me & Forgot password -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="terms-check"> <!-- reuse same class for checkbox -->
+                                        <input type="checkbox" id="rememberMe" name="remember-me" class="form-check-input">
+                                        <label for="rememberMe" class="small">Remember me</label>
+                                    </div>
+                                    <a href="#" class="small text-primary text-decoration-none">Forgot password?</a>
+                                </div>
+
+                                <!-- CSRF token (if enabled) – optional, include if not disabled -->
+                                <!-- <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /> -->
+
+                                <button type="submit" class="btn-register">Sign In</button>
+
+                                <div class="login-link mt-3">
+                                    Don't have an account? <a href="#" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Register</a>
+                                </div>
+                            </form>
+                        </div>
+                        <button type="button" class="btn btn-outline-dark border-0 btn-close-modal" data-bs-dismiss="modal">
+							<strong><i class="fas fa-times"></i></strong>
+						</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</body>
+</html>

@@ -32,6 +32,7 @@
 	<modules>
 		<module>../admin</module>
 		<module>../api</module>
+		<module>../website</module>
 		<module>../services</module>
 		<module>../persistence</module>
 		<module>../commons</module>
@@ -130,6 +131,7 @@
 			</activation>
 			<properties>
 				<war.file.name>ecommerce-admin</war.file.name>
+				<website.file.name>ecommerce</website.file.name>
 				<spring.profiles.active>dev</spring.profiles.active>
 			</properties>
 		</profile>
@@ -138,6 +140,7 @@
 			<id>uat</id>
 			<properties>
 				<war.file.name>ecommerce-admin</war.file.name>
+				<website.file.name>ecommerce</website.file.name>
 				<spring.profiles.active>uat</spring.profiles.active>
 			</properties>
 		</profile>
@@ -146,6 +149,7 @@
 			<id>live</id>
 			<properties>
 				<war.file.name>ecommerce-admin</war.file.name>
+				<website.file.name>ecommerce</website.file.name>
 				<spring.profiles.active>live</spring.profiles.active>
 			</properties>
 		</profile>

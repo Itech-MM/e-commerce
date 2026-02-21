@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificationExecutor<Item>{
 
-	List<Item> findByProduct_Id(Long productId);
+	List<Item> findByProduct_IdOrderBySequenceAsc(Long productId);
 
 	@Query("SELECT COUNT(p) > 0 FROM Item p WHERE p.name = :name AND (:id IS NULL OR p.id != :id)")
     boolean existsByNameIgnoringId(@Param("name") String name, @Param("id") Long id);

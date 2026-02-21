@@ -129,6 +129,6 @@ public class ItemDTO extends CommonDTO {
 	private String mapFlagDesc(Integer flag, String label) {
 		if (flag == null)
 			return null;
-		return flag == 1 ? label + " Enabled" : label + " Disabled";
+		return flag == 1 ? label + "" : label + " Disabled";
 	}
 }

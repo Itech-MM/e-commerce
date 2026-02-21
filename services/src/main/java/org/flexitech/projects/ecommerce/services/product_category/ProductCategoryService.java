@@ -15,5 +15,6 @@ public interface ProductCategoryService {
 	public List<ProductCategoryDTO> getCategoryTree(Integer status);
 	public void updateCategoryStatus(Long id, Integer status);
 	
+	public List<ProductCategoryDTO> getPopularCategories();
 	
 }

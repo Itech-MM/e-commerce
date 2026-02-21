@@ -22,4 +22,7 @@ public class TableNames {
     public static final String ZONE_CITIES_TBL = "zone_cities";
     
     public static final String BANNER_TBL = "banners";
+    public static final String SHOP_TBL = "shop";
+    
+    public static final String CURRENCY_TBL = "currency";
 }
