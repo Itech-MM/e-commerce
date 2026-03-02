@@ -1,6 +1,8 @@
 package org.flexitech.projects.ecommerce.website.controllers.product;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
@@ -10,25 +12,28 @@ import org.flexitech.projects.ecommerce.commons.enums.PlatformType;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.banner.BannerDTO;
 import org.flexitech.projects.ecommerce.dto.banner.BannerSearchDTO;
+import org.flexitech.projects.ecommerce.dto.color.ColorTemplateDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
+import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
+import org.flexitech.projects.ecommerce.dto.size.SizeTemplateItemDTO;
 import org.flexitech.projects.ecommerce.services.banner.BannerService;
-import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product.ProductService;
-import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,15 +48,13 @@ public class ProductController {
 	private final ItemService itemService;
 	private final MessageSource messageSource;
 
-	private final BrandService brandService;
-	private final ProductCategoryService categoryService;
 	private final BannerService bannerService;
 
 	@GetMapping
 	public String products(@ModelAttribute ProductSearchDTO searchDTO, Model model) {
 
 		searchDTO.setStatus(ActiveStatus.ACTIVE.getCode());
-		
+
 		try {
 			Pageable pageable = PageRequest.of(0, CommonConstants.ROW_PER_PAGE, Sort.by("sequence").ascending());
 			BannerSearchDTO bannerSearchDTO = new BannerSearchDTO();
@@ -61,11 +64,8 @@ public class ProductController {
 
 			model.addAttribute("bannerList", bannerList);
 			model.addAttribute("searchDTO", searchDTO);
-			model.addAttribute("brandList", brandService.getBrandsByStatus(ActiveStatus.ACTIVE.getCode()));
-			model.addAttribute("productCategoryList",
-					categoryService.getAllParentCategories(ActiveStatus.ACTIVE.getCode()));
-			
 			model.addAttribute("productList", productService.searchProduct(searchDTO));
+
 		} catch (Exception e) {
 			log.error("error on product search page:: {}", ExceptionUtils.getStackTrace(e));
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, "Error on product search");
@@ -108,6 +108,21 @@ public class ProductController {
 				model.addAttribute("productItemList", productItemList);
 				model.addAttribute("product", product);
 				model.addAttribute("relatedProducts", relatedProducts.getResults());
+
+				Set<ColorTemplateDTO> distinctColors = new LinkedHashSet<>();
+				Set<SizeTemplateItemDTO> distinctSizes = new LinkedHashSet<>();
+				for (ItemDTO i : productItemList) {
+					ColorTemplateDTO col = i.getColorTemplateDTO();
+					col.setItemId(i.getId());
+
+					SizeTemplateItemDTO size = i.getSizeTemplateItemDTO();
+					size.setItemId(i.getId());
+					distinctColors.add(col);
+					distinctSizes.add(size);
+				}
+
+				model.addAttribute("distinctColors", distinctColors);
+				model.addAttribute("distinctSizes", distinctSizes);
 			} catch (Exception e) {
 				log.error("Error on product detail :: {}", ExceptionUtils.getStackTrace(e));
 				model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, messageSource.getMessage("error.product.detail",
@@ -115,6 +130,42 @@ public class ProductController {
 			}
 		}
 		return "pages/product/detail";
+	}
+
+	@GetMapping("/get-item-detail")
+	@ResponseBody
+	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId) {
+
+		try {
+			ItemDTO item = this.itemService.getItemById(itemId);
+			if (!CommonValidators.isValidObject(item)) {
+				return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
+						null, "An error occurred", LocaleContextHolder.getLocale()));
+			}
+			return ResponseEntity.ok(item);
+		} catch (Exception e) {
+			log.error("Error on getting item detail:: {}", ExceptionUtils.getStackTrace(e));
+			return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
+					null, "An error occurred", LocaleContextHolder.getLocale()));
+		}
+	}
+	
+	@GetMapping("/get-available-size")
+	@ResponseBody
+	public ResponseEntity<?> getAvailableColorBySizeAndItem(@RequestParam Long colorId, @RequestParam Long productId){
+		try {
+			ItemSearchDTO searchDTO = new ItemSearchDTO();
+			searchDTO.setProductId(productId);
+			searchDTO.setColorId(colorId);
+			searchDTO.setLimit(100);
+			SearchResultDTO<ItemDTO> searchResult = this.itemService.searchItems(searchDTO);
+			
+			return ResponseEntity.ok(searchResult.getResults());
+		}catch (Exception e) {
+			log.error("Error on getting item detail:: {}", ExceptionUtils.getStackTrace(e));
+			return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
+					null, "An error occurred", LocaleContextHolder.getLocale()));
+		}
 	}
 
 }

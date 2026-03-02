@@ -1,56 +1,71 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      layout:decorate="~{layouts/base}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	layout:decorate="~{layouts/base}">
 <head>
-    <title>Home</title>
-    <th:block layout:fragment="page-css">
-        <link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
-    </th:block>
+<title>Home</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        
-        <div class="container">
-            <div th:replace="~{pages/home/banner :: banner}"></div>
-        </div>
-        
-        <!-- Hero section for unauthenticated users -->
-        <div class="container my-4" sec:authorize="!isAuthenticated()">
-            <div class="glass p-5 text-center">
-                <h3 class="title-text fw-bold mb-3">Welcome to Our Shop!</h3>
-                <p class="title-description-text mb-4">
-                    Discover amazing products at unbeatable prices. 
-                    Join our community today and enjoy exclusive offers, 
-                    personalized recommendations, and a seamless shopping experience.
-                </p>
-                <div class="d-flex justify-content-center gap-3">
-                    <a th:href="@{/signup}" class="btn btn-primary btn-lg px-4">Sign Up Now</a>
-                    <a th:href="@{/login}" class="btn btn-outline-primary btn-lg px-4">Login</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="container">
-            <div th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
-        </div>
-        
-        <div class="container">
-            <div th:replace="~{pages/home/new-arrivals :: new-arrival-items}"></div>
-        </div>
-        
-        <div class="container">
-            <div th:replace="~{pages/home/our-brand :: brands}"></div>
-        </div>
-        
-        <div class="container">
-            <div th:replace="~{pages/home/best-seller-items :: best-seller-items}"></div>
-        </div>
-        
-    </div>
-    <div layout:fragment="scripts">
-        <script type="text/javascript" th:src="@{/js/home/home.js}"></script>
-    </div>
+	<div layout:fragment="content">
+
+		<div class="container">
+			<div th:replace="~{pages/home/banner :: banner}"></div>
+		</div>
+
+		<div class="container my-4" sec:authorize="!isAuthenticated()">
+			<div class="glass p-5 text-center">
+				<h3 class="title-text fw-bold mb-3" th:text="#{home.welcomeGuestSection.header}"></h3>
+				<p class="title-description-text mb-4" th:text="#{home.welcomeGuestSection.description}"></p>
+				<div class="d-flex justify-content-center gap-3  flex-wrap">
+					<a th:href="@{/register}" class="btn btn-primary btn-lg" th:text="#{header.register}"></a> <a th:href="@{/login}"
+						class="btn btn-outline-primary btn-lg" th:text="#{header.login}">Login</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- Hero section for authenticated users -->
+		<div class="container my-4" sec:authorize="isAuthenticated()">
+			<div class="glass p-5 text-center">
+				<h3 class="title-text fw-bold mb-3">
+					<span th:text="#{home.welcomeSection.header}"></span><span sec:authentication="principal.name">Customer</span>!
+				</h3>
+				<p class="title-description-text mb-4" th:text="#{home.welcomeSection.description}"></p>
+				<div class="d-flex justify-content-center gap-3 flex-wrap">
+					<a th:href="@{/account}" class="btn btn-primary btn-lg"> <i
+						class="fas fa-user-circle me-2"></i><span th:text="#{header.my_account}"></span>
+					</a> <a th:href="@{/orders}" class="btn btn-outline-primary btn-lg">
+						<i class="fas fa-box me-2"></i><span th:text="#{header.my_orders}"></span>
+					</a> <a th:href="@{/wishlist}" class="btn btn-outline-primary btn-lg">
+						<i class="fas fa-heart me-2"></i><span th:text="#{header.wishlist}"></span>
+					</a> <a th:href="@{/cart}" class="btn btn-outline-primary btn-lg">
+						<i class="fas fa-shopping-cart me-2"></i><span th:text="#{header.cart}"></span>
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="container">
+			<div
+				th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
+		</div>
+
+		<div class="container">
+			<div th:replace="~{pages/home/new-arrivals :: new-arrival-items}"></div>
+		</div>
+
+		<div class="container">
+			<div th:replace="~{pages/home/our-brand :: brands}"></div>
+		</div>
+
+		<div class="container">
+			<div
+				th:replace="~{pages/home/best-seller-items :: best-seller-items}"></div>
+		</div>
+
+	</div>
+	<div layout:fragment="scripts">
+		<script type="text/javascript" th:src="@{/js/home/home.js}"></script>
+	</div>
 </body>
 </html>

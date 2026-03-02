@@ -10,4 +10,5 @@ public interface CustomerService {
 	SearchResultDTO<CustomerDTO> searchCustomer(CustomerSearchDTO searchDTO) throws Exception;
 	void validateCustomerDTO(CustomerDTO customerDTO, BindingResult bindingResult);
 	CustomerDTO manageCustomer(CustomerDTO dto) throws Exception;
+	CustomerDTO registerCustomer(CustomerDTO dto) throws Exception;
 }

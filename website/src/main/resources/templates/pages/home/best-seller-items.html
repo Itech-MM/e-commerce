@@ -8,9 +8,9 @@
 <th:block th:fragment="best-seller-items" th:if="${bestSellerItemList != null and not #lists.isEmpty(bestSellerItemList)}">
     <div class="new-arrival-section">
          <div class="section-header">
-            <h4>Best Sellers</h4>
+            <h5 class="title-text"  th:text="#{label.best_seller}">Best Sellers</h5>
             <a th:href="@{/new-arrivals}" class="view-more-link">
-                View More <i class="fas fa-arrow-right"></i>
+                <span th:text="#{label.view_more}"></span> <i class="fas fa-arrow-right"></i>
             </a>
         </div>
         <div class="carousel-container">
@@ -18,7 +18,7 @@
             <div class="items-row" id="itemsRowB">
                 <div th:each="item : ${bestSellerItemList}" class="item-card glass">
 						<div class="badge-container">
-							<div th:if="${item.popularStatus == 1}" class="badge-new"><i class="fas fa-fire me-1"></i> Hot</div>
+							<div th:if="${item.popularStatus == 1}" class="badge-new"><i class="fas fa-fire me-1"></i><span th:text="#{label.hot}"></span></div>
 							<button class="fav-btn shadow"><i class="far fa-heart"></i></button>
 						</div>
 						<div class="card-img-top">
@@ -27,7 +27,7 @@
 							</a>
 						</div>
 						<div class="card-body">
-							<h5 class="card-title" th:text="${item.name}">Item name</h5>
+							<h5 class="card-title" th:text="${#locale.language == 'mm' ? item.nameMm:item.name}">Item name</h5>
 							<div class="d-flex justify-content-between align-items-center">
 								<div class="d-flex flex-column">
 									<span><span class="price"

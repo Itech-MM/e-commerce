@@ -64,6 +64,11 @@ public class ShopServiceImpl implements ShopService {
 		s.setContactPhone(dto.getContactPhone());
 		s.setMapUrl(dto.getMapUrl());
 
+		s.setFacebookLink(dto.getFacebookLink());
+		s.setInstagramLink(dto.getInstagramLink());
+		s.setTiktokLink(dto.getTiktokLink());
+		s.setViberPhoneNumber(dto.getViberPhoneNumber());
+		
 		if(CommonValidators.validLong(dto.getCurrencyId())) {
 			Currency c = this.currencyRepository.findById(dto.getCurrencyId())
 					.orElse(null);

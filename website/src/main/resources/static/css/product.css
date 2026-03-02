@@ -730,7 +730,7 @@
 
 .variants-section {
 	margin: 1rem 0;
-	background: #f8fafc;
+	background: #e6f2fd;
 	padding: 0.8rem 1rem;
 	border-radius: 16px;
 }
@@ -757,14 +757,24 @@
 	align-items: center;
 	gap: 0.4rem;
 	background: white;
-	border: 1px solid var(--border-color);
 	border-radius: 40px;
-	padding: 0.2rem 1rem 0.2rem 0.6rem;
+	padding: 0.2rem 0.6rem 0.2rem 0.6rem;
 	font-size: 0.9rem;
 	font-weight: 500;
 	color: #1e293b;
+	cursor: pointer;
 }
 
+.variant-chip.active{
+	outline: 2px solid var(--primary-color);
+}
+
+.variant-chip:hover{
+	outline: 2px solid var(--info-color);
+}
+.variant-chip.hide{
+	display: none;
+}
 .color-dot {
 	width: 16px;
 	height: 16px;
@@ -875,6 +885,10 @@
 	line-height: 1.6;
 	color: #334155;
 	padding: 1.5rem;
+}
+
+.quantity-input{
+	max-width: 250px;
 }
 
 @media ( max-width : 992px) {

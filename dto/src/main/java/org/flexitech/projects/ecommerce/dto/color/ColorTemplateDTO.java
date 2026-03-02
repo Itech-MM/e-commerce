@@ -20,6 +20,8 @@ public class ColorTemplateDTO extends CommonDTO{
 	private Integer sequence;
 	private Integer status;
 	private String statusDesc;
+	
+	private Long itemId;
 
 	public ColorTemplateDTO(ColorTemplate entity) {
 		super(entity);

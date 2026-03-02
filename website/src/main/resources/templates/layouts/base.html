@@ -10,6 +10,7 @@
     <link rel="stylesheet" type="text/css" th:href="@{/css/root.css}">
      <link rel="stylesheet" type="text/css" th:href="@{/css/register.css}">
     <link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
     <th:block layout:fragment="page-css"></th:block>
 </head>
 <body class="">
@@ -73,6 +74,7 @@
 <script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/script.js}"></script>
 <script th:src="@{/js/validation.js}"></script>
+<script th:src="@{/js/ecommerce.js}"></script>
 
 <script th:inline="javascript">
     var CONTEXT_PATH = $("#context-path").val();
@@ -84,6 +86,37 @@
                 link.addClass('active');
             }
         });
+        
+        $('#categoriesDropdown').parent().on('click', '.toggle-submenu', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $toggle = $(this);
+            var $submenu = $toggle.closest('li').find('> .submenu');
+            var $icon = $toggle.find('i');
+
+            $submenu.collapse('toggle');
+
+            $submenu.off('shown.bs.collapse hidden.bs.collapse');
+            $submenu.on('shown.bs.collapse', function() {
+                $icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+            });
+            $submenu.on('hidden.bs.collapse', function() {
+                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+            });
+        });
+
+        $('#categoriesDropdown').parent().on('click', '.submenu a', function(e) {
+            e.stopPropagation();
+        });
+        
+        var currentUrl = new URL(window.location.href);
+        $('a[href*="?lang="]').each(function() {
+            var linkUrl = new URL(this.href, window.location.origin);
+            var lang = linkUrl.searchParams.get('lang');
+            currentUrl.searchParams.set('lang', lang);
+            this.href = currentUrl.toString();
+        });
     });
 </script>
 
@@ -94,93 +127,13 @@
         var successMsg = [[${successMsg}]];
         var errorMsg = [[${errorMsg}]];
         if (successMsg) {
-            console.log('Success:', successMsg);
+            showSuccess(successMsg);
         }
         if (errorMsg) {
-            console.log('Error:', errorMsg);
+            showError(errorMsg);
         }
     });
 </script>
-<script type="text/javascript">
-$(document).ready(function() {
-    'use strict';
-
-    const $passwordInput = $('#password');
-    const $strengthBar = $('#passwordStrength');
-    const $confirmInput = $('#confirmPassword');
-    const $confirmError = $('#confirmError');
-    const $form = $('#registerForm');
-
-    function updateStrength() {
-        const val = $passwordInput.val();
-        let strength = 0;
-        if (val.match(/[a-z]+/)) strength += 1;
-        if (val.match(/[A-Z]+/)) strength += 1;
-        if (val.match(/[0-9]+/)) strength += 1;
-        if (val.match(/[$@#&!]+/)) strength += 2;
-        if (val.length > 7) strength += 1;
-
-        let width = 0;
-        let color = '#dc2626';
-        if (strength < 2) {
-            width = 25;
-            color = '#dc2626';
-        } else if (strength < 4) {
-            width = 50;
-            color = '#eab308';
-        } else if (strength < 6) {
-            width = 75;
-            color = '#16a34a';
-        } else {
-            width = 100;
-            color = '#16a34a';
-        }
-        $strengthBar.css({
-            'width': width + '%',
-            'background': color
-        });
-    }
-
-    $passwordInput.on('input', updateStrength);
-
-    function checkMatch() {
-        if ($passwordInput.val() !== $confirmInput.val()) {
-            $confirmError.show();
-            $confirmInput.addClass('is-invalid').removeClass('is-valid');
-            return false;
-        } else {
-            $confirmError.hide();
-            return true;
-        }
-    }
-
-    $confirmInput.on('input', checkMatch);
-    $passwordInput.on('input', checkMatch);
-
-    $form.on('submit', function(e) {
-    	window.validateForm("#registerForm");
-        const day = $('#dobDay').val();
-        const month = $('#dobMonth').val();
-        const year = $('#dobYear').val();
-
-        if (day && month && year) {
-            const dobStr = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
-            $('#dobHidden').val(dobStr);
-        }
-
-        if (!checkMatch()) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-    });
-
-    if (typeof showToast !== 'function') {
-        window.showToast = function(message, type) {
-            console.log(message, type);
-            alert(message);
-        };
-    }
-});
-</script>
+<script type="text/javascript" th:src="@{/js/auth/auth.js}"></script>
 </body>
 </html>

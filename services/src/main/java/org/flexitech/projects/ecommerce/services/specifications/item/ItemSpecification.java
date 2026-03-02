@@ -8,6 +8,8 @@ import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.springframework.data.jpa.domain.Specification;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 
 public class ItemSpecification {
@@ -43,6 +45,11 @@ public class ItemSpecification {
 			
 			if (CommonValidators.validInteger(searchDTO.getStatus())) {
 				predicates.add(builder.equal(root.get("status"), searchDTO.getStatus()));
+			}
+			
+			if(CommonValidators.validLong(searchDTO.getColorId())) {
+				Join<Object, Object> colorJoin = root.join("color", JoinType.LEFT);
+				predicates.add(builder.equal(colorJoin.get("id"), searchDTO.getColorId()));
 			}
 
 			return builder.and(predicates.toArray(new Predicate[0]));

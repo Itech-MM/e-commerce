@@ -5,6 +5,7 @@ public class CommonConstants {
 	public static final String STANDARD_12_HOUR_DATE_MINUTE_FORMAT = "dd/MM/yyyy hh:mm a";
 	public static final String STANDARD_24_HOUR_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 	public static final String STANDARD_24_HOUR_DATE_FORMAT2 = "dd/MM/yyyy HH:mm:ss";
+	public static final String STANDARD_DB_DATE_FORMAT = "yyyy-MM-dd";
 	public static final String STANDARD_DATE_FOR_TRNREF = "ddMMyy";
 	public static final String STANDARD_MONTH_YEAR_TRNREF = "MM_yy";
 	public static final String FTP_IMAGE_DATE_FORMAT = "dd_MM_yyyy";
@@ -22,4 +23,6 @@ public class CommonConstants {
 	/* Form Messages */
 	public static final String FORM_ERROR_MESSAGE = "errorMsg";
 	public static final String FORM_SUCCESS_MESSAGE = "successMsg";
+	
+	public static final String CUSTOMER_ROLE = "ROLE_CUSTOMER";
 }

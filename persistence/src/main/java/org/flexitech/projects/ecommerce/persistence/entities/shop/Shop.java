@@ -30,6 +30,18 @@ public class Shop extends BasedEntity{
 	private String mapUrl;
 	private String logo;
 	
+	@Column(name = "facebook_link")
+	private String facebookLink;
+	
+	@Column(name = "instagram_link")
+	private String instagramLink;
+	
+	@Column(name = "tiktok_link")
+	private String tiktokLink;
+	
+	@Column(name = "viber_phone_number")
+	private String viberPhoneNumber;
+	
 	@ManyToOne
 	@JoinColumn(name = "currency_id")
 	private Currency currency;

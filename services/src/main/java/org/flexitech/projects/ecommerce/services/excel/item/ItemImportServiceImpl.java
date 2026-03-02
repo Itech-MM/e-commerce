@@ -527,12 +527,10 @@ public class ItemImportServiceImpl extends AbstractExcelImportService<ItemImport
 		item.setProduct(product);
 		item.setUploadBy(session.getLoggedUser());
 
-		// Set color if exists
 		if (CommonValidators.validString(itemDTO.getItemColorCode())) {
 			item.setColor(colorTemplateRepository.findByCodeAndIgnoreId(itemDTO.getItemColorCode(), null).orElse(null));
 		}
 
-		// Set size if exists
 		if (CommonValidators.validString(itemDTO.getItemSizeName()) && product.getProductCategory() != null) {
 
 			ProductCategory category = product.getProductCategory();
@@ -540,7 +538,6 @@ public class ItemImportServiceImpl extends AbstractExcelImportService<ItemImport
 					.findBySizeTemplateIdAndSizeName(category.getSizeTemplate().getId(), itemDTO.getItemSizeName());
 
 			if (sizeItem.isEmpty()) {
-				// Create new size template item
 				SizeTemplateItem newSizeItem = new SizeTemplateItem();
 				newSizeItem.setName(itemDTO.getItemSizeName());
 				newSizeItem.setSizeTemplate(category.getSizeTemplate());

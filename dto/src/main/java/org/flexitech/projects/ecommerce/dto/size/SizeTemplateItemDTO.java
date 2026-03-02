@@ -23,6 +23,8 @@ public class SizeTemplateItemDTO extends CommonDTO{
 	
 	private Long templateId;
 	
+	private Long itemId;
+	
 	public SizeTemplateItemDTO(SizeTemplateItem item) {
 		super(item);
 		

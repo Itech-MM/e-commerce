@@ -201,43 +201,6 @@
 			</div>
 		</div>
 
-		<!-- Quick Actions Panel -->
-		<!-- <div class="card mt-4" id="quickActions" style="display: none;">
-            <div class="card-header bg-white py-3">
-                <h6 class="card-title mb-0">
-                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-primary w-100 h-100" onclick="openBulkReorderModal()">
-                            <i class="fas fa-sort me-2"></i>
-                            <div>Reorder Categories</div>
-                            <small class="text-muted">Drag and drop to organize</small>
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-success w-100 h-100" onclick="exportCategories()">
-                            <i class="fas fa-download me-2"></i>
-                            <div>Export Structure</div>
-                            <small class="text-muted">Download as JSON/CSV</small>
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-info w-100 h-100" onclick="openImportModal()">
-                            <i class="fas fa-upload me-2"></i>
-                            <div>Import Categories</div>
-                            <small class="text-muted">Bulk upload from file</small>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div> -->
-
-
-
-
 
 	</div>
 
@@ -258,11 +221,25 @@
 							<input type="hidden" id="categoryId" name="id"> <input
 								type="hidden" id="parentId" name="parentId">
 
-							<div class="mb-3">
-								<label for="name" class="form-label">Category Name <span
-									class="text-danger">*</span></label> <input type="text"
-									class="form-control" id="name" name="name" required>
-								<div class="invalid-feedback">Please enter a category name</div>
+							<div class="row">
+								<div class="col-md-6">
+									<div class="mb-3">
+										<label for="name" class="form-label">Category Name <span
+											class="text-danger">*</span></label> <input type="text"
+											class="form-control" id="name" name="name" required>
+										<div class="invalid-feedback">Please enter a category
+											name</div>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="mb-3">
+										<label for="nameMm" class="form-label">Category Name (MM) <span
+											class="text-danger">*</span></label> <input type="text"
+											class="form-control" id="nameMm" name="nameMm" required>
+										<div class="invalid-feedback">Please enter a category
+											name (Myanmar).</div>
+									</div>
+								</div>
 							</div>
 
 							<div class="mb-3">
@@ -270,7 +247,24 @@
 								<textarea class="form-control" id="description"
 									name="description" rows="2"></textarea>
 							</div>
-
+							<div class="row">
+								<div class="col-md-6">
+									<div class="mb-3 form-check">
+										<input type="checkbox" class="form-check-input"
+											id="isPopularCheckbox"> <label
+											class="form-check-label" for="isPopularCheckbox">Mark
+											as Popular Category</label>
+										<!-- Hidden input to store integer value for backend -->
+										<input type="hidden" id="popularStatus" name="popularStatus"
+											value="0">
+										<div class="form-text">Popular categories appear
+											highlighted with a star badge.</div>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<!-- Reserved for future fields -->
+								</div>
+							</div>
 							<div class="row">
 								<div class="col-md-6">
 									<div class="mb-3">
@@ -335,7 +329,6 @@
 			</div>
 		</div>
 
-		<!-- Delete Confirmation Modal -->
 		<div class="modal fade" id="deleteModal" tabindex="-1"
 			aria-hidden="true">
 			<div class="modal-dialog">

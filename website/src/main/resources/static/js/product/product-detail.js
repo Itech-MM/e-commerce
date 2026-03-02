@@ -13,26 +13,145 @@ $(document).ready(function() {
 		}
 	});
 
-	$('#variantCarousel').owlCarousel({
-		items: 4,
-		loop: false,
-		margin: 8,
-		nav: true,
-		dots: false,
-		autoplay: false,
-		responsive: {
-			0: { items: 2 },
-			600: { items: 3 },
-			1000: { items: 4 }
-		}
-	});
-
-	$('.product-thumb').on('click', function() {
+	$(document).on('click', '.product-thumb', function() {
 		var newSrc = $(this).data('image');
 		$('#mainProductImage').attr('src', newSrc);
 		$('.product-thumb').removeClass('active');
 		$(this).addClass('active');
 	});
 
-	$('.product-thumb').first().addClass('active');
+	$(document).on('click', '.variant-chip', function() {
+		var itemId = $(this).data('itemid');
+		var selectedColorId = $(this).data('colorid');
+		var selectedSizeId = $(this).data('sizeid');
+		var selectedProductId = $(this).data('productid');
+		$.ajax({
+			url: CONTEXT_PATH + 'product/get-item-detail?itemId=' + itemId,
+			type: 'GET',
+			dataType: 'json',
+			success: function(item) {
+				/*if ($('#currentItemId').length === 0) {
+					$('<input>').attr({ type: 'hidden', id: 'currentItemId' }).appendTo('body');
+				}*/
+
+				$('#currentItemId').val(item.id);
+
+				$('.product-code span').text(item.code);
+
+				var inStock = item.quantity > 0;
+
+				$('#itemQuantity').val(item.quantity);
+				$('#quantity').attr('data-max-quantity', item.quantity);
+				var $stockBadge = $('.stock-badge');
+				if (inStock) {
+					$stockBadge.removeClass('out-of-stock').addClass('in-stock');
+					$stockBadge.find('i').removeClass('fa-exclamation-circle').addClass('fa-check-circle');
+					$stockBadge.find('span:first').text($stockBadge.data('instock') || 'In Stock');
+					if ($stockBadge.find('.stock-count').length) {
+						$stockBadge.find('.stock-count').text('(' + item.quantity + ')').show();
+					} else {
+						$stockBadge.append('<span class="stock-count">(' + item.quantity + ')</span>');
+					}
+				} else {
+					$stockBadge.removeClass('in-stock').addClass('out-of-stock');
+					$stockBadge.find('i').removeClass('fa-check-circle').addClass('fa-exclamation-circle');
+					$stockBadge.find('span:first').text($stockBadge.data('outstock') || 'Out of Stock');
+					$stockBadge.find('.stock-count').hide();
+				}
+
+				var $badgesContainer = $('#status-container');
+				$badgesContainer.empty();
+				if (item.newArrivalStatus === 1) {
+					$badgesContainer.append('<span class="status-badge new-arrival"><i class="fas fa-star me-1"></i><span>' + (item.newArrivalStatusDesc || 'New Arrival') + '</span></span>');
+				}
+				if (item.popularStatus === 1) {
+					$badgesContainer.append('<span class="status-badge popular"><i class="fas fa-fire me-1"></i><span>' + (item.popularStatusDesc || 'Popular') + '</span></span>');
+				}
+				if (item.promotionStatus === 1) {
+					$badgesContainer.append('<span class="status-badge promotion"><i class="fas fa-percentage me-1"></i><span>' + (item.promotionStatusDesc || 'Promotion') + '</span></span>');
+				}
+
+				$('.old-price').text(item.originalPriceDesc || '');
+				$('.current-price').text(item.sellPriceDesc || '');
+
+				$('#mainProductImage').attr('src', item.defaultImage || '/images/product-default-img.png');
+
+				var images = [item.defaultImage, item.image1, item.image2, item.image3, item.image4].filter(function(img) { return img; });
+				var $carousel = $('#productImagesCarousel');
+				if ($carousel.data('owl.carousel')) {
+					$carousel.trigger('destroy.owl.carousel').removeClass('owl-carousel owl-loaded');
+				}
+				$carousel.empty();
+				images.forEach(function(imgSrc) {
+					$carousel.append('<div class="product-thumb" data-image="' + imgSrc + '"><img src="' + imgSrc + '" alt="Product image"></div>');
+				});
+				$carousel.addClass('owl-carousel owl-theme').owlCarousel({
+					items: 4,
+					loop: false,
+					margin: 8,
+					nav: true,
+					dots: false,
+					autoplay: false,
+					responsive: {
+						0: { items: 2 },
+						600: { items: 3 },
+						1000: { items: 4 }
+					}
+				});
+				$('.product-thumb').first().addClass('active');
+
+				$('.variant-chip').removeClass('active');
+				if (item.colorTemplateDTO && item.colorTemplateDTO.id) {
+					$('.variant-chip.color[data-colorid="' + item.colorTemplateDTO.id + '"]').addClass('active');
+				}
+
+				if (item.sizeTemplateItemDTO && item.sizeTemplateItemDTO.id) {
+					$('.variant-chip.size[data-sizeid="' + item.sizeTemplateItemDTO.id + '"]').addClass('active');
+				}
+
+				var url = new URL(window.location.href);
+				url.searchParams.set('itemId', item.id);
+				window.history.replaceState({}, '', url);
+				
+				//
+				if(selectedColorId){
+					getAvailableSize(selectedColorId, selectedProductId)
+				}
+			},
+			error: function(xhr, status, error) {
+				console.error('Failed to fetch item details', error);
+				$('.btn-add-to-cart, .btn-buy-now').prop('disabled', true);
+			}
+		});
+	});
+
+	$('.stock-badge span:first').data('in-stock-text', $('.stock-badge span:first').text());
+	$('.stock-badge span:first').data('out-stock-text', $('.stock-badge span:first').text() === 'In Stock' ? 'Out of Stock' : $('.stock-badge span:first').text());
+
+	getAvailableSize($('#selectedColorId').val(), $('#productId').val());
+	
+	function getAvailableSize(colorId, productId) {
+		$.ajax({
+			url: `${CONTEXT_PATH}product/get-available-size?colorId=${colorId}&productId=${productId}`,
+			type: 'GET',
+			dataType: 'json',
+			success: function(response) {
+				$('.variant-chip.size').each(function(){
+					var itemId = $(this).data('itemid');
+					var exists = response.some(item => item.id === itemId);
+					
+					console.log(this, exists, itemId)
+					if(!exists){
+						$(this).addClass('hide')
+					}else{
+						$(this).removeClass('hide')
+					}
+				});
+			},
+			error: function(xhr, status, error) {
+				console.error('Failed to fetch item details', error);
+			}
+		});
+	}
+
 });

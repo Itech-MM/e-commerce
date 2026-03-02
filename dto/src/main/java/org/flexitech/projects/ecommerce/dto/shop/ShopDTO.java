@@ -25,8 +25,16 @@ public class ShopDTO extends CommonDTO {
 
 	private CurrencyDTO currencyDTO;
 	private Long currencyId;
-	
+
 	private MultipartFile logoFile;
+
+	private String facebookLink;
+
+	private String instagramLink;
+
+	private String tiktokLink;
+
+	private String viberPhoneNumber;
 
 	public ShopDTO(Shop s) {
 		super(s);
@@ -38,11 +46,16 @@ public class ShopDTO extends CommonDTO {
 		this.contactEmail = s.getContactEmail();
 		this.mapUrl = s.getMapUrl();
 		this.logo = s.getLogo();
+
+		this.facebookLink = s.getFacebookLink();
+		this.instagramLink = s.getInstagramLink();
+		this.tiktokLink = s.getTiktokLink();
+		this.viberPhoneNumber = s.getViberPhoneNumber();
 		
-		if(CommonValidators.isValidObject(s.getCurrency())) {
+		if (CommonValidators.isValidObject(s.getCurrency())) {
 			currencyDTO = new CurrencyDTO(s.getCurrency());
 			currencyId = s.getCurrency().getId();
 		}
-		
+
 	}
 }

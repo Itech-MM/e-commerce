@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
@@ -30,13 +32,15 @@ public class CustomerServiceImpl implements CustomerService {
 	private final CustomerRepository customerRepository;
 	private final AuthenticationService authenticationService;
 	private final ImageUtils imageUtils;
+	private final PasswordEncoder passwordEncoder;
 
 	public CustomerServiceImpl(CustomerRepository customerRepository, ImageUtils imageUtils,
-			AuthenticationService authenticationService) {
+			AuthenticationService authenticationService, PasswordEncoder passwordEncoder) {
 		super();
 		this.imageUtils = imageUtils;
 		this.customerRepository = customerRepository;
 		this.authenticationService = authenticationService;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	@Override
@@ -50,7 +54,7 @@ public class CustomerServiceImpl implements CustomerService {
 	@Override
 	public SearchResultDTO<CustomerDTO> searchCustomer(CustomerSearchDTO searchDTO) throws Exception {
 		Specification<Customer> specification = CustomerSpecification.searchCustomer(searchDTO);
-		
+
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
 
 		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
@@ -86,6 +90,14 @@ public class CustomerServiceImpl implements CustomerService {
 				&& customerRepository.existsByNameIgnoringId(customerDTO.getName(), customerDTO.getId())) {
 			bindingResult.rejectValue("name", "Unique.customerDTO.name");
 		}
+		if (CommonValidators.validString(customerDTO.getPhoneNo())
+				&& customerRepository.existsByPhoneNoIgnoringId(customerDTO.getPhoneNo(), customerDTO.getId())) {
+			bindingResult.rejectValue("phoneNo", "Unique.customerDTO.phoneNo");
+		}
+		if (CommonValidators.validString(customerDTO.getEmail())
+				&& customerRepository.existsByEmailIgnoringId(customerDTO.getEmail(), customerDTO.getId())) {
+			bindingResult.rejectValue("email", "Unique.customerDTO.email");
+		}
 	}
 
 	@Override
@@ -106,16 +118,17 @@ public class CustomerServiceImpl implements CustomerService {
 			customer.setCreatedBy(user);
 			customer.setCreatedTime(current);
 		}
-		
+
 		// Set basic fields
 		customer.setName(dto.getName());
 		customer.setPhoneNo(dto.getPhoneNo());
 		customer.setEmail(dto.getEmail());
-		//customer.setProfileImage(dto.getProfileImage());
-		customer.setPassword(dto.getPassword());
+		// customer.setProfileImage(dto.getProfileImage());
+		if (CommonValidators.validString(dto.getPassword()))
+			customer.setPassword(passwordEncoder.encode(dto.getPassword()));
 		customer.setDob(dto.getDob());
 		customer.setStatus(dto.getStatus());
-		
+
 		Customer savedCustomer = customerRepository.save(customer);
 		if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
 			if (CommonValidators.validString(savedCustomer.getProfileImage())) {
@@ -123,9 +136,35 @@ public class CustomerServiceImpl implements CustomerService {
 			}
 
 			String imagePath = imageUtils.uploadImage(dto.getCustomerImageFile(), "customer", savedCustomer.getId());
-			savedCustomer.setProfileImage(imagePath);;
+			savedCustomer.setProfileImage(imagePath);
+			;
 			savedCustomer = this.customerRepository.save(savedCustomer);
 		}
 		return resolvedImagePath(savedCustomer);
 	}
+	
+	@Override
+	public CustomerDTO registerCustomer(CustomerDTO dto) throws Exception {
+	    Customer customer = new Customer();
+	    customer.setCreatedTime(new Date());
+	    customer.setName(dto.getName());
+	    customer.setPhoneNo(dto.getPhoneNo());
+	    customer.setEmail(dto.getEmail());
+	    if (CommonValidators.validString(dto.getPassword())) {
+	        customer.setPassword(passwordEncoder.encode(dto.getPassword()));
+	    }
+	    customer.setDob(dto.getDob());
+	    customer.setStatus(ActiveStatus.ACTIVE.getCode());
+
+	    Customer savedCustomer = customerRepository.save(customer);
+
+	    if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
+	        String imagePath = imageUtils.uploadImage(dto.getCustomerImageFile(), "customer", savedCustomer.getId());
+	        savedCustomer.setProfileImage(imagePath);
+	        savedCustomer = customerRepository.save(savedCustomer);
+	    }
+
+	    return resolvedImagePath(savedCustomer);
+	}
+	
 }

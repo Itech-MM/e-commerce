@@ -20,6 +20,8 @@ import lombok.EqualsAndHashCode;
 public class ProductCategory extends BasedEntity{
 
 	private String name;
+	@Column(name = "name_mm")
+	private String nameMm;
 	private String description;
 	private String iconImage;
 	private Integer status = 1;

@@ -1,86 +1,103 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layouts/base}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base}">
 <head>
-    <title th:text="${product.name} + ' - Product Details'">Product Details</title>
-    <th:block layout:fragment="page-css">
-        <link rel="stylesheet" th:href="@{/plugins/carousel/owl.carousel.min.css}">
-        <link rel="stylesheet" th:href="@{/plugins/carousel/owl.theme.default.min.css}">
-        <link rel="stylesheet" th:href="@{/css/product.css}">
-        <style>
-        	.variant-item {
-			    position: relative;
-			    display: inline-block;
-			    width: 100%;
-			}
-			
-			.variant-badge-container {
-			    position: absolute;
-			    top: 5px;
-			    right: 5px;
-			    z-index: 10;
-			    white-space: nowrap;
-			    max-width: 80%;
-			    overflow: hidden;
-			    display: flex;
-			    align-items: center;
-			    justify-content: flex-end;
-			}
-        </style>
-    </th:block>
+<title
+	th:text="${product.name} + ' ' + #{label.product.detail_title_suffix}">Product
+	Details</title>
+<th:block layout:fragment="page-css">
+	<link rel="stylesheet"
+		th:href="@{/plugins/carousel/owl.carousel.min.css}">
+	<link rel="stylesheet"
+		th:href="@{/plugins/carousel/owl.theme.default.min.css}">
+	<link rel="stylesheet" th:href="@{/css/product.css}">
+	<style>
+.variant-item {
+	position: relative;
+	display: inline-block;
+	width: 100%;
+}
+
+.variant-badge-container {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	z-index: 10;
+	white-space: nowrap;
+	max-width: 80%;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+}
+</style>
+</th:block>
 </head>
 <body>
-<div layout:fragment="content">
-    <div class="product-detail container py-4">
-        <div class="glass p-3 product-detail-card">
-            <div class="row g-3">
-                <!-- LEFT COLUMN: Gallery -->
-                <div class="col-lg-6">
-                    <div class="gallery-wrapper">
-                        <!-- Main image -->
-                        <div class="main-image-wrapper">
-                            <div class="main-image">
-                                <img th:src="${selectedItem != null && selectedItem.defaultImage != null} ? ${selectedItem.defaultImage} : @{/images/product-default-img.png}"
-                                     id="mainProductImage" alt="Product image">
-                                <div class="image-overlay">
-                                    <button class="overlay-btn" title="Quick view"><i class="fas fa-expand"></i></button>
-                                    <button class="overlay-btn" title="Add to wishlist"><i class="fas fa-heart"></i></button>
-                                </div>
-                            </div>
-                        </div>
+	<div layout:fragment="content">
+		<div class="product-detail container py-4">
+			<div class="glass p-3 product-detail-card">
+				<div class="row g-3">
+					<!-- LEFT COLUMN: Gallery -->
+					<div class="col-lg-6">
+						<div class="gallery-wrapper">
+							<!-- Main image -->
+							<div class="main-image-wrapper">
+								<div class="main-image">
+									<img
+										th:src="${selectedItem != null && selectedItem.defaultImage != null} ? ${selectedItem.defaultImage} : @{/images/product-default-img.png}"
+										id="mainProductImage" alt="Product image">
+									<div class="image-overlay">
+										<button class="overlay-btn" title="Quick view">
+											<i class="fas fa-expand"></i>
+										</button>
+										<button class="overlay-btn" title="Add to wishlist">
+											<i class="fas fa-heart"></i>
+										</button>
+									</div>
+								</div>
+							</div>
 
-                        <!-- Carousel for the selected item's multiple images (image1..4 + default) -->
-                        <div class="product-images-carousel owl-carousel owl-theme" id="productImagesCarousel">
-                            <!-- default image (first) -->
-                            <div th:if="${selectedItem != null && selectedItem.defaultImage != null}" class="product-thumb" th:data-image="${selectedItem.defaultImage}">
-                                <img th:src="${selectedItem.defaultImage}" alt="Product image">
-                            </div>
-                            <div th:if="${selectedItem != null && selectedItem.image1 != null}" class="product-thumb" th:data-image="${selectedItem.image1}">
-                                <img th:src="${selectedItem.image1}" alt="Product image 1">
-                            </div>
-                            <div th:if="${selectedItem != null && selectedItem.image2 != null}" class="product-thumb" th:data-image="${selectedItem.image2}">
-                                <img th:src="${selectedItem.image2}" alt="Product image 2">
-                            </div>
-                            <div th:if="${selectedItem != null && selectedItem.image3 != null}" class="product-thumb" th:data-image="${selectedItem.image3}">
-                                <img th:src="${selectedItem.image3}" alt="Product image 3">
-                            </div>
-                            <div th:if="${selectedItem != null && selectedItem.image4 != null}" class="product-thumb" th:data-image="${selectedItem.image4}">
-                                <img th:src="${selectedItem.image4}" alt="Product image 4">
-                            </div>
-                        </div>
+							<!-- Carousel for the selected item's multiple images (image1..4 + default) -->
+							<div class="product-images-carousel owl-carousel owl-theme"
+								id="productImagesCarousel">
+								<!-- default image (first) -->
+								<div
+									th:if="${selectedItem != null && selectedItem.defaultImage != null}"
+									class="product-thumb"
+									th:data-image="${selectedItem.defaultImage}">
+									<img th:src="${selectedItem.defaultImage}" alt="Product image">
+								</div>
+								<div
+									th:if="${selectedItem != null && selectedItem.image1 != null}"
+									class="product-thumb" th:data-image="${selectedItem.image1}">
+									<img th:src="${selectedItem.image1}" alt="Product image 1">
+								</div>
+								<div
+									th:if="${selectedItem != null && selectedItem.image2 != null}"
+									class="product-thumb" th:data-image="${selectedItem.image2}">
+									<img th:src="${selectedItem.image2}" alt="Product image 2">
+								</div>
+								<div
+									th:if="${selectedItem != null && selectedItem.image3 != null}"
+									class="product-thumb" th:data-image="${selectedItem.image3}">
+									<img th:src="${selectedItem.image3}" alt="Product image 3">
+								</div>
+								<div
+									th:if="${selectedItem != null && selectedItem.image4 != null}"
+									class="product-thumb" th:data-image="${selectedItem.image4}">
+									<img th:src="${selectedItem.image4}" alt="Product image 4">
+								</div>
+							</div>
 
-							<div class="variant-carousel">
-								<span class="variant-label">Select variant</span>
+							<!-- <div class="variant-carousel">
+								<span class="variant-label"
+									th:text="#{label.product.select_variant}">Select variant</span>
 								<div class="owl-carousel owl-theme" id="variantCarousel">
 									<div th:each="item : ${productItemList}" class="variant-item"
 										th:classappend="${selectedItem != null && selectedItem.id == item.id} ? 'active'">
-
-										<!-- <div class="variant-badge-container gap-1">
-											<div th:if="${item.colorTemplateDTO != null}"><div class="color-dot" th:style="'background-color:' + ${selectedItem.colorTemplateDTO.code}"></div></div>
-											<div th:if="${item.sizeTemplateItemDTO != null}"><div class="color-dot" th:text="${item.sizeTemplateItemDTO.name}"></div></div>
-										</div> -->
-										 <a
+										<a
 											th:href="@{/product/detail(id=${product.id}, itemId=${item.id})}">
 											<img
 											th:src="${item.defaultImage != null} ? ${item.defaultImage} : @{/images/product-default-img.png}"
@@ -88,93 +105,224 @@
 										</a>
 									</div>
 								</div>
+							</div> -->
+						</div>
+					</div>
+
+					<div class="col-lg-6">
+						<div class="product-info">
+							<h1 class="product-title"
+								th:text="${#locale.language == 'mm' && !#strings.isEmpty(product.nameMm)} ? ${product.nameMm} : ${product.name}">Aura
+								Pro Wireless ANC</h1>
+
+							<input type="hidden" id="currentItemId"
+								th:value="${selectedItem.id}"> <input type="hidden"
+								id="productId" th:value="${product.id}"> <input
+								type="hidden" id="itemQuantity"
+								th:value="${selectedItem.quantity}"> <input
+								type="hidden" id="selectedColorId"
+								th:value="${selectedItem.colorTemplateDTO.id}">
+							<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+								<span class="product-code"><i class="fas fa-barcode me-1"></i><span
+									th:text="${selectedItem != null ? selectedItem.code : product.code}">HP-3842</span></span>
+								<span class="stock-badge"
+									th:data-instock="#{label.product.in_stock}"
+									th:data-outstock="#{label.product.out_of_stock}"
+									th:classappend="${selectedItem != null && selectedItem.quantity > 0 ? 'in-stock' : 'out-of-stock'}">
+									<i class="fas"
+									th:classappend="${selectedItem != null && selectedItem.quantity > 0 ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+									<span
+									th:text="${selectedItem != null && selectedItem.quantity > 0} ? #{label.product.in_stock} : #{label.product.out_of_stock}"></span>
+									<span class="stock-count"
+									th:if="${selectedItem != null && selectedItem.quantity > 0}"
+									th:text="'(' + ${selectedItem.quantity} + ')'">(50)</span>
+								</span>
+							</div>
+
+							<div class="d-flex flex-wrap gap-2 mb-2" id="status-container">
+								<span class="status-badge new-arrival"
+									th:if="${selectedItem != null && selectedItem.newArrivalStatus == 1}"><i
+									class="fas fa-star me-1"></i><span
+									th:text="${selectedItem.newArrivalStatusDesc}">New
+										Arrival</span></span> <span class="status-badge popular"
+									th:if="${selectedItem != null && selectedItem.popularStatus == 1}"><i
+									class="fas fa-fire me-1"></i><span
+									th:text="${selectedItem.popularStatusDesc}">Popular</span></span> <span
+									class="status-badge promotion"
+									th:if="${selectedItem != null && selectedItem.promotionStatus == 1}"><i
+									class="fas fa-percentage me-1"></i><span
+									th:text="${selectedItem.promotionStatusDesc}">Promotion</span></span>
+							</div>
+
+							<div class="price-section" th:if="${selectedItem != null}">
+								<span class="old-price"
+									th:text="${selectedItem.originalPriceDesc}">0</span> <span
+									class="current-price" th:text="${selectedItem.sellPriceDesc}">0</span>
+								<strong class="currency-suffix"
+									th:text="${shop.currencyDTO.suffix}"></strong>
+							</div>
+							<div class="price-section" th:if="${selectedItem == null}">
+								<span class="current-price" th:text="${product.priceDesc}">$349</span>
+							</div>
+							<div class="py-2"></div>
+							<div class="variants-section">
+								<div class="variant-row mb-3"
+									th:if="${not #lists.isEmpty(distinctColors)}">
+									<span class="variant-label" th:text="#{label.product.color}">Color:</span>
+									<div class="d-flex flex-wrap gap-2">
+										<span class="variant-chip color"
+											th:each="color : ${distinctColors}"
+											th:data-colorid="${color.id}"
+											th:data-itemid="${color.itemId}"
+											th:data-productid="${product.id}"
+											th:classappend="${selectedItem != null and selectedItem.colorTemplateDTO.id == color.id} ? 'active' : ''">
+											<span class="color-dot"
+											th:style="'background-color:' + ${color.code}"></span> <span
+											th:text="${color.name}">Black</span>
+										</span>
+									</div>
+								</div>
+
+								<div class="variant-row"
+									th:if="${not #lists.isEmpty(productItemList)}">
+									<span class="variant-label" th:text="#{label.product.size}">Size:</span>
+									<div class="d-flex flex-wrap gap-2">
+										<span class="variant-chip size text-center"
+											th:each="size : ${productItemList}" th:data-sizeid="${size.sizeTemplateItemDTO.id}"
+											th:data-itemid="${size.id}"
+											th:classappend="${selectedItem != null and selectedItem.sizeTemplateItemDTO.id == size.sizeTemplateItemDTO.id} ? 'active' : ''"
+											th:text="${size.sizeTemplateItemDTO.name}">M</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="meta-grid rounded-pill px-3">
+								<div class="meta-item" th:if="${product.brand != null}">
+									<i class="fas fa-tag me-2"></i> <span class="meta-label"
+										th:text="#{label.product.brand}">Brand:</span> <span
+										class="meta-value"
+										th:text="${#locale.language == 'mm' && !#strings.isEmpty(product.brand.nameMM)} ? ${product.brand.nameMM} : ${product.brand.name}">Sony</span>
+								</div>
+								<div class="meta-item" th:if="${product.productType != null}">
+									<i class="fas fa-cube me-2"></i> <span class="meta-label"
+										th:text="#{label.product.type}">Type:</span> <span
+										class="meta-value"
+										th:text="${#locale.language == 'mm' && !#strings.isEmpty(product.productType.nameMM)} ? ${product.productType.nameMM} : ${product.productType.name}">Headphones</span>
+								</div>
+							</div>
+
+							<div class="d-flex">
+								<div class="input-group quantity-input border-1">
+									<button
+										class="btn btn-outline-secondary border-1 outline-0 qty-btn minus">
+										<i class="fas fa-minus"></i>
+									</button>
+									<input class="form-control text-center border-1 qty-text"
+										id="quantity" type="number" placeholder="Quantity"
+										th:data-max-quantity="${selectedItem.quantity}" value="1" />
+									<button
+										class="btn btn-outline-secondary border-1 outline-0 qty-btn plus">
+										<i class="fas fa-plus"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- Action buttons -->
+							<div class="action-buttons">
+								<button class="btn btn-primary btn-add-to-cart">
+									<i class="fas fa-cart-plus me-2"></i><span
+										th:text="#{label.product.add_to_cart}">Add to Cart</span>
+								</button>
+								<button class="btn btn-outline-primary btn-buy-now">
+									<i class="fas fa-bolt me-2"></i><span
+										th:text="#{label.product.buy_now}">Buy Now</span>
+								</button>
 							</div>
 						</div>
-                </div>
+					</div>
+				</div>
 
-                <div class="col-lg-6">
-                    <div class="product-info">
-                        <h1 class="product-title" th:text="${product.name}">Aura Pro Wireless ANC</h1>
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                            <span class="product-code"><i class="fas fa-barcode me-1"></i><span th:text="${selectedItem != null ? selectedItem.code : product.code}">HP-3842</span></span>
-                            <span class="stock-badge" th:classappend="${selectedItem != null && selectedItem.quantity > 0 ? 'in-stock' : 'out-of-stock'}">
-                                <i class="fas" th:classappend="${selectedItem != null && selectedItem.quantity > 0 ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
-                                <span th:text="${selectedItem != null && selectedItem.quantity > 0 ? 'In Stock' : 'Out of Stock'}"></span>
-                                <span class="stock-count" th:if="${selectedItem != null && selectedItem.quantity > 0}" th:text="'(' + ${selectedItem.quantity} + ')'">(50)</span>
-                            </span>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2 mb-2">
-                            <span class="status-badge new-arrival" th:if="${selectedItem != null && selectedItem.newArrivalStatus == 1}"><i class="fas fa-star me-1"></i><span th:text="${selectedItem.newArrivalStatusDesc}">New Arrival</span></span>
-                            <span class="status-badge popular" th:if="${selectedItem != null && selectedItem.popularStatus == 1}"><i class="fas fa-fire me-1"></i><span th:text="${selectedItem.popularStatusDesc}">Popular</span></span>
-                            <span class="status-badge promotion" th:if="${selectedItem != null && selectedItem.promotionStatus == 1}"><i class="fas fa-percentage me-1"></i><span th:text="${selectedItem.promotionStatusDesc}">Promotion</span></span>
-                        </div>
-                        <div class="price-section" th:if="${selectedItem != null}">
-                            <span class="old-price" th:text="${selectedItem.originalPriceDesc}">0</span>
-                            <span class="current-price" th:text="${selectedItem.sellPriceDesc}">0</span>
-                            <strong class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong>
-                        </div>
-                        <div class="price-section" th:if="${selectedItem == null}">
-                            <span class="current-price" th:text="${product.priceDesc}">$349</span>
-                        </div>
-                        <div class="variants-section">
-                            <div class="variant-row" th:if="${selectedItem != null && selectedItem.colorTemplateDTO != null}">
-                                <span class="variant-label">Color:</span>
-                                <span class="variant-chip"><span class="color-dot" th:style="'background-color:' + ${selectedItem.colorTemplateDTO.code}"></span><span th:text="${selectedItem.colorTemplateDTO.name}">Midnight Black</span></span>
-                            </div>
-                            <div class="variant-row" th:if="${selectedItem != null && selectedItem.sizeTemplateItemDTO != null}">
-                                <span class="variant-label">Size:</span>
-                                <span class="variant-chip" th:text="${selectedItem.sizeTemplateItemDTO.name}">M</span>
-                            </div>
-                        </div>
-                        <div class="meta-grid rounded-pill px-3">
-                            <div class="meta-item" th:if="${product.brand != null}"><i class="fas fa-tag me-2"></i><span class="meta-label">Brand:</span><span class="meta-value" th:text="${product.brand.name}">Sony</span></div>
-                            <div class="meta-item" th:if="${product.productType != null}"><i class="fas fa-cube me-2"></i><span class="meta-label">Type:</span><span class="meta-value" th:text="${product.productType.name}">Headphones</span></div>
-                        </div>
-                        <div class="action-buttons">
-                            <button class="btn btn-primary btn-add-to-cart"><i class="fas fa-cart-plus me-2"></i>Add to Cart</button>
-                            <button class="btn btn-outline-primary btn-buy-now"><i class="fas fa-bolt me-2"></i>Buy Now</button>
-                        </div>
-                        
-                    </div>
-                    <!-- <div class="glass h-100 flex-fill"></div> -->
-                </div>
-            </div>
+				<!-- Tabs (desktop) -->
+				<div class="tabs-section mt-4 d-none d-md-block d-sm-none">
+					<ul class="nav nav-tabs modern-tabs" id="productTab" role="tablist">
+						<li class="nav-item" role="presentation"><button
+								class="nav-link active" id="description-tab"
+								data-bs-toggle="tab" data-bs-target="#description" type="button"
+								role="tab">
+								<i class="fas fa-file-alt me-2"></i><span
+									th:text="#{label.product.description}">Description</span>
+							</button></li>
+						<li class="nav-item" role="presentation"><button
+								class="nav-link" id="specification-tab" data-bs-toggle="tab"
+								data-bs-target="#specification" type="button" role="tab">
+								<i class="fas fa-clipboard-list me-2"></i><span
+									th:text="#{label.product.specification}">Specification</span>
+							</button></li>
+					</ul>
+					<div class="tab-content modern-tab-content p-3"
+						id="productTabContent">
+						<div class="tab-pane fade show active" id="description"
+							role="tabpanel">
+							<div th:utext="${product.description}">Description HTML
+								content goes here.</div>
+						</div>
+						<div class="tab-pane fade" id="specification" role="tabpanel">
+							<div th:utext="${product.specification}">Specification HTML
+								content goes here.</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
-            <div class="tabs-section mt-4 d-none d-md-block d-sm-none">
-                <ul class="nav nav-tabs modern-tabs" id="productTab" role="tablist">
-                    <li class="nav-item" role="presentation"><button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab"><i class="fas fa-file-alt me-2"></i>Description</button></li>
-                    <li class="nav-item" role="presentation"><button class="nav-link" id="specification-tab" data-bs-toggle="tab" data-bs-target="#specification" type="button" role="tab"><i class="fas fa-clipboard-list me-2"></i>Specification</button></li>
-                </ul>
-                <div class="tab-content modern-tab-content p-3" id="productTabContent">
-                    <div class="tab-pane fade show active" id="description" role="tabpanel"><div th:utext="${product.description}">Description HTML content goes here.</div></div>
-                    <div class="tab-pane fade" id="specification" role="tabpanel"><div th:utext="${product.specification}">Specification HTML content goes here.</div></div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="glass p-3 product-detail-card mt-4 d-block d-xl-none d-md-none d-sm-block">
-        	<div class="tabs-section">
-                <ul class="nav nav-tabs modern-tabs" id="productTab" role="tablist">
-                    <li class="nav-item" role="presentation"><button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab"><i class="fas fa-file-alt me-2"></i>Description</button></li>
-                    <li class="nav-item" role="presentation"><button class="nav-link" id="specification-tab" data-bs-toggle="tab" data-bs-target="#specification" type="button" role="tab"><i class="fas fa-clipboard-list me-2"></i>Specification</button></li>
-                </ul>
-                <div class="tab-content modern-tab-content p-3" id="productTabContent">
-                    <div class="tab-pane fade show active" id="description" role="tabpanel"><div th:utext="${product.description}">Description HTML content goes here.</div></div>
-                    <div class="tab-pane fade" id="specification" role="tabpanel"><div th:utext="${product.specification}">Specification HTML content goes here.</div></div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="mt-4 glass p-3" th:if="${relatedProducts != null and not #lists.isEmpty(relatedProducts)}">
-        	<div th:replace="~{pages/product/related-products :: related-products}"></div>
-        </div>
-        
-    </div>
-</div>
+			<!-- Tabs (mobile) -->
+			<div
+				class="glass p-3 product-detail-card mt-4 d-block d-xl-none d-md-none d-sm-block">
+				<div class="tabs-section">
+					<ul class="nav nav-tabs modern-tabs" id="productTabMobile"
+						role="tablist">
+						<li class="nav-item" role="presentation"><button
+								class="nav-link active" id="description-tab-mobile"
+								data-bs-toggle="tab" data-bs-target="#description-mobile"
+								type="button" role="tab">
+								<i class="fas fa-file-alt me-2"></i><span
+									th:text="#{label.product.description}">Description</span>
+							</button></li>
+						<li class="nav-item" role="presentation"><button
+								class="nav-link" id="specification-tab-mobile"
+								data-bs-toggle="tab" data-bs-target="#specification-mobile"
+								type="button" role="tab">
+								<i class="fas fa-clipboard-list me-2"></i><span
+									th:text="#{label.product.specification}">Specification</span>
+							</button></li>
+					</ul>
+					<div class="tab-content modern-tab-content p-3"
+						id="productTabContentMobile">
+						<div class="tab-pane fade show active" id="description-mobile"
+							role="tabpanel">
+							<div th:utext="${product.description}">Description HTML
+								content goes here.</div>
+						</div>
+						<div class="tab-pane fade" id="specification-mobile"
+							role="tabpanel">
+							<div th:utext="${product.specification}">Specification HTML
+								content goes here.</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
-<div layout:fragment="scripts">
-    <script th:src="@{/plugins/carousel/owl.carousel.min.js}"></script>
-   	<script type="text/javascript" th:src="@{/js/product/product-detail.js}"></script>
-</div>
+			<div class="mt-4 glass p-3"
+				th:if="${relatedProducts != null and not #lists.isEmpty(relatedProducts)}">
+				<div
+					th:replace="~{pages/product/related-products :: related-products}"></div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/carousel/owl.carousel.min.js}"></script>
+		<script type="text/javascript"
+			th:src="@{/js/product/product-detail.js}"></script>
+	</div>
 </body>
 </html>

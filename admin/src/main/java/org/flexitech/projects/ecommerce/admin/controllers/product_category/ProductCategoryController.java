@@ -16,7 +16,7 @@ public class ProductCategoryController {
 		
 	}
 	
-	@GetMapping("/manage-product-cateogry")
+	@GetMapping("/manage-product-category")
 	public String manageProductCategory(Model model) {
 		model.addAttribute("sizeTemplateList", sizeTemplateService.getAllSizeTemplateByStatus(ActiveStatus.ACTIVE.getCode()));
 		model.addAttribute("statusList", ActiveStatus.getAll());

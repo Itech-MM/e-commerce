@@ -9,8 +9,8 @@
 		th:if="${newArrivalItemList != null and not #lists.isEmpty(newArrivalItemList)}">
 		<div class="new-arrival-section">
 			<div class="section-header">
-				<h5 class="title-text">New Arrivals</h5>
-				<a th:href="@{/new-arrivals}" class="view-more-link"> View More
+				<h5 class="title-text" th:text="#{label.new_arrivals}">New Arrivals</h5>
+				<a th:href="@{/new-arrivals}" class="view-more-link"> <span  th:text="#{label.view_more}"></span>
 					<i class="fas fa-arrow-right"></i>
 				</a>
 			</div>
@@ -19,7 +19,7 @@
 				<div class="items-row" id="itemsRow">
 					<div th:each="item : ${newArrivalItemList}" class="item-card glass">
 						<div class="badge-container">
-							<div th:if="${item.newArrivalStatus == 1}" class="badge-new">New</div>
+							<div th:if="${item.newArrivalStatus == 1}" class="badge-new" th:text="#{label.new}">New</div>
 							<button class="fav-btn shadow">
 								<i class="far fa-heart"></i>
 							</button>
@@ -32,7 +32,7 @@
 							</a>
 						</div>
 						<div class="card-body">
-							<h5 class="card-title" th:text="${item.name}">Item name</h5>
+							<h5 class="card-title" th:text="${#locale.language == 'mm' ? item.nameMm : item.name}">Item name</h5>
 							<div class="d-flex justify-content-between align-items-center">
 								<div class="d-flex flex-column">
 									<span><span class="price"

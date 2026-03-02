@@ -57,6 +57,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 		}
 
 		category.setName(dto.getName());
+		category.setNameMm(dto.getNameMm());
 		category.setDescription(dto.getDescription());
 		if (CommonValidators.isValidObject(dto.getIconImageFile()) && !dto.getIconImageFile().isEmpty())
 			category.setIconImage(dto.getIconImage());

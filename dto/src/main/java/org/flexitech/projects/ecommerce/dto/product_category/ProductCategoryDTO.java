@@ -20,12 +20,14 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ProductCategoryDTO extends CommonDTO{
 	private String name;
+	private String nameMm;
 	private String description;
 	private String iconImage;
 	private Integer status;
 	private String statusDesc;
 	private Integer sequence;
 	private Integer popularStatus;
+	private Boolean isPopular;
 	private Long parentId;
 	private List<ProductCategoryDTO> subCategories = new ArrayList<ProductCategoryDTO>();
 	
@@ -36,13 +38,14 @@ public class ProductCategoryDTO extends CommonDTO{
 	public ProductCategoryDTO(ProductCategory pc) {
 		super(pc);
 		this.name = pc.getName();
+		this.nameMm = pc.getNameMm();
 		this.description = pc.getDescription();
 		this.iconImage = pc.getIconImage();
 		this.status = pc.getStatus();
 		this.statusDesc = ActiveStatus.getDescByCode(status);
 		this.sequence = pc.getSequence();
 		this.popularStatus = pc.getPopularStatus();
-		
+		this.isPopular = ActiveStatus.ACTIVE.getCode().equals(popularStatus);
 		if(CommonValidators.isValidObject(pc.getParent())) {
 			this.parentId = pc.getParent().getId();
 		}

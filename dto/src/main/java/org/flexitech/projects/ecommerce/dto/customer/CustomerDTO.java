@@ -1,9 +1,11 @@
 package org.flexitech.projects.ecommerce.dto.customer;
 
-import java.sql.Date;
+import java.util.Date;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.AllArgsConstructor;
@@ -27,6 +29,7 @@ public class CustomerDTO extends CommonDTO {
 
 	private String password;
 
+	@DateTimeFormat(pattern = CommonConstants.STANDARD_DB_DATE_FORMAT)
 	private Date dob;
 	private Integer status;
     private MultipartFile customerImageFile;

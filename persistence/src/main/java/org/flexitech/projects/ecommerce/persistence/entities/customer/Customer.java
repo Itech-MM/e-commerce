@@ -1,10 +1,14 @@
 package org.flexitech.projects.ecommerce.persistence.entities.customer;
-import java.sql.Date;
 import java.util.Collection;
+import java.util.Date;
+import java.util.List;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.TableNames;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.Column;
@@ -35,11 +39,16 @@ public class Customer extends BasedEntity implements UserDetails{
 	
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return null;
+		return List.of(new SimpleGrantedAuthority(CommonConstants.CUSTOMER_ROLE));
 	}
 	@Override
 	public String getUsername() {
 		return name;
 	}
 
+	@Override
+	public boolean isEnabled() {
+		return ActiveStatus.ACTIVE.getCode().equals(status);
+	}
+	
 }

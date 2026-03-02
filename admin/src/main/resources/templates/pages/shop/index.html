@@ -124,6 +124,48 @@
                             </div>
                         </div>
 
+						<div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="facebookLink" class="form-label fw-bold small text-dark">
+                                    Facebook
+                                </label>
+                                <input type="text" th:field="*{facebookLink}" class="form-control"
+                                       id="facebookLink" placeholder="Facebook Page Link...">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('facebookLink')}" th:errors="*{facebookLink}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="tiktokLink" class="form-label fw-bold small text-dark">
+                                    TikTok
+                                </label>
+                                <input type="tel" th:field="*{tiktokLink}" class="form-control"
+                                       id="tiktokLink" placeholder="TikTok Link">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('tiktokLink')}" th:errors="*{tiktokLink}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="instagramLink" class="form-label fw-bold small text-dark">
+                                    Instagram
+                                </label>
+                                <input type="text" th:field="*{instagramLink}" class="form-control"
+                                       id="instagramLink" placeholder="Instagram Link">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('instagramLink')}" th:errors="*{instagramLink}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="viberPhoneNumber" class="form-label fw-bold small text-dark">
+                                    Viber
+                                </label>
+                                <input type="tel" th:field="*{viberPhoneNumber}" class="form-control"
+                                       id="viberPhoneNumber" placeholder="Viber Phone Number">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('viberPhoneNumber')}" th:errors="*{viberPhoneNumber}"></div>
+                            </div>
+                        </div>
+
                         <div class="row mb-3">
                             <!-- Logo Upload -->
                             <div class="col-md-6">

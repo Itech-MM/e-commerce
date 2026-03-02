@@ -9,17 +9,19 @@
 		th:if="${popularCategoryList != null and not #lists.isEmpty(popularCategoryList)}">
 		<div class="popular-categories-section my-4">
 			<div class="">
-				<h5 class="title-text">Shop By Category</h5>
-				<p class="title-descrition-text">Explore our wide range of premium collections</p>
+				<h5 class="title-text" th:text="#{label.shop_by_category}">Shop By Category</h5>
+				<p class="title-descrition-text" th:text="#{label.shop_by_category_description}">Explore our wide range of premium collections</p>
 			</div>
 			<div class="carousel-container">
 				<div class="items-row" id="categoriesRow">
 					<div th:each="category : ${popularCategoryList}"
 						class="category-card">
 						<div class="category-icon">
-							<img th:src="${category.iconImage}" th:alt="${category.name}">
+							<a th:href="@{/product(categoryIds=${category.id})}">
+								<img th:src="${category.iconImage}" th:alt="${category.name}">
+							</a>
 						</div>
-						<div class="category-name" th:text="${category.name}">Category</div>
+						<div class="category-name" th:text="${#locale.language == 'mm'? category.nameMm : category.name}">Category</div>
 					</div>
 				</div>
 			</div>

@@ -26,6 +26,10 @@ function setupEventListeners() {
 	// Form submission
 	$('#categoryForm').on('submit', handleFormSubmit);
 
+	$('#isPopularCheckbox').on('change', function() {
+		$('#popularStatus').val(this.checked ? 1 : 0);
+	});
+
 	// Image preview
 	$('#iconImageFile').on('change', function(e) {
 		const file = e.target.files[0];
@@ -50,7 +54,7 @@ function loadCategories() {
 	$('#emptyState').hide();
 
 	$.ajax({
-		url: CONTEXT_PATH +'api/categories/tree',
+		url: CONTEXT_PATH + 'api/categories/tree',
 		type: 'GET',
 		success: function(data) {
 			categories = data;
@@ -237,20 +241,26 @@ function openEditModal(categoryId) {
 		return;
 	}
 
+	const isPopular = category.isPopular === true || category.popularStatus === 1;
+	$('#isPopularCheckbox').prop('checked', isPopular);
+	$('#popularStatus').val(isPopular ? 1 : 0);
+
 	$('#modalTitle').text('Edit Category');
 	$('#modalSubmitBtn').html('<span class="spinner-border spinner-border-sm me-2" role="status" style="display: none;"></span>Update Category');
 	$('#categoryId').val(category.id);
 	$('#name').val(category.name);
+	$("#nameMm").val(category.nameMm);
 	$('#description').val(category.description || '');
 	$('#sequence').val(category.sequence);
 	$('#status').val(category.status);
 	$('#parentId').val(category.parentId || '');
-	if(category.sizeTemplateId){
+	
+	if (category.sizeTemplateId) {
 		$('#sizeTemplateId').val(category.sizeTemplateId);
-	}else{
+	} else {
 		$('#sizeTemplateId').val(-1);
 	}
-	
+
 
 	if (category.iconImage) {
 		$('#previewImage').attr('src', category.iconImage);
@@ -298,7 +308,7 @@ function handleFormSubmit(e) {
 	spinner.show();
 
 	$.ajax({
-		url: CONTEXT_PATH +'api/categories',
+		url: CONTEXT_PATH + 'api/categories',
 		type: 'POST',
 		data: formData,
 		processData: false,
@@ -322,7 +332,7 @@ function handleFormSubmit(e) {
 
 function deleteCategory(categoryId) {
 	$.ajax({
-		url: CONTEXT_PATH +'api/categories/' + categoryId,
+		url: CONTEXT_PATH + 'api/categories/' + categoryId,
 		type: 'DELETE',
 		success: function(response) {
 			if (deleteModal) {
@@ -346,6 +356,8 @@ function resetModal() {
 	$('#imagePreview').hide();
 	$('.is-invalid').removeClass('is-invalid');
 	currentEditingId = null;
+	$('#isPopularCheckbox').prop('checked', false);
+	$('#popularStatus').val(0);
 }
 
 function findCategoryById(id, categoryList = categories) {
@@ -363,12 +375,12 @@ function findCategoryById(id, categoryList = categories) {
 
 /*function showAlert(message, type) {
 	const alert = $(`
-                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
-                    ${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            `);
+				<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+					<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+					${message}
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+			`);
 	$('#ajaxAlerts').html(alert);
 
 	setTimeout(() => {

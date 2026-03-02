@@ -17,4 +17,5 @@ public class ItemSearchDTO extends CommonSearchDTO {
 	private Integer popularStatus;
 	private Integer promotionStatus;
 	private Integer status;
+	private Long colorId;
 }
