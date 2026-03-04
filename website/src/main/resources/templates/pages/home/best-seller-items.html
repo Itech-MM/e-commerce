@@ -19,7 +19,7 @@
                 <div th:each="item : ${bestSellerItemList}" class="item-card glass">
 						<div class="badge-container">
 							<div th:if="${item.popularStatus == 1}" class="badge-new"><i class="fas fa-fire me-1"></i><span th:text="#{label.hot}"></span></div>
-							<button class="fav-btn shadow"><i class="far fa-heart"></i></button>
+							<button class="fav-btn shadow"  th:data-productid="${item.productId}"  th:classappend="${item.productDTO.fav ? 'active':''}"><i class="far fa-heart"></i></button>
 						</div>
 						<div class="card-img-top">
 							<a th:href="@{/product/detail(id=${item.productId}, itemId=${item.id})}">

@@ -52,8 +52,8 @@
 										<button class="overlay-btn" title="Quick view">
 											<i class="fas fa-expand"></i>
 										</button>
-										<button class="overlay-btn" title="Add to wishlist">
-											<i class="fas fa-heart"></i>
+										<button class="overlay-btn fav-btn"  th:data-productid="${product.id}"  th:classappend="${product.fav ? 'active':''}" title="Add to wishlist">
+											<i class="far fa-heart"></i>
 										</button>
 									</div>
 								</div>
@@ -111,9 +111,12 @@
 
 					<div class="col-lg-6">
 						<div class="product-info">
-							<h1 class="product-title"
+							<h1 class="product-title title-text"
 								th:text="${#locale.language == 'mm' && !#strings.isEmpty(product.nameMm)} ? ${product.nameMm} : ${product.name}">Aura
 								Pro Wireless ANC</h1>
+							<p class="title-text-description mt-2" id="itemName" th:text="${#locale.language == 'mm' ? selectedItem.nameMm : selectedItem.name}"></p>
+							
+						
 
 							<input type="hidden" id="currentItemId"
 								th:value="${selectedItem.id}"> <input type="hidden"

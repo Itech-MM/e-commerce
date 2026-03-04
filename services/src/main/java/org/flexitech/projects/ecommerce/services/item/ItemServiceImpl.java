@@ -1,17 +1,20 @@
 package org.flexitech.projects.ecommerce.services.item;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
-import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.color.ColorTemplate;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
@@ -22,6 +25,8 @@ import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemReposi
 import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.size.SizeTemplateItemRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
+import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
 import org.flexitech.projects.ecommerce.services.specifications.item.ItemSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -33,8 +38,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class ItemServiceImpl implements ItemService {
 
 	private final AuthenticationService authService;
@@ -43,16 +50,21 @@ public class ItemServiceImpl implements ItemService {
 	private final ImageUtils imageUtils;
 	private final ColorTemplateRepository colorTemplateRepository;
 	private final SizeTemplateItemRepository sizeTemplateItemRepository;
+	private final CustomerAuthenticationService customerAuthenticationService;
+	private final FavouriteService favouriteService;
 
 	public ItemServiceImpl(ProductRepository productRepository, ItemRepository itemRepository, ImageUtils imageUtils,
 			AuthenticationService authService, SizeTemplateItemRepository sizeTemplateItemRepository,
-			ColorTemplateRepository colorTemplateRepository) {
+			ColorTemplateRepository colorTemplateRepository, FavouriteService favouriteService,
+			CustomerAuthenticationService customerAuthenticationService) {
 		this.authService = authService;
 		this.itemRepository = itemRepository;
 		this.productRepository = productRepository;
 		this.imageUtils = imageUtils;
 		this.colorTemplateRepository = colorTemplateRepository;
 		this.sizeTemplateItemRepository = sizeTemplateItemRepository;
+		this.customerAuthenticationService = customerAuthenticationService;
+		this.favouriteService = favouriteService;
 	}
 
 	@Override
@@ -142,27 +154,52 @@ public class ItemServiceImpl implements ItemService {
 	@Override
 	public List<ItemDTO> getAllProductItem(Long productId) {
 		List<Item> items = itemRepository.findByProduct_IdOrderBySequenceAsc(productId);
-		List<ItemDTO> dtoList = new ArrayList<>();
-		for (Item i : items) {
-			dtoList.add(resolveImagePath(i));
+
+		Set<Long> productIds = items.stream().map(Item::getProduct).filter(Objects::nonNull).map(Product::getId)
+				.collect(Collectors.toSet());
+
+		Map<Long, Boolean> favMap = Collections.emptyMap();
+		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
+		if (customer != null && !productIds.isEmpty()) {
+			try {
+				favMap = favouriteService.areFav(customer.getId(), productIds); // you need to implement this method
+			} catch (Exception e) {
+				log.error("Error fetching favourite status", e);
+			}
 		}
-		return dtoList;
+
+		final Map<Long, Boolean> copies = Map.copyOf(favMap);
+
+		return items.stream().map(item -> enrichItemDTO(item, copies)).collect(Collectors.toList());
 	}
 
 	@Override
 	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO) {
-
 		Specification<Item> specification = ItemSpecification.searchItems(searchDTO);
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
-
 		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
 				: CommonConstants.ROW_PER_PAGE;
-
 		Pageable pageable = PageRequest.of(pageNo, limit, Sort.by("sequence").ascending());
 
 		Page<Item> pageResult = itemRepository.findAll(specification, pageable);
+		List<Item> items = pageResult.getContent();
 
-		List<ItemDTO> dtoList = pageResult.getContent().stream().map(i -> resolveImagePath(i))
+		Set<Long> productIds = items.stream().map(Item::getProduct).filter(Objects::nonNull).map(Product::getId)
+				.collect(Collectors.toSet());
+
+		Map<Long, Boolean> favMap = Collections.emptyMap();
+		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
+		if (customer != null && !productIds.isEmpty()) {
+			try {
+				favMap = favouriteService.areFav(customer.getId(), productIds);
+			} catch (Exception e) {
+				log.error("Error fetching favourite status in search", e);
+			}
+		}
+
+		final Map<Long, Boolean> finalFavMap = Map.copyOf(favMap);
+
+		List<ItemDTO> dtoList = items.stream().map(item -> enrichItemDTO(item, finalFavMap))
 				.collect(Collectors.toList());
 
 		SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
@@ -205,7 +242,23 @@ public class ItemServiceImpl implements ItemService {
 		i.setImage2(imageUtils.getImageUrl(i.getImage2()));
 		i.setImage3(imageUtils.getImageUrl(i.getImage3()));
 		i.setImage4(imageUtils.getImageUrl(i.getImage4()));
+
 		return i;
+	}
+
+	private ItemDTO enrichItemDTO(Item item, Map<Long, Boolean> favMap) {
+		ItemDTO dto = new ItemDTO(item);
+		dto.setDefaultImage(imageUtils.getImageUrl(dto.getDefaultImage()));
+		dto.setImage1(imageUtils.getImageUrl(dto.getImage1()));
+		dto.setImage2(imageUtils.getImageUrl(dto.getImage2()));
+		dto.setImage3(imageUtils.getImageUrl(dto.getImage3()));
+		dto.setImage4(imageUtils.getImageUrl(dto.getImage4()));
+
+		if (dto.getProductDTO() != null) {
+			Boolean isFav = favMap.get(dto.getProductDTO().getId());
+			dto.getProductDTO().setFav(isFav != null && isFav);
+		}
+		return dto;
 	}
 
 	@Override

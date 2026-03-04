@@ -5,11 +5,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.OperationType;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.brand.Brand;
@@ -22,6 +24,8 @@ import org.flexitech.projects.ecommerce.persistence.repositories.product.Product
 import org.flexitech.projects.ecommerce.persistence.repositories.product_category.ProductCategoryRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product_type.ProductTypeRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
+import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
 import org.flexitech.projects.ecommerce.services.specifications.product.ProductSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,27 +36,34 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
 @Transactional
+@Slf4j
 public class ProductServiceImpl implements ProductService {
 
 	private final ProductRepository productRepository;
 	private final AuthenticationService authenticationService;
+	private final CustomerAuthenticationService customerAuthenticationService;
 	private final ImageUtils imageUtils;
 	private final BrandRepository brandRepository;
 	private final ProductTypeRepository productTypeRepository;
 	private final ProductCategoryRepository productCategoryRepository;
+	private final FavouriteService favouriteService;
 
 	public ProductServiceImpl(ProductRepository productRepository, ImageUtils imageUtils,
 			AuthenticationService authenticationService,
 			ProductTypeRepository productTypeRepository, ProductCategoryRepository productCategoryRepository,
-			BrandRepository brandRepository) {
+			BrandRepository brandRepository, CustomerAuthenticationService customerAuthenticationService, FavouriteService favouriteService) {
 		this.productRepository = productRepository;
 		this.authenticationService = authenticationService;
+		this.customerAuthenticationService = customerAuthenticationService;
 		this.imageUtils = imageUtils;
 		this.brandRepository = brandRepository;
 		this.productTypeRepository = productTypeRepository;
 		this.productCategoryRepository = productCategoryRepository;
+		this.favouriteService = favouriteService;
 	}
 
 	@Override
@@ -206,6 +217,16 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO pp = new ProductDTO(p);
 		pp.setProductImage(imageUtils.getImageUrl(pp.getProductImage()));
+		
+		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
+		if(customer != null) {
+			try {
+				pp.setFav(favouriteService.isFav(customer.getId(), pp.getId()));
+			} catch (Exception e) {
+				log.error("Error on checking product fav:: {}", ExceptionUtils.getStackTrace(e));
+			}
+		}
+		
 		return pp;
 	}
 }

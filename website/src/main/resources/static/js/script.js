@@ -23,9 +23,6 @@ $(() => {
 		updateIcon(false);
 	});
 
-	$(document).on('click', '.fav-btn', function() {
-		$(this).toggleClass("active")
-	});
 
 	$("img").on("error", function() {
 		$(this).attr("src", CONTEXT_PATH + "images/product-default-img.png");

@@ -36,6 +36,8 @@ $(document).ready(function() {
 
 				$('#currentItemId').val(item.id);
 
+				$('#itemName').text(LANGUAGE == 'mm' ? item.nameMm : item.name);
+
 				$('.product-code span').text(item.code);
 
 				var inStock = item.quantity > 0;
@@ -112,9 +114,9 @@ $(document).ready(function() {
 				var url = new URL(window.location.href);
 				url.searchParams.set('itemId', item.id);
 				window.history.replaceState({}, '', url);
-				
+
 				//
-				if(selectedColorId){
+				if (selectedColorId) {
 					getAvailableSize(selectedColorId, selectedProductId)
 				}
 			},
@@ -129,21 +131,21 @@ $(document).ready(function() {
 	$('.stock-badge span:first').data('out-stock-text', $('.stock-badge span:first').text() === 'In Stock' ? 'Out of Stock' : $('.stock-badge span:first').text());
 
 	getAvailableSize($('#selectedColorId').val(), $('#productId').val());
-	
+
 	function getAvailableSize(colorId, productId) {
 		$.ajax({
 			url: `${CONTEXT_PATH}product/get-available-size?colorId=${colorId}&productId=${productId}`,
 			type: 'GET',
 			dataType: 'json',
 			success: function(response) {
-				$('.variant-chip.size').each(function(){
+				$('.variant-chip.size').each(function() {
 					var itemId = $(this).data('itemid');
 					var exists = response.some(item => item.id === itemId);
-					
+
 					console.log(this, exists, itemId)
-					if(!exists){
+					if (!exists) {
 						$(this).addClass('hide')
-					}else{
+					} else {
 						$(this).removeClass('hide')
 					}
 				});

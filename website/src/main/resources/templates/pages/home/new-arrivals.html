@@ -20,7 +20,7 @@
 					<div th:each="item : ${newArrivalItemList}" class="item-card glass">
 						<div class="badge-container">
 							<div th:if="${item.newArrivalStatus == 1}" class="badge-new" th:text="#{label.new}">New</div>
-							<button class="fav-btn shadow">
+							<button class="fav-btn shadow" th:data-productid="${item.productId}" th:classappend="${item.productDTO.fav ? 'active':''}">
 								<i class="far fa-heart"></i>
 							</button>
 						</div>
