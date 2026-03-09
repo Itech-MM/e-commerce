@@ -30,6 +30,7 @@ public class SecurityConfig {
 		.csrf(CsrfConfigurer::disable)
 		.authorizeHttpRequests(
 				authorize -> authorize
+								/* .requestMatchers("/cart/**", "/profile/**", "/fav/**").authenticated() */
 				.requestMatchers(
 		                "/**",
 		                "/error",

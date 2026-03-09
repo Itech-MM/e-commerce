@@ -3,21 +3,17 @@ package org.flexitech.projects.ecommerce.website.controllers.advice;
 import java.util.Collections;
 import java.util.List;
 
-import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
-import org.flexitech.projects.ecommerce.commons.enums.PlatformType;
-import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
-import org.flexitech.projects.ecommerce.dto.banner.BannerDTO;
-import org.flexitech.projects.ecommerce.dto.banner.BannerSearchDTO;
 import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
+import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryDTO;
 import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
+import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
+import org.flexitech.projects.ecommerce.services.cart.CartService;
+import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -31,6 +27,10 @@ public class GlobalControllerAdvice {
 	private final ShopService shopService;
 	private final ProductCategoryService productCategoryService;
 	private final BrandService brandService;
+	private final CustomerAuthenticationService authenticationService;
+	
+	private final CartService cartService;
+	private final FavouriteService favouriteService;
 	
 	@ModelAttribute("shop")
     public ShopDTO getCurrentShop() {
@@ -50,6 +50,30 @@ public class GlobalControllerAdvice {
 			log.error("Error on getting brands.");
 		}
 		return Collections.emptyList();
+	}
+	
+	@ModelAttribute("totalCarts")
+	public Integer getCustomerCarts() {
+	    CustomerDTO customer = authenticationService.getLoggedCustomer();
+	    if (customer == null) {
+	        log.debug("No logged customer, totalCarts = 0");
+	        return 0;
+	    }
+	    Integer count = cartService.countCartByCustomer(customer.getId());
+	    log.debug("Logged customer: {}, totalCarts = {}", customer.getId(), count);
+	    return count;
+	}
+	
+	@ModelAttribute("totalWishlist")
+	public Integer getCustomerFavCount() {
+	    CustomerDTO customer = authenticationService.getLoggedCustomer();
+	    if (customer == null) {
+	        log.debug("No logged customer, totalWishlist = 0");
+	        return 0;
+	    }
+	    Integer count = favouriteService.countByCustomerId(customer.getId());
+	    log.debug("Logged customer: {}, totalWishlist = {}", customer.getId(), count);
+	    return count;
 	}
 	
 }

@@ -27,4 +27,8 @@ public class TableNames {
     public static final String CURRENCY_TBL = "currency";
     
     public static final String FAV_TBL = "favourites";
+    
+    public static final String CART_TBL = "carts";
+    
+    public static final String SYSTEM_SETTING_TBL = "system_settings";
 }

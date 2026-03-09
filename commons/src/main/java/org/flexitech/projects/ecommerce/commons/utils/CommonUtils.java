@@ -3,8 +3,15 @@ package org.flexitech.projects.ecommerce.commons.utils;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 
 import com.google.myanmartools.TransliterateU2Z;
 import com.google.myanmartools.TransliterateZ2U;
@@ -80,5 +87,44 @@ public class CommonUtils {
 
 	public static <T> T getDefaultValue(T v, T defaultValue) {
 		return CommonValidators.isValidObject(v) ? v : defaultValue;
+	}
+	
+	public static Map<String, String> getErrors(BindingResult bindingResult) {
+        Map<String, String> errors = new HashMap<>();
+
+        for (FieldError error : bindingResult.getFieldErrors()) {
+            errors.put(error.getField(), error.getDefaultMessage());
+        }
+
+        for (ObjectError error : bindingResult.getGlobalErrors()) {
+            errors.put(error.getObjectName(), error.getDefaultMessage());
+        }
+
+        return errors;
+    }
+	
+	public static ResponseEntity<Map<String, Object>> buildSuccessResponse(String message, Object data) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("success", true);
+		response.put("message", message);
+		response.put("data", data);
+		return ResponseEntity.ok(response);
+	}
+
+	public static ResponseEntity<Map<String, Object>> buildErrorResponse(HttpStatus status, String message) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("success", false);
+		response.put("message", message);
+		return ResponseEntity.status(status).body(response);
+	}
+	
+	public static ResponseEntity<Map<String, Object>> buildErrorResponse(HttpStatus status, String message,
+			Object error) {
+		Map<String, Object> response = new HashMap<>();
+		response.put("success", false);
+		response.put("message", message);
+		if (error != null)
+			response.put("error", error);
+		return ResponseEntity.status(status).body(response);
 	}
 }

@@ -54,11 +54,15 @@ $(document).ready(function() {
 					} else {
 						$stockBadge.append('<span class="stock-count">(' + item.quantity + ')</span>');
 					}
+					$('.btn-add-to-cart').prop("disabled", false);
+					$('.btn-buy-now').prop("disabled", false);
 				} else {
 					$stockBadge.removeClass('in-stock').addClass('out-of-stock');
 					$stockBadge.find('i').removeClass('fa-check-circle').addClass('fa-exclamation-circle');
 					$stockBadge.find('span:first').text($stockBadge.data('outstock') || 'Out of Stock');
 					$stockBadge.find('.stock-count').hide();
+					$('.btn-add-to-cart').prop("disabled", true);
+					$('.btn-buy-now').prop("disabled", true);
 				}
 
 				var $badgesContainer = $('#status-container');
@@ -114,6 +118,8 @@ $(document).ready(function() {
 				var url = new URL(window.location.href);
 				url.searchParams.set('itemId', item.id);
 				window.history.replaceState({}, '', url);
+				
+				$('.btn-add-to-cart').attr("data-itemid", item.id);
 
 				//
 				if (selectedColorId) {

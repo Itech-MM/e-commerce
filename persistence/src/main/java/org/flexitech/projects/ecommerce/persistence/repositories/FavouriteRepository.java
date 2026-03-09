@@ -11,4 +11,5 @@ public interface FavouriteRepository extends JpaRepository<Favourite, Long>{
 	boolean existsByCustomerIdAndProductId(Long customerId, Long productId);
 	Optional<Favourite> findByCustomerIdAndProductId(Long customerId, Long productId);
 	List<Favourite> findByCustomerIdAndProductIdIn(Long customerId, Set<Long> productIds);
+	Integer countByCustomerId(Long customerId);
 }

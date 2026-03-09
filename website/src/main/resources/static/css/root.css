@@ -376,6 +376,10 @@ a:hover{
     transform: scale(1.05);
 }
 
+.btn:disabled{
+	cursor: not-allowed;
+}
+
 footer a {
     color: #1e3a5f !important;
     transition: color 0.3s;

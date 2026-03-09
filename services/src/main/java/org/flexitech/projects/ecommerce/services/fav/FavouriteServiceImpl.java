@@ -66,4 +66,9 @@ public class FavouriteServiceImpl implements FavouriteService {
 
 		return result;
 	}
+
+	@Override
+	public Integer countByCustomerId(Long customerId) {
+		return this.favouriteRepository.countByCustomerId(customerId);
+	}
 }
