@@ -1,17 +1,75 @@
 package org.flexitech.projects.ecommerce.api.controller.auth;
 
+import org.flexitech.projects.ecommerce.api.requests.LoginRequest;
+import org.flexitech.projects.ecommerce.api.requests.customer.CustomerRequest;
+import org.flexitech.projects.ecommerce.api.response.BaseResponse;
+import org.flexitech.projects.ecommerce.api.response.LoginResponse;
+import org.flexitech.projects.ecommerce.api.response.customer.CustomerResponse;
+import org.flexitech.projects.ecommerce.api.services.auth.APILoginService;
+import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
+import org.flexitech.projects.ecommerce.services.customer.CustomerService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/v1/auth")
 public class AuthApiController {
+	@Autowired
+	private APILoginService apiLoginService;
+	
+	@Autowired
+	private CustomerService customerService;
 
 	@PostMapping("/login")
-	public ResponseEntity<?> login(){
-		return null;
+	public ResponseEntity<BaseResponse<LoginResponse>> login(@RequestBody @Valid LoginRequest request,
+			BindingResult result) {
+		BaseResponse<LoginResponse> response = new BaseResponse<>();
+
+		if (result.hasErrors()) {
+			response.setSuccess(false);
+			response.setStatusCode(-1);
+			return ResponseEntity.badRequest().body(response);
+		}
+
+		try {
+			response.setSuccess(true);
+			response.setStatusCode(1);
+			response.setData(this.apiLoginService.login(request));
+		} catch (Exception e) {
+			response.setStatusCode(-1);
+			response.setSuccess(false);
+
+			return ResponseEntity.internalServerError().body(response);
+		}
+
+		return ResponseEntity.ok().body(response);
 	}
-	
+
+	// create
+	@PostMapping("/create")
+	public ResponseEntity<BaseResponse<?>> createCustomer(@RequestBody CustomerRequest request) {
+		BaseResponse<CustomerResponse> response = new BaseResponse<CustomerResponse>();
+		try {
+			CustomerDTO saved = customerService.manageCustomer(request.convertToDTO());
+
+			response.setData(new CustomerResponse().copyFormDTO(saved));
+			response.setStatusCode(1);
+			response.setSuccess(true);
+			response.setMessage("Create customer success!");
+		} catch (Exception e) {
+			response.setStatusCode(-1);
+			response.setSuccess(false);
+			response.setMessage(e.getMessage());
+			return ResponseEntity.internalServerError().body(response);
+		}
+
+		return ResponseEntity.ok(response);
+	}
 }
