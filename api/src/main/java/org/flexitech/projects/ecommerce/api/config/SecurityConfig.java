@@ -2,7 +2,6 @@ package org.flexitech.projects.ecommerce.api.config;
 
 import org.flexitech.projects.ecommerce.api.jwt.JwtFilterChain;
 import org.flexitech.projects.ecommerce.commons.utils.JsonUtil;
-import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +12,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -26,16 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Autowired 
-    private CustomerRepository userRepo;
-    
-    @Autowired 
     private JwtFilterChain jwtTokenFilter;
-     
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return username -> userRepo.findByPhoneNo(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User " + username + " not found!"));
-    }
      
     @Bean
     public PasswordEncoder passwordEncoder() {

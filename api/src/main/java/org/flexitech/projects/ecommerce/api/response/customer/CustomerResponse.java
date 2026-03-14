@@ -1,6 +1,6 @@
 package org.flexitech.projects.ecommerce.api.response.customer;
 
-import java.sql.Date;
+import java.util.Date;
 
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.springframework.web.multipart.MultipartFile;

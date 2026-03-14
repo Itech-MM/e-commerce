@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import org.flexitech.projects.ecommerce.api.services.auth.JwtService;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
-import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,15 +28,13 @@ public class JwtFilterChain extends OncePerRequestFilter {
 	private JwtUtil jwtUtil;
 
 	@Autowired
-	AuthenticationService authService;
+	CustomerAuthenticationService authService;
 
 	@Autowired
 	private JwtService jwtService;
 
-	@Autowired
-	private ObjectMapper mapper;
 
-	public JwtFilterChain(JwtUtil jwtUtil, AuthenticationService authService, JwtService jwtService,
+	public JwtFilterChain(JwtUtil jwtUtil, CustomerAuthenticationService authService, JwtService jwtService,
 			ObjectMapper mapper) {
 
 		this.jwtUtil = jwtUtil;
@@ -44,28 +42,6 @@ public class JwtFilterChain extends OncePerRequestFilter {
 		this.jwtService = jwtService;
 		mapper = new ObjectMapper();
 	}
-
-	// @Autowired
-	// private ObjectMapper mapper;
-
-	/*
-	 * @Override protected void doFilterInternal(HttpServletRequest request,
-	 * HttpServletResponse response, FilterChain filterChain) throws
-	 * ServletException, IOException {
-	 * 
-	 * String token = getAccessToken(request);
-	 * 
-	 * if (token == null) { token = request.getParameter("u_token"); }
-	 * 
-	 * if (token == null || token.trim().isEmpty()) { filterChain.doFilter(request,
-	 * response); return; }
-	 * 
-	 * if (!jwtUtil.validateAccessToken(token)) { filterChain.doFilter(request,
-	 * response); return; }
-	 * 
-	 * setAuthenticationContext(token, request); filterChain.doFilter(request,
-	 * response); }
-	 */
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -76,9 +52,9 @@ public class JwtFilterChain extends OncePerRequestFilter {
 		try {
 			if (authHeader != null && authHeader.startsWith("Bearer ")) {
 				final String jwt = authHeader.substring(7);
-				final String userEmail = jwtService.extractUsername(jwt);
-				if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-					UserDetails userDetails = authService.loadUserByUsername(userEmail);
+				final String phoneNo = jwtService.extractUsername(jwt);
+				if (phoneNo != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+					UserDetails userDetails = authService.loadUserByUsername(phoneNo);
 
 					// Validate token
 					if (jwtService.validateToken(jwt, userDetails)) {
@@ -89,12 +65,9 @@ public class JwtFilterChain extends OncePerRequestFilter {
 						SecurityContextHolder.getContext().setAuthentication(authToken);
 						System.out.println("token" + authToken);
 					} else {
-						return; // stop filter chain
+						throw new RuntimeException("Unauthorized!");
 					}
 				}
-			} else {
-
-				return; // stop filter chain
 			}
 
 			filterChain.doFilter(request, response);
@@ -105,24 +78,25 @@ public class JwtFilterChain extends OncePerRequestFilter {
 		}
 	}
 
-	private String getAccessToken(HttpServletRequest request) {
-		String header = request.getHeader("Authorization");
-
-		if (header == null)
-			return null;
-		String token = header.split(" ")[1].trim();
-		return token;
-	}
-
-	private void setAuthenticationContext(String token, HttpServletRequest request) {
-		UserDetails userDetails = getUserDetails(token);
-
-		UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null,
-				userDetails.getAuthorities());
-
-		authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-		SecurityContextHolder.getContext().setAuthentication(authentication);
-	}
+	/*
+	 * private String getAccessToken(HttpServletRequest request) { String header =
+	 * request.getHeader("Authorization");
+	 * 
+	 * if (header == null) return null; String token = header.split(" ")[1].trim();
+	 * return token; }
+	 */
+	/*
+	 * private void setAuthenticationContext(String token, HttpServletRequest
+	 * request) { UserDetails userDetails = getUserDetails(token);
+	 * 
+	 * UsernamePasswordAuthenticationToken authentication = new
+	 * UsernamePasswordAuthenticationToken(userDetails, null,
+	 * userDetails.getAuthorities());
+	 * 
+	 * authentication.setDetails(new
+	 * WebAuthenticationDetailsSource().buildDetails(request));
+	 * SecurityContextHolder.getContext().setAuthentication(authentication); }
+	 */
 
 	public Customer getUserDetails(String token) {
 		Customer userDetails = new Customer();

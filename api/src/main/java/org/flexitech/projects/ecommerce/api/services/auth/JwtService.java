@@ -107,19 +107,17 @@ public class JwtService {
         
         final String username = extractUsername(token);
         boolean validUser = username.equals(userDetails.getUsername());
-        boolean validRoles = validateRoles(token, userDetails.getAuthorities());
+        boolean validRoles = true;
         return validUser && validRoles && !isTokenExpired(token);
     }
 
-    private boolean validateRoles(String token,
-                                  Collection<? extends GrantedAuthority> authorities) {
-        List<String> tokenRoles = extractRoles(token);
-        Set<String> userRoles = authorities.stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-        return userRoles.containsAll(tokenRoles);
-    }
-
+	/*
+	 * private boolean validateRoles(String token, Collection<? extends
+	 * GrantedAuthority> authorities) { List<String> tokenRoles =
+	 * extractRoles(token); Set<String> userRoles = authorities.stream()
+	 * .map(GrantedAuthority::getAuthority) .collect(Collectors.toSet()); return
+	 * userRoles.containsAll(tokenRoles); }
+	 */
     // Extract phno from token
    /* public String extractPhoneNo(String token) {
         return extractClaim(token, Claims::getSubject);

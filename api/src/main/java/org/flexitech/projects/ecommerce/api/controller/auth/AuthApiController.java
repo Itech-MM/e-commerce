@@ -1,5 +1,6 @@
 package org.flexitech.projects.ecommerce.api.controller.auth;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.api.requests.LoginRequest;
 import org.flexitech.projects.ecommerce.api.requests.customer.CustomerRequest;
 import org.flexitech.projects.ecommerce.api.response.BaseResponse;
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/v1/auth")
+@Slf4j
 public class AuthApiController {
 	@Autowired
 	private APILoginService apiLoginService;
@@ -31,7 +34,7 @@ public class AuthApiController {
 	public ResponseEntity<BaseResponse<LoginResponse>> login(@RequestBody @Valid LoginRequest request,
 			BindingResult result) {
 		BaseResponse<LoginResponse> response = new BaseResponse<>();
-
+		log.debug("Long api start ...");
 		if (result.hasErrors()) {
 			response.setSuccess(false);
 			response.setStatusCode(-1);
@@ -45,10 +48,10 @@ public class AuthApiController {
 		} catch (Exception e) {
 			response.setStatusCode(-1);
 			response.setSuccess(false);
-
+			log.error("error :: {}", ExceptionUtils.getStackTrace(e));
 			return ResponseEntity.internalServerError().body(response);
 		}
-
+		log.debug("Login API ended.");
 		return ResponseEntity.ok().body(response);
 	}
 

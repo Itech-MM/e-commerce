@@ -5,6 +5,7 @@ import java.util.List;
 import org.flexitech.projects.ecommerce.api.requests.BrandRequest;
 import org.flexitech.projects.ecommerce.api.response.BaseResponse;
 import org.flexitech.projects.ecommerce.api.response.BrandResponse;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +32,8 @@ public class BrandApiController {
 		try {
 			response.setSuccess(true);
 			response.setStatusCode(1);
-			// response.setData(brandService.get.stream().map(t -> new
-			// ItemResponse().copyFormDTO(t))
-			// .toList());
+			response.setData(brandService.getBrandsByStatus(ActiveStatus.ACTIVE.getCode()).stream()
+					.map(t -> new BrandResponse().copyFormDTO(t)).toList());
 
 			return ResponseEntity.ok().body(response);
 		} catch (Exception e) {

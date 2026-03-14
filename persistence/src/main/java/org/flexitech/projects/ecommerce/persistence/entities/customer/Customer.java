@@ -43,7 +43,7 @@ public class Customer extends BasedEntity implements UserDetails{
 	}
 	@Override
 	public String getUsername() {
-		return name;
+		return phoneNo;
 	}
 
 	@Override
