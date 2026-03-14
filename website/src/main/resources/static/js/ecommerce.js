@@ -95,6 +95,15 @@ $(document).ready(function() {
 
 				$.get(CONTEXT_PATH + 'cart/count', function(count) {
 					$('.total-cart').text(count);
+
+					$('#floatingCart .cart-button').addClass('cart-bump');
+					
+					updateSuggestionVisibility(count);
+					
+					setTimeout(function() {
+						$('#floatingCart .cart-button').removeClass('cart-bump');
+					}, 500);
+
 				}).fail(function() {
 					console.error('Failed to update cart count');
 				});
@@ -112,5 +121,27 @@ $(document).ready(function() {
 			}
 		});
 	});
-
+	
+	$(document).on('click', "#closeSuggestion", function(){
+		sessionStorage.setItem(SUGGESTION_CLOSED_KEY, true);
+		updateSuggestionVisibility(0)
+	})
+	updateSuggestionVisibility(0);
 });
+
+const SUGGESTION_CLOSED_KEY = 'cartSuggestionClosed';
+
+function shouldShowSuggestion() {
+    return !sessionStorage.getItem(SUGGESTION_CLOSED_KEY);
+}
+
+function updateSuggestionVisibility(count) {
+    var $suggestion = $('#cartSuggestion');
+    if (!$suggestion.length) return;
+
+    if (shouldShowSuggestion(count) && count <= 0) {
+        $suggestion.removeClass('d-none');
+    } else {
+        $suggestion.addClass('d-none');
+    }
+}

@@ -13,8 +13,9 @@
     --border-color: rgba(255, 255, 255, 0.3);
     --shadow-color: rgba(31, 38, 135, 0.08);
     --glass-blur: blur(15px);
-    --glass-border: 1.4px solid rgb(219 222 230 / 28%);
+    --glass-border: 1.6px solid rgb(219 222 230 / 28%);
     --danger-color-bg: #dc26264c;
+    --dark-color: #36454F;
 }
 
 .bg-primary {

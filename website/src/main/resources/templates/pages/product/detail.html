@@ -37,6 +37,10 @@
 <body>
 	<div layout:fragment="content">
 		<div class="product-detail container py-4">
+			<input type="hidden" id="newLabel" th:value="#{label.new}"/>
+			<input type="hidden" id="popularLabel" th:value="#{label.hot}"/>
+			<input type="hidden" id="promotionLabel" th:value="#{label.promotion}"/>
+			
 			<div class="glass p-3 product-detail-card">
 				<div class="row g-3">
 					<!-- LEFT COLUMN: Gallery -->
@@ -128,15 +132,15 @@
 								<span class="status-badge new-arrival"
 									th:if="${selectedItem != null && selectedItem.newArrivalStatus == 1}"><i
 									class="fas fa-star me-1"></i><span
-									th:text="${selectedItem.newArrivalStatusDesc}">New
+									th:text="#{label.new}">New
 										Arrival</span></span> <span class="status-badge popular"
 									th:if="${selectedItem != null && selectedItem.popularStatus == 1}"><i
 									class="fas fa-fire me-1"></i><span
-									th:text="${selectedItem.popularStatusDesc}">Popular</span></span> <span
+									th:text="#{label.hot}">Popular</span></span> <span
 									class="status-badge promotion"
 									th:if="${selectedItem != null && selectedItem.promotionStatus == 1}"><i
 									class="fas fa-percentage me-1"></i><span
-									th:text="${selectedItem.promotionStatusDesc}">Promotion</span></span>
+									th:text="#{label.promotion}">Promotion</span></span>
 							</div>
 
 							<div class="price-section" th:if="${selectedItem != null}">

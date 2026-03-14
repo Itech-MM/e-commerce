@@ -23,7 +23,6 @@ $(document).ready(function() {
 	$(document).on('click', '.variant-chip', function() {
 		var itemId = $(this).data('itemid');
 		var selectedColorId = $(this).data('colorid');
-		var selectedSizeId = $(this).data('sizeid');
 		var selectedProductId = $(this).data('productid');
 		$.ajax({
 			url: CONTEXT_PATH + 'product/get-item-detail?itemId=' + itemId,
@@ -68,13 +67,16 @@ $(document).ready(function() {
 				var $badgesContainer = $('#status-container');
 				$badgesContainer.empty();
 				if (item.newArrivalStatus === 1) {
-					$badgesContainer.append('<span class="status-badge new-arrival"><i class="fas fa-star me-1"></i><span>' + (item.newArrivalStatusDesc || 'New Arrival') + '</span></span>');
+					var newStatus = $('#newLabel').val() || item.newArrivalStatusDesc;
+					$badgesContainer.append('<span class="status-badge new-arrival"><i class="fas fa-star me-1"></i><span>' + (newStatus || 'New Arrival') + '</span></span>');
 				}
 				if (item.popularStatus === 1) {
-					$badgesContainer.append('<span class="status-badge popular"><i class="fas fa-fire me-1"></i><span>' + (item.popularStatusDesc || 'Popular') + '</span></span>');
+					var popularStatus = $('#popularLabel').val() || item.popularStatusDesc;
+					$badgesContainer.append('<span class="status-badge popular"><i class="fas fa-fire me-1"></i><span>' + (popularStatus || 'Popular') + '</span></span>');
 				}
 				if (item.promotionStatus === 1) {
-					$badgesContainer.append('<span class="status-badge promotion"><i class="fas fa-percentage me-1"></i><span>' + (item.promotionStatusDesc || 'Promotion') + '</span></span>');
+					var promotionStatus = $('#promotionLabel').val() || item.promotionStatusDesc;
+					$badgesContainer.append('<span class="status-badge promotion"><i class="fas fa-percentage me-1"></i><span>' + (promotionStatus || 'Promotion') + '</span></span>');
 				}
 
 				$('.old-price').text(item.originalPriceDesc || '');
@@ -118,7 +120,7 @@ $(document).ready(function() {
 				var url = new URL(window.location.href);
 				url.searchParams.set('itemId', item.id);
 				window.history.replaceState({}, '', url);
-				
+
 				$('.btn-add-to-cart').attr("data-itemid", item.id);
 
 				//
