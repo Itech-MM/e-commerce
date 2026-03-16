@@ -693,19 +693,19 @@
 }
 
 .status-badge.new-arrival {
-	background: color-mix(in srgb, var(--info-color) 15%, transparent);
+	background: color-mix(in srgb, var(--info-color) 25%, transparent);
 	border-color: color-mix(in srgb, var(--info-color) 50%, white);
 	color: var(--info-color);
 }
 
 .status-badge.popular {
-	background: color-mix(in srgb, var(--danger-color) 15%, transparent);
+	background: color-mix(in srgb, var(--danger-color) 25%, transparent);
 	border-color: color-mix(in srgb, var(--danger-color) 50%, white);
 	color: var(--danger-color);
 }
 
 .status-badge.promotion {
-	background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+	background: color-mix(in srgb, var(--accent-color) 25%, transparent);
 	border-color: color-mix(in srgb, var(--accent-color) 50%, white);
 	color: var(--accent-color);
 }
@@ -889,6 +889,10 @@
 
 .quantity-input{
 	max-width: 250px;
+}
+
+.dropdown-toggle.profile::after{
+	content: none;
 }
 
 @media ( max-width : 992px) {

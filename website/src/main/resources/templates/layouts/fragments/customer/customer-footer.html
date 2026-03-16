@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Footer Fragment</title>
+</head>
+<body>
+	<th:block th:fragment="customer-footer">
+		<div class="">
+			<footer class="glass py-2 mt-auto">
+				<div class="container">
+					<div class="text-center small">
+						&copy; 2025 <span th:text="${shop.displayName}">Shop</span>. All
+						rights reserved.
+					</div>
+				</div>
+			</footer>
+		</div>
+	</th:block>
+</body>
+</html>

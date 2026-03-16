@@ -81,7 +81,7 @@
 	<div sec:authorize="isAuthenticated()" class="floating-cart"
 		id="floatingCart">
 		<a th:href="@{/cart}" class="cart-button"> <i
-			class="fas fa-shopping-cart"></i> <span class="cart-badge total-cart"
+			class="fas fa-shopping-bag"></i> <span class="cart-badge total-cart"
 			id="cartCount" th:text="${totalCarts} ?: 0">0</span>
 		</a>
 		<div class="cart-suggestion d-none" id="cartSuggestion"

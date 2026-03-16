@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	layout:decorate="~{layouts/customer-layout}">
+<head>
+<title>My Dashboard</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<!-- Page header -->
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<h4 class="mb-0" th:text="#{profile.dashboard}">Dashboard</h4>
+			<span class="badge bg-primary py-2" th:text="#{profile.welcome_back}">Welcome
+				back!</span>
+		</div>
+
+		<!-- Welcome card -->
+		<div class="card glass-card border-0 rounded-4 shadow-sm mb-4 p-3">
+			<div class="d-flex align-items-center">
+				<div class="flex-shrink-0">
+					<img
+						th:src="${customer.profileImage} ?: @{/images/icons/profile-icon.png}"
+						th:onerror="'this.src=\'' + @{/images/icons/profile-icon.png} + '\''"
+						alt="profile" class="rounded-circle" width="60" height="60"
+						style="object-fit: cover;">
+				</div>
+				<div class="flex-grow-1 ms-3">
+					<h5 class="mb-1" th:text="'Hello, ' + ${customer.name} + '!'">Hello,
+						John!</h5>
+					<p class="text-muted mb-0" th:text="#{profile.welcome_message}">We're
+						glad to see you again. Here's what's happening with your account
+						today.</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="row g-4 mb-4">
+			<div class="col-md-4">
+				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
+					<div class="d-flex align-items-center">
+						<div class="flex-shrink-0 bg-soft-primary rounded-3 p-3">
+							<i class="fas fa-shopping-bag fa-2x text-primary"></i>
+						</div>
+						<div class="flex-grow-1 ms-3" style="min-width: 0;">
+							<!-- added min-width -->
+							<h6 class="text-muted mb-1 text-truncate py-1"
+								th:text="#{profile.total_orders}">Total Orders</h6>
+							<h3 class="mb-0" th:text="${totalOrders} ?: 0">0</h3>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
+					<div class="d-flex align-items-center">
+						<div class="flex-shrink-0 bg-soft-danger rounded-3 p-3">
+							<i class="fas fa-heart fa-2x text-danger"></i>
+						</div>
+						<div class="flex-grow-1 ms-3" style="min-width: 0;">
+							<h6 class="text-muted mb-1 text-truncate py-1"
+								th:text="#{profile.wishlist_count}">Wishlist</h6>
+							<h3 class="mb-0" th:text="${totalWishlist} ?: 0">0</h3>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
+					<div class="d-flex align-items-center">
+						<div class="flex-shrink-0 bg-soft-success rounded-3 p-3">
+							<i class="fas fa-map-marker-alt fa-2x text-success"></i>
+						</div>
+						<div class="flex-grow-1 ms-3" style="min-width: 0;">
+							<h6 class="text-muted mb-1 text-truncate py-1"
+								th:text="#{profile.saved_addresses}">Addresses</h6>
+							<h3 class="mb-0" th:text="${addressCount} ?: 0">0</h3>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Profile information card -->
+		<div class="card glass-card border-0 rounded-4 shadow-sm mb-4">
+			<div class="card-header bg-transparent border-0 pt-4 px-4">
+				<h5 class="mb-0" th:text="#{profile.personal_info}">Personal
+					Information</h5>
+			</div>
+			<div class="card-body p-4">
+				<div class="row">
+					<div class="col-sm-6 mb-3">
+						<label class="text-muted small mb-1"
+							th:text="#{profile.full_name}">Full Name</label>
+						<p class="fw-bold mb-0" th:text="${customer.name}">John Doe</p>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<label class="text-muted small mb-1" th:text="#{profile.email}">Email</label>
+						<p class="fw-bold mb-0" th:text="${customer.email}">john@example.com</p>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<label class="text-muted small mb-1" th:text="#{profile.phone}">Phone
+							Number</label>
+						<p class="fw-bold mb-0" th:text="${customer.phoneNo}">+1234567890</p>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<label class="text-muted small mb-1" th:text="#{profile.dob}">Date
+							of Birth</label>
+						<p class="fw-bold mb-0"
+							th:text="${#dates.format(customer.dob, 'dd MMM yyyy')}">01
+							Jan 1990</p>
+					</div>
+					<div class="col-12">
+						<a th:href="@{/customer/settings}"
+							class="btn btn-outline-primary btn-sm rounded-pill px-4"
+							th:text="#{profile.edit_profile}">Edit Profile</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Recent orders placeholder -->
+		<div class="card glass-card border-0 rounded-4 shadow-sm">
+			<div
+				class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+				<h5 class="mb-0" th:text="#{profile.recent_orders}">Recent
+					Orders</h5>
+				<a th:href="@{/customer/orders}" class="text-decoration-none small"
+					th:text="#{profile.view_all}">View all</a>
+			</div>
+			<div class="card-body p-4">
+				<div
+					th:if="${recentOrders != null and not #lists.isEmpty(recentOrders)}">
+					<!-- Table of orders would go here -->
+					<p class="text-muted text-center py-3">Order list will appear
+						here.</p>
+				</div>
+				<div
+					th:unless="${recentOrders != null and not #lists.isEmpty(recentOrders)}">
+					<p class="text-muted text-center py-3"
+						th:text="#{profile.no_orders}">You haven't placed any orders
+						yet.</p>
+					<div class="text-center">
+						<a th:href="@{/product}" class="btn btn-primary rounded-pill px-4"
+							th:text="#{profile.start_shopping}">Start Shopping</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

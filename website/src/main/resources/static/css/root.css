@@ -27,6 +27,7 @@
 .bg-success {
   background-color: var(--success-color) !important;
 }
+
 .bg-warning {
   background-color: var(--warning-color) !important;
 }
@@ -35,6 +36,25 @@
 }
 .bg-info {
   background-color: var(--info-color) !important;
+}
+
+.bg-soft-primary {
+    background-color: color-mix(in srgb, var(--primary-color) 10%, transparent) !important;
+}
+.bg-soft-secondary {
+    background-color: color-mix(in srgb, var(--secondary-color) 10%, transparent) !important;
+}
+.bg-soft-success {
+    background-color: color-mix(in srgb, var(--success-color) 10%, transparent) !important;
+}
+.bg-soft-warning {
+    background-color: color-mix(in srgb, var(--warning-color) 10%, transparent) !important;
+}
+.bg-soft-danger {
+    background-color: color-mix(in srgb, var(--danger-color) 10%, transparent) !important;
+}
+.bg-soft-info {
+    background-color: color-mix(in srgb, var(--info-color) 10%, transparent) !important;
 }
 
 @font-face {
@@ -193,7 +213,7 @@ a:hover{
 }
 
 .card:hover {
-    transform: translateY(-5px);
+   /*  transform: translateY(-5px); */
     box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.12);
 }
 
@@ -672,7 +692,9 @@ footer a:hover {
 .submenu.show+.toggle-submenu i, .submenu.collapsing+.toggle-submenu i {
 	transform: rotate(90deg);
 }
-
+.fa-shopping-bag:before{
+	content: "\f290";
+}
 @media ( max-width : 991.98px) {
 	.dropdown-menu.category-menu {
 		max-height: 90vh;

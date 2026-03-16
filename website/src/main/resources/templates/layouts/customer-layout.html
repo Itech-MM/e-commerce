@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE | $LAYOUT_TITLE">My Profile</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/plugins/fontawesome/css/all.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/root.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/register.css}">
+    <link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/custom.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/profile.css}">
+    <th:block layout:fragment="page-css"></th:block>
+</head>
+<body class="">
+
+    <div class="d-flex flex-column min-vh-100">
+        <!-- Header -->
+        <div th:replace="~{layouts/fragments/customer/customer-header :: customer-header}"></div>
+
+        <main class="flex-grow-1">
+            <div class="d-flex p-3 gap-3 flex-wrap flex-md-nowrap">
+                <!-- Static left menu – visible on medium and up -->
+                <div class="col-md-4 col-lg-3 d-none d-md-block">
+                    <div th:replace="~{layouts/fragments/customer/left-menu :: left-menu}"></div>
+                </div>
+
+                <div layout:fragment="content" class="flex-grow-1"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <div th:replace="~{layouts/fragments/customer/customer-footer :: customer-footer}"></div>
+
+        <div class="overlay" id="overlay" style="display: none;"></div>
+    </div>
+
+    <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="mobileMenuOffcanvas"
+         aria-labelledby="offcanvasMenuLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasMenuLabel" th:text="#{profile.menu}">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div th:replace="~{layouts/fragments/customer/left-menu :: left-menu}"></div>
+        </div>
+    </div>
+
+    <div sec:authorize="isAuthenticated()" class="floating-cart" id="floatingCart">
+        <a th:href="@{/cart}" class="cart-button">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="cart-badge total-cart" id="cartCount" th:text="${totalCarts} ?: 0">0</span>
+        </a>
+        <div class="cart-suggestion d-none" id="cartSuggestion"
+             th:if="${totalCarts != null && totalCarts > 0}">
+            <button type="button" class="suggestion-close" id="closeSuggestion" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="suggestion-content">
+                <span class="suggestion-text" th:text="#{label.suggestion.cart}"></span>
+                <a th:href="@{/cart}" class="suggestion-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="suggestion-arrow-pointer"></div>
+        </div>
+    </div>
+
+    <div layout:fragment="modals"></div>
+
+    <input type="hidden" id="context-path" th:value="@{/}">
+    <input type="hidden" id="lang" th:value="${#locale.language}">
+
+    <script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+    <script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/script.js}"></script>
+    <script th:src="@{/js/validation.js}"></script>
+    <script th:src="@{/js/ecommerce.js}"></script>
+
+    <script th:inline="javascript">
+        var CONTEXT_PATH = $("#context-path").val();
+        const LANGUAGE = $("#lang").val();
+
+        (function() {
+            var fullPath = window.location.pathname;
+            var relativePath = fullPath;
+            if (CONTEXT_PATH && fullPath.indexOf(CONTEXT_PATH) === 0) {
+                relativePath = fullPath.substring(CONTEXT_PATH.length);
+            }
+            if (relativePath === '') {
+                relativePath = '/';
+            }
+
+            var pageMap = [
+                { pattern: /^customer\/profile\/?$/, page: 'dashboard' },
+                { pattern: /^customer\/orders/, page: 'orders' },
+                { pattern: /^customer\/wishlist/, page: 'wishlist' },
+                { pattern: /^customer\/addresses/, page: 'addresses' },
+                { pattern: /^customer\/settings/, page: 'settings' }
+            ];
+
+            var activePage = null;
+            for (var i = 0; i < pageMap.length; i++) {
+                if (pageMap[i].pattern.test(relativePath)) {
+                    activePage = pageMap[i].page;
+                    break;
+                }
+            }
+
+            if (!activePage && relativePath === 'customer/profile') {
+                activePage = 'dashboard';
+            }
+
+            if (activePage) {
+                var links = document.querySelectorAll('.customer-nav-menu a[data-page]');
+                for (var j = 0; j < links.length; j++) {
+                    if (links[j].dataset.page === activePage) {
+                        links[j].classList.add('active');
+                    }
+                }
+            }
+        })();
+    </script>
+
+    <div layout:fragment="scripts"></div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            var successMsg = [[${successMsg}]];
+            var errorMsg = [[${errorMsg}]];
+            if (successMsg) {
+                showSuccess(successMsg);
+            }
+            if (errorMsg) {
+                showError(errorMsg);
+            }
+        });
+    </script>
+    <script type="text/javascript" th:src="@{/js/auth/auth.js}"></script>
+</body>
+</html>

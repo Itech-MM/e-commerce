@@ -37,10 +37,10 @@
 <body>
 	<div layout:fragment="content">
 		<div class="product-detail container py-4">
-			<input type="hidden" id="newLabel" th:value="#{label.new}"/>
-			<input type="hidden" id="popularLabel" th:value="#{label.hot}"/>
-			<input type="hidden" id="promotionLabel" th:value="#{label.promotion}"/>
-			
+			<input type="hidden" id="newLabel" th:value="#{label.new}" /> <input
+				type="hidden" id="popularLabel" th:value="#{label.hot}" /> <input
+				type="hidden" id="promotionLabel" th:value="#{label.promotion}" />
+
 			<div class="glass p-3 product-detail-card">
 				<div class="row g-3">
 					<!-- LEFT COLUMN: Gallery -->
@@ -56,9 +56,24 @@
 										<button class="overlay-btn" title="Quick view">
 											<i class="fas fa-expand"></i>
 										</button>
-										<button class="overlay-btn fav-btn"  th:data-productid="${product.id}"  th:classappend="${product.fav ? 'active':''}" title="Add to wishlist">
+										<button class="overlay-btn fav-btn"
+											th:data-productid="${product.id}"
+											th:classappend="${product.fav ? 'active':''}"
+											title="Add to wishlist">
 											<i class="far fa-heart"></i>
 										</button>
+										<div class="d-flex flex-wrap gap-2" id="status-container">
+											<span class="status-badge new-arrival"
+												th:if="${selectedItem != null && selectedItem.newArrivalStatus == 1}"><i
+												class="fas fa-star me-1"></i><span th:text="#{label.new}">New
+													Arrival</span></span> <span class="status-badge popular"
+												th:if="${selectedItem != null && selectedItem.popularStatus == 1}"><i
+												class="fas fa-fire me-1"></i><span th:text="#{label.hot}">Popular</span></span>
+											<span class="status-badge promotion"
+												th:if="${selectedItem != null && selectedItem.promotionStatus == 1}"><i
+												class="fas fa-percentage me-1"></i><span
+												th:text="#{label.promotion}">Promotion</span></span>
+										</div>
 									</div>
 								</div>
 							</div>
@@ -102,7 +117,8 @@
 							<h1 class="product-title title-text"
 								th:text="${#locale.language == 'mm' && !#strings.isEmpty(product.nameMm)} ? ${product.nameMm} : ${product.name}">Aura
 								Pro Wireless ANC</h1>
-							<p class="title-text-description mt-2" id="itemName" th:text="${#locale.language == 'mm' ? selectedItem.nameMm : selectedItem.name}"></p>
+							<p class="title-text-description mt-2" id="itemName"
+								th:text="${#locale.language == 'mm' ? selectedItem.nameMm : selectedItem.name}"></p>
 
 							<input type="hidden" id="currentItemId"
 								th:value="${selectedItem.id}"> <input type="hidden"
@@ -128,20 +144,7 @@
 								</span>
 							</div>
 
-							<div class="d-flex flex-wrap gap-2 mb-2" id="status-container">
-								<span class="status-badge new-arrival"
-									th:if="${selectedItem != null && selectedItem.newArrivalStatus == 1}"><i
-									class="fas fa-star me-1"></i><span
-									th:text="#{label.new}">New
-										Arrival</span></span> <span class="status-badge popular"
-									th:if="${selectedItem != null && selectedItem.popularStatus == 1}"><i
-									class="fas fa-fire me-1"></i><span
-									th:text="#{label.hot}">Popular</span></span> <span
-									class="status-badge promotion"
-									th:if="${selectedItem != null && selectedItem.promotionStatus == 1}"><i
-									class="fas fa-percentage me-1"></i><span
-									th:text="#{label.promotion}">Promotion</span></span>
-							</div>
+
 
 							<div class="price-section" th:if="${selectedItem != null}">
 								<span class="old-price"
@@ -177,7 +180,8 @@
 									<span class="variant-label" th:text="#{label.product.size}">Size:</span>
 									<div class="d-flex flex-wrap gap-2">
 										<span class="variant-chip size text-center"
-											th:each="size : ${productItemList}" th:data-sizeid="${size.sizeTemplateItemDTO.id}"
+											th:each="size : ${productItemList}"
+											th:data-sizeid="${size.sizeTemplateItemDTO.id}"
 											th:data-itemid="${size.id}"
 											th:classappend="${selectedItem != null and selectedItem.sizeTemplateItemDTO.id == size.sizeTemplateItemDTO.id} ? 'active' : ''"
 											th:text="${size.sizeTemplateItemDTO.name}">M</span>
@@ -218,12 +222,14 @@
 
 							<!-- Action buttons -->
 							<div class="action-buttons">
-								<button class="btn btn-primary btn-add-to-cart" th:data-itemid="${selectedItem.id}" data-quantity="1"
+								<button class="btn btn-primary btn-add-to-cart"
+									th:data-itemid="${selectedItem.id}" data-quantity="1"
 									th:disabled="${selectedItem.quantity == null || selectedItem.quantity < 1}">
 									<i class="fas fa-cart-plus me-2"></i><span
 										th:text="#{label.product.add_to_cart}">Add to Cart</span>
 								</button>
-								<button class="btn btn-outline-primary btn-buy-now" th:disabled="${selectedItem.quantity == null || selectedItem.quantity < 1}">
+								<button class="btn btn-outline-primary btn-buy-now"
+									th:disabled="${selectedItem.quantity == null || selectedItem.quantity < 1}">
 									<i class="fas fa-bolt me-2"></i><span
 										th:text="#{label.product.buy_now}">Buy Now</span>
 								</button>

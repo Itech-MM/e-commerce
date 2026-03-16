@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Left Menu</title>
+</head>
+<body>
+<th:block th:fragment="left-menu">
+    <div class="position-sticky" style="top: 72px;">
+        <div class="nav flex-column nav-pills gap-1 customer-nav-menu" role="tablist">
+            <a th:href="@{/customer/profile}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="dashboard">
+                <i class="fas fa-user menu-icon fa-fw text-primary"></i>
+                <span th:text="#{profile.dashboard}">Profile</span>
+            </a>
+            <a th:href="@{/customer/orders}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="orders">
+                <i class="fas fa-shopping-bag menu-icon fa-fw text-success"></i>
+                <span th:text="#{profile.orders}">My Orders</span>
+            </a>
+            <a th:href="@{/customer/wishlist}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="wishlist">
+                <i class="fas fa-heart menu-icon fa-fw text-danger"></i>
+                <span th:text="#{profile.wishlist}">Wishlist</span>
+            </a>
+            <a th:href="@{/customer/addresses}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="addresses">
+                <i class="fas fa-map-marker-alt menu-icon fa-fw text-info"></i>
+                <span th:text="#{profile.addresses}">Addresses</span>
+            </a>
+            <a th:href="@{/customer/settings}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="settings">
+                <i class="fas fa-cog menu-icon fa-fw text-secondary"></i>
+                <span th:text="#{profile.settings}">Settings</span>
+            </a>
+
+            <form th:action="@{/logout}" method="post" class="mt-2">
+                <button type="submit"
+                        class="nav-link-modern w-100 text-start border-0 bg-transparent d-flex align-items-center gap-3 text-decoration-none"
+                        style="cursor: pointer;">
+                    <i class="fas fa-sign-out-alt menu-icon fa-fw text-warning"></i>
+                    <span th:text="#{header.logout}">Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

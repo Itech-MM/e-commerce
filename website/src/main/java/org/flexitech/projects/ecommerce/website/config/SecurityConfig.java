@@ -30,7 +30,7 @@ public class SecurityConfig {
 		.csrf(CsrfConfigurer::disable)
 		.authorizeHttpRequests(
 				authorize -> authorize
-								/* .requestMatchers("/cart/**", "/profile/**", "/fav/**").authenticated() */
+				.requestMatchers("/customer/**").authenticated() 
 				.requestMatchers(
 		                "/**",
 		                "/error",
@@ -41,7 +41,7 @@ public class SecurityConfig {
 		                "/images/**"
 		            ).permitAll()
 					.anyRequest().authenticated())
-				.formLogin(form -> form.loginPage("/login")
+				.formLogin(form -> form.loginPage("/customer/login")
 						.usernameParameter("phoneNumber").defaultSuccessUrl("/").permitAll())
 				.logout(LogoutConfigurer::permitAll);
 

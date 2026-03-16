@@ -3471,7 +3471,7 @@ readers do not read off random characters that represent icons */
 .fa-shopping-basket:before {
   content: "\f291"; }
 
-.fa-shopping-cart:before {
+.fa-shopping-bag:before {
   content: "\f07a"; }
 
 .fa-shopware:before {
