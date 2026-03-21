@@ -30,6 +30,9 @@ public class Shop extends BasedEntity{
 	private String mapUrl;
 	private String logo;
 	
+	@Column(name = "default_shop_status")
+	private Integer defaultShopStatus;
+	
 	@Column(name = "facebook_link")
 	private String facebookLink;
 	

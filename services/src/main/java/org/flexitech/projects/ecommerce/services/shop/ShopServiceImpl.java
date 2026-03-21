@@ -1,6 +1,8 @@
 package org.flexitech.projects.ecommerce.services.shop;
 
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
@@ -12,9 +14,9 @@ import org.flexitech.projects.ecommerce.persistence.repositories.currency.Curren
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -28,7 +30,7 @@ public class ShopServiceImpl implements ShopService {
 
 	@Override
 	public ShopDTO getCurrentShop() {
-		return resolvedImagePath(shopRepository.findById(1L).orElse(new Shop()));
+		return resolvedImagePath(shopRepository.findDefaultShop().orElse(new Shop()));
 	}
 
 	@Override
@@ -38,12 +40,11 @@ public class ShopServiceImpl implements ShopService {
 	}
 
 	@CacheEvict(value = "shop", key = "'current'")
+	@Transactional
 	@Override
 	public ShopDTO manageShop(ShopDTO dto) throws Exception {
 		Shop s = null;
-
 		Date date = new Date();
-
 		User user = authenticationService.getLoggedInUser();
 
 		if (CommonValidators.validLong(dto.getId())) {
@@ -64,30 +65,38 @@ public class ShopServiceImpl implements ShopService {
 		s.setContactPhone(dto.getContactPhone());
 		s.setMapUrl(dto.getMapUrl());
 
+		if (dto.getDefaultShop()) {
+			if (s.getId() == null) {
+				shopRepository.updateAllToNonDefault();
+			} else {
+				shopRepository.updateAllExceptToNonDefault(s.getId());
+			}
+			s.setDefaultShopStatus(1);
+		} else {
+			s.setDefaultShopStatus(2);
+		}
+
 		s.setFacebookLink(dto.getFacebookLink());
 		s.setInstagramLink(dto.getInstagramLink());
 		s.setTiktokLink(dto.getTiktokLink());
 		s.setViberPhoneNumber(dto.getViberPhoneNumber());
-		
-		if(CommonValidators.validLong(dto.getCurrencyId())) {
-			Currency c = this.currencyRepository.findById(dto.getCurrencyId())
-					.orElse(null);
+
+		if (CommonValidators.validLong(dto.getCurrencyId())) {
+			Currency c = this.currencyRepository.findById(dto.getCurrencyId()).orElse(null);
 			s.setCurrency(c);
 		}
-		
+
 		s = shopRepository.save(s);
 
 		if (CommonValidators.isValidObject(dto.getLogoFile()) && !dto.getLogoFile().isEmpty()) {
 			if (s.getLogo() != null) {
 				imageUtils.deleteImage(s.getLogo());
 			}
-
 			String imagePath = imageUtils.uploadImage(dto.getLogoFile(), "shop", s.getId());
 			s.setLogo(imagePath);
 		}
 
 		Shop saved = this.shopRepository.save(s);
-
 		return resolvedImagePath(saved);
 	}
 
@@ -95,6 +104,14 @@ public class ShopServiceImpl implements ShopService {
 		ShopDTO bb = new ShopDTO(b);
 		bb.setLogo(imageUtils.getImageUrl(bb.getLogo()));
 		return bb;
+	}
+
+	@Override
+	public List<ShopDTO> getAllShops() {
+		return this.shopRepository.findAll().stream()
+			    .sorted(Comparator.comparing(Shop::getDefaultShopStatus))
+			    .map(this::resolvedImagePath)
+			    .toList();
 	}
 
 }

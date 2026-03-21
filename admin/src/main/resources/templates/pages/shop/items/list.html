@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title>Shop Items</title>
+</head>
+<body>
+	<div layout:fragment="content">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800">Shop Items Management</h1>
+			<p class="text-muted mb-0">Search and manage items across shops</p>
+		</div>
+
+		<!-- Search Card -->
+		<div class="card mb-4">
+			<div class="card-header bg-white py-3">
+				<h6 class="card-title mb-0">
+					<i class="fas fa-search me-2 text-primary"></i>Search Shop Items
+				</h6>
+			</div>
+			<div class="card-body">
+				<form id="searchForm" th:object="${searchDTO}">
+					<div class="row g-3">
+
+						<!-- Search Term -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold small text-dark">Item
+								Name / Code</label> <input type="text" th:field="*{searchTerm}"
+								class="form-control" placeholder="Enter name or code">
+						</div>
+
+						<!-- Shop -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold small text-dark">Shop</label> <select
+								th:field="*{shopId}" class="form-select" id="mainShopSelect">
+								<option value="">All Shops</option>
+								<option th:each="shop : ${shopList}" th:value="${shop.id}"
+									th:text="${shop.displayName} ?: ${shop.name}"></option>
+							</select>
+						</div>
+
+						<!-- Product -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold small text-dark">Product</label>
+							<select th:field="*{productId}"
+								class="form-select search-select2">
+								<option value="">All Products</option>
+							</select>
+						</div>
+
+						<!-- Status -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold small text-dark">Status</label>
+							<select th:field="*{status}" class="form-select">
+								<option value="">All</option>
+								<option value="1">Active</option>
+								<option value="2">Inactive</option>
+							</select>
+						</div>
+
+						<!-- Limit -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold small text-dark">Items
+								Per Page</label> <select th:field="*{limit}" class="form-select">
+								<option value="10">10</option>
+								<option value="25">25</option>
+								<option value="50">50</option>
+								<option value="100">100</option>
+							</select>
+						</div>
+
+						<!-- Buttons -->
+						<div class="col-12">
+							<div class="d-flex gap-2 mt-3">
+								<button type="button" id="searchBtn" class="btn btn-primary">
+									<i class="fas fa-search me-1"></i> Search
+								</button>
+								<button type="button" id="resetBtn"
+									class="btn btn-outline-secondary">
+									<i class="fas fa-redo me-1"></i> Reset
+								</button>
+								<button type="button" id="addShopId" class="btn btn-info"
+									data-bs-toggle="modal" data-bs-target="#bulkAddShopItemModal">
+									<i class="fas fa-plus me-1"></i> Add Shop Items
+								</button>
+							</div>
+						</div>
+
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Shop Items Table -->
+		<div class="card">
+			<div
+				class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+				<h6 class="card-title mb-0">
+					<i class="fas fa-boxes me-2 text-primary"></i>Shop Items List
+				</h6>
+				<div>
+					<button type="button" id="bulkDeleteBtn"
+						class="btn btn-danger btn-sm" disabled>
+						<i class="fas fa-trash-alt me-1"></i> Delete Selected
+					</button>
+				</div>
+			</div>
+
+			<div class="card-body">
+				<div id="loadingSpinner" class="text-center d-none">
+					<div class="spinner-border text-primary" role="status"></div>
+					<p class="mt-2 text-muted">Loading items...</p>
+				</div>
+
+				<div class="table-responsive" id="tableContainer">
+					<table class="table table-hover table-striped" id="shopItemsTable">
+						<thead class="table-light">
+							<tr>
+								<th width="40"><input type="checkbox"
+									id="selectAllCheckbox"></th>
+								<th>No.</th>
+								<th>Item Name</th>
+								<th>Shop</th>
+								<th>Color</th>
+								<th>Size</th>
+								<th>Quantity</th>
+								<th>Original Price</th>
+								<th>Sell Price</th>
+								<th>Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="shopItemsTableBody"></tbody>
+					</table>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center mt-4">
+					<div class="text-muted small" id="pageInfo">Page 1 of 1</div>
+					<nav>
+						<ul id="pagination" class="pagination pagination-sm"></ul>
+					</nav>
+				</div>
+			</div>
+		</div>
+
+		<!-- Hidden form for bulk delete -->
+		<form id="bulkDeleteForm" method="post"
+			th:action="@{/shop/items/bulk-delete}" style="display: none;">
+			<input type="hidden" name="ids" id="bulkDeleteIds" />
+		</form>
+	</div>
+
+	<!-- Modals -->
+	<div layout:fragment="modals">
+		<div class="modal fade" id="addEditShopItemModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="modalTitle">Add Shop Item</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<form id="shopItemForm" th:action="@{/shop/item/save}"
+							method="post">
+							<input type="hidden" name="id" id="itemId" />
+							<input type="hidden" name="itemIdHidden" id="itemIdHidden" /> <input
+								type="hidden" name="shopId" id="modalShopId" />
+
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label class="form-label">Item <span
+										class="text-danger">*</span></label> 
+										<input id="item-name-modal" class="form-control" readonly="readonly">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label">Quantity</label> <input type="number"
+										name="quantity" class="form-control" min="0" step="1" />
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label class="form-label">Original Price</label> <input
+										type="number" name="originalPrice" class="form-control"
+										min="0" step="0.01" />
+								</div>
+								<div class="col-md-6">
+									<label class="form-label">Sell Price</label> <input
+										type="number" name="sellPrice" class="form-control" min="0"
+										step="0.01" />
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label class="form-label">Status</label> <select name="status"
+										class="form-select">
+										<option value="1">Active</option>
+										<option value="2">Inactive</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="text-end">
+								<button type="button" class="btn btn-secondary"
+									data-bs-dismiss="modal">Cancel</button>
+								<button type="submit" class="btn btn-primary">Save</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bulk Delete Modal -->
+		<div class="modal fade" id="bulkDeleteShopItemModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">
+							<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+							Bulk Delete
+						</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<p>
+							Are you sure you want to delete <span id="bulkDeleteCount"></span>
+							selected item(s)?
+						</p>
+						<p class="text-muted small">This action cannot be undone.</p>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">Cancel</button>
+						<button type="button" id="confirmBulkDeleteBtn"
+							class="btn btn-danger">Delete</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Enhanced Bulk Add Modal with editable fields -->
+		<div class="modal fade" id="bulkAddShopItemModal" tabindex="-1"
+			aria-hidden="true" data-bs-backdrop="static">
+			<div class="modal-dialog modal-xl">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Add Items to Shop</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<!-- Shop selection -->
+						<div class="row mb-3">
+							<div class="col-md-6">
+								<label class="form-label fw-bold">Select Shop <span
+									class="text-danger">*</span></label> <select id="bulkShopId"
+									class="form-select" required>
+									<option value="">Choose a shop</option>
+									<option th:each="shop : ${shopList}" th:value="${shop.id}"
+										th:text="${shop.displayName} ?: ${shop.name}"></option>
+								</select>
+							</div>
+							<div class="col-md-6 text-muted small align-self-end">
+								<i class="fas fa-info-circle me-1"></i> Edit quantity, prices
+								and status before adding.
+							</div>
+						</div>
+
+						<!-- Search form inside modal -->
+						<div class="card mb-3">
+							<div class="card-header bg-light py-2">
+								<h6 class="mb-0">
+									<i class="fas fa-search me-2"></i>Search Items
+								</h6>
+							</div>
+							<div class="card-body">
+								<form id="bulkSearchForm">
+									<div class="row g-2">
+										<div class="col-md-3">
+											<label class="form-label small">Item Name / Code</label> <input
+												type="text" id="bulkSearchTerm"
+												class="form-control form-control-sm"
+												placeholder="Enter name or code">
+										</div>
+										<div class="col-md-3">
+											<label class="form-label small">Product</label> <select
+												id="bulkProductId"
+												class="form-select form-select-sm search-select2-modal">
+												<option value="">All Products</option>
+											</select>
+										</div>
+										<div class="col-md-2">
+											<label class="form-label small">Status</label> <select
+												id="bulkStatus" class="form-select form-select-sm">
+												<option value="">All</option>
+												<option value="1">Active</option>
+												<option value="2">Inactive</option>
+											</select>
+										</div>
+										<div class="col-md-2">
+											<label class="form-label small">Limit</label> <select
+												id="bulkLimit" class="form-select form-select-sm">
+												<option value="10">10</option>
+												<option value="25">25</option>
+												<option value="50">50</option>
+												<option value="100">100</option>
+											</select>
+										</div>
+										<div class="col-md-2 d-flex align-items-end">
+											<button type="button" id="bulkSearchBtn"
+												class="btn btn-primary btn-sm w-100">
+												<i class="fas fa-search me-1"></i> Search
+											</button>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<!-- Items table with checkboxes and editable fields -->
+						<div class="table-responsive" style="max-height: 400px;">
+							<table class="table table-hover table-striped table-sm"
+								id="bulkItemsTable">
+								<thead class="table-light">
+									<tr>
+										<th width="40"><input type="checkbox" id="bulkSelectAll"></th>
+										<th>No.</th>
+										<th>Item Name</th>
+										<th>Code</th>
+										<th>Product</th>
+										<th width="80">Quantity</th>
+										<th width="100">Original Price</th>
+										<th width="100">Sell Price</th>
+										<th width="100">Status</th>
+									</tr>
+								</thead>
+								<tbody id="bulkItemsTableBody"></tbody>
+							</table>
+						</div>
+
+						<!-- Pagination inside modal -->
+						<div
+							class="d-flex justify-content-between align-items-center mt-3">
+							<div class="text-muted small" id="bulkPageInfo">Page 1 of 1</div>
+							<nav>
+								<ul id="bulkPagination" class="pagination pagination-sm"></ul>
+							</nav>
+						</div>
+						<div class="text-muted small mt-2">
+							<i class="fas fa-info-circle me-1"></i> Selections and edits are
+							per page. Items not yet added will be lost when changing page.
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">Cancel</button>
+						<button type="button" id="bulkAddSelectedBtn"
+							class="btn btn-primary" disabled>
+							<i class="fas fa-plus me-1"></i> Add Selected
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script
+			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:inline="javascript">
+			/*<![CDATA[*/
+			let currentPage = 0;
+			let totalPages = 1;
+			let allItems = /*[[${allItems}]]*/[];
+			/*]]>*/
+		</script>
+		<script th:src="@{/js/shop/shop-item-index.js}"></script>
+		<script th:src="@{/js/shop/shop-item-bulk-update.js}"></script>
+
+	</div>
+</body>
+</html>

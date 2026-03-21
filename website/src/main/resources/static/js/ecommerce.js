@@ -79,6 +79,8 @@ $(document).ready(function() {
 		var itemId = $btn.attr('data-itemid');
 
 		var quantity = $btn.attr('data-quantity');
+		
+		var shopId = $("#currentShopId").val();
 
 		$btn.prop('disabled', true);
 
@@ -88,7 +90,8 @@ $(document).ready(function() {
 			contentType: 'application/json; charset=utf-8',
 			data: JSON.stringify({
 				itemId: parseInt(itemId),
-				quantity: parseInt(quantity)
+				quantity: parseInt(quantity),
+				shopId: shopId
 			}),
 			success: function(response) {
 				showSuccess(response.message || response);

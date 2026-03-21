@@ -1,9 +1,7 @@
 package org.flexitech.projects.ecommerce.services.state;
 
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;

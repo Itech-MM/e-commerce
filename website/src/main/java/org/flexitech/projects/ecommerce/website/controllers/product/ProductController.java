@@ -10,6 +10,7 @@ import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PlatformType;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
 import org.flexitech.projects.ecommerce.dto.banner.BannerDTO;
 import org.flexitech.projects.ecommerce.dto.banner.BannerSearchDTO;
 import org.flexitech.projects.ecommerce.dto.color.ColorTemplateDTO;
@@ -21,11 +22,13 @@ import org.flexitech.projects.ecommerce.dto.size.SizeTemplateItemDTO;
 import org.flexitech.projects.ecommerce.services.banner.BannerService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product.ProductService;
+import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -49,6 +52,7 @@ public class ProductController {
 	private final MessageSource messageSource;
 
 	private final BannerService bannerService;
+	private final ShopService shopService;
 
 	@GetMapping
 	public String products(@ModelAttribute ProductSearchDTO searchDTO, Model model) {
@@ -86,7 +90,7 @@ public class ProductController {
 				ProductDTO product = this.productService.getProductById(id);
 				ItemDTO item = new ItemDTO();
 				if (CommonValidators.validLong(itemId)) {
-					item = this.itemService.getItemById(itemId);
+					item = this.itemService.getItemById(itemId, null);
 				}
 
 				List<ItemDTO> productItemList = this.itemService.getAllProductItem(id);
@@ -108,7 +112,7 @@ public class ProductController {
 				model.addAttribute("productItemList", productItemList);
 				model.addAttribute("product", product);
 				model.addAttribute("relatedProducts", relatedProducts.getResults());
-
+				model.addAttribute("shopList", shopService.getAllShops());
 				Set<ColorTemplateDTO> distinctColors = new LinkedHashSet<>();
 				Set<SizeTemplateItemDTO> distinctSizes = new LinkedHashSet<>();
 				for (ItemDTO i : productItemList) {
@@ -134,10 +138,10 @@ public class ProductController {
 
 	@GetMapping("/get-item-detail")
 	@ResponseBody
-	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId) {
+	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId, @RequestParam(required = false) Long shopId) {
 
 		try {
-			ItemDTO item = this.itemService.getItemById(itemId);
+			ItemDTO item = this.itemService.getItemById(itemId, shopId);
 			if (!CommonValidators.isValidObject(item)) {
 				return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
 						null, "An error occurred", LocaleContextHolder.getLocale()));
@@ -166,6 +170,12 @@ public class ProductController {
 			return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
 					null, "An error occurred", LocaleContextHolder.getLocale()));
 		}
+	}
+	
+	@GetMapping("/get-item-quantity")
+	@ResponseBody
+	public BaseResponse<Integer> getAvailableItemQuantityInShop(@RequestParam Long itemId, @RequestParam(required = false) Long shopId){
+		return BaseResponse.success(itemService.getAvailableItemQuantityInShop(itemId, shopId), "", HttpStatus.OK.value());
 	}
 
 }

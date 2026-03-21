@@ -68,7 +68,7 @@ public class ItemController {
 	public String editItem(@PathVariable Long productId, @PathVariable Long itemId,
 			RedirectAttributes redirectAttributes) {
 		try {
-			ItemDTO itemDTO = itemService.getItemById(itemId);
+			ItemDTO itemDTO = itemService.getItemById(itemId, null);
 			redirectAttributes.addFlashAttribute("itemDTO", itemDTO);
 			redirectAttributes.addFlashAttribute("openItemsTab", true);
 			redirectAttributes.addFlashAttribute("openItemForm", true);

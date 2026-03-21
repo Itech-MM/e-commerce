@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{cart.title}">Shopping Cart</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="container py-4">
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="h4 fw-bold mb-0">
+                <i class="fas fa-shopping-cart me-2 text-primary"></i>
+                <span th:text="#{cart.title}">Shopping Cart</span>
+            </h2>
+            <span class="badge bg-soft-primary text-primary ms-3 rounded-pill px-3 py-2"
+                  th:text="${#lists.size(cartList)} + ' ' + #{cart.items}">0 items</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cartList)}" class="text-center py-5">
+            <div class="glass p-5 rounded-4" style="max-width: 500px; margin: 0 auto;">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                <h4 class="fw-bold mb-2" th:text="#{cart.empty.title}">Your cart is empty</h4>
+                <p class="text-muted mb-4" th:text="#{cart.empty.message}">Looks like you haven't added anything yet.</p>
+                <a th:href="@{/}" class="btn btn-primary px-5 py-2">
+                    <i class="fas fa-arrow-left me-2"></i><span th:text="#{cart.continue_shopping}">Continue Shopping</span>
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(cartList)}" class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="glass p-4">
+                    <div class="row align-items-center d-none d-md-flex border-bottom pb-2 mb-3 fw-semibold text-muted">
+                        <div class="col-1 text-center">
+                            <input type="checkbox" id="selectAllCheckbox">
+                        </div>
+                        <div class="col-3">Product</div>
+                        <div class="col-2 text-center">Price</div>
+                        <div class="col-3 text-center">Quantity</div>
+                        <div class="col-2 text-center">Total</div>
+                        <div class="col-1 text-end">Action</div>
+                    </div>
+
+                    <div th:each="cart, iter : ${cartList}" class="cart-item border-bottom pb-3 mb-3"
+                         th:data-itemid="${cart.itemDTO.id}">
+                        <div class="row align-items-center">
+                            <div class="col-1 text-center">
+                                <input type="checkbox" class="item-select"
+                                       th:value="${cart.id}"
+                                       th:data-price="${cart.itemDTO.sellPrice}"
+                                       th:data-quantity="${cart.quantity}">
+                            </div>
+                            <div class="col-11">
+                                <div class="row g-2">
+                                    <div class="col-md-4 col-12">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-4">
+                                                <div class="image-container small">
+                                                    <img th:src="${cart.itemDTO.defaultImage}"
+                                                         th:alt="${cart.itemDTO.name}" class="img-fluid rounded">
+                                                </div>
+                                            </div>
+                                            <div class="col-8">
+                                                <h6 class="fw-bold mb-1 text-truncate py-1" th:text="${#locale.language == 'mm' ? cart.ItemDTO.nameMm : cart.ItemDTO.name}">Product Name</h6>
+                                                <p class="small text-muted mb-0"
+                                                   th:if="${cart.itemDTO.colorTemplateDTO != null}"
+                                                   th:text="'Color: ' + ${cart.itemDTO.colorTemplateDTO.name}"></p>
+                                                <p class="small text-muted mb-0"
+                                                   th:if="${cart.itemDTO.sizeTemplateItemDTO != null}"
+                                                   th:text="'Size: ' + ${cart.itemDTO.sizeTemplateItemDTO.name}"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 col-6 text-md-center">
+                                        <span class="fw-semibold"
+                                              th:text="${#numbers.formatDecimal(cart.itemDTO.sellPrice, 1, 2)}">$19.99</span>
+                                    </div>
+                                    <div class="col-md-3 col-6 text-md-center">
+                                        <div class="quantity-input d-flex align-items-center justify-content-md-center justify-content-start">
+                                            <button class="btn btn-outline-secondary btn-sm qty-btn minus" type="button">−</button>
+                                            <input type="text" class="form-control form-control-sm text-center mx-2 qty-text"
+                                                   style="width: 60px;" th:value="${cart.quantity}"
+                                                   th:attr="data-itemid=${cart.itemDTO.id}, data-max-quantity=${cart.itemDTO.quantity}">
+                                            <button class="btn btn-outline-secondary btn-sm qty-btn plus" type="button">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 col-6 text-md-center">
+                                        <p class="fw-bold mb-0 item-total"
+                                           th:text="${#numbers.formatDecimal(cart.totalPrice, 1, 2)}">$39.98</p>
+                                    </div>
+                                    <div class="col-md-1 col-6 text-md-end text-start">
+                                        <button class="btn btn-sm btn-outline-danger remove-item"
+                                                th:attr="data-itemid=${cart.itemDTO.id}, data-name=${cart.itemDTO.name}">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-start">
+                        <a th:href="@{/}" class="btn btn-link text-decoration-none ps-0">
+                            <i class="fas fa-arrow-left me-2"></i><span th:text="#{cart.continue_shopping}">Continue Shopping</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass p-4 position-sticky" style="top: 100px; z-index: 100;">
+                    <h5 class="fw-bold mb-4" th:text="#{cart.summary}">Order Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" th:text="#{cart.subtotal_all}">Subtotal (all items)</span>
+                        <span class="fw-semibold" id="cart-subtotal"
+                              th:text="${#numbers.formatDecimal(cartTotal, 1, 2)}">$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" th:text="#{cart.selected_subtotal}">Selected subtotal</span>
+                        <span class="fw-semibold" id="selected-subtotal">$0.00</span>
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold" th:text="#{cart.selected_total}">Selected total</span>
+                        <span class="fw-bold text-primary h5" id="selected-total">$0.00</span>
+                    </div>
+                    <button id="checkoutBtn" class="btn btn-primary w-100 py-3 fw-semibold text-truncate" disabled>
+                        <i class="fas fa-lock me-2"></i><span th:text="#{cart.checkout}">Proceed to Checkout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="modals">
+    <div class="modal fade" id="deleteCartItemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                        <span th:text="#{cart.confirm_delete_title}">Confirm Remove</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p th:text="#{cart.confirm_delete_message}">Are you sure you want to remove this item from your cart?</p>
+                    <p class="text-muted small mb-0" th:text="#{cart.confirm_delete_note}">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i><span th:text="#{button.cancel}">Cancel</span>
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash me-1"></i><span th:text="#{cart.remove}">Remove</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        $(document).ready(function() {
+            let itemToDelete = null;
+
+            $(document).on('change', '.qty-text', function() {
+                const $input = $(this);
+                const itemId = $input.data('itemid');
+                const newQty = parseInt($input.val()) || 1;
+                const maxQty = parseInt($input.data('max-quantity')) || 9999;
+                const validQty = Math.min(Math.max(newQty, 1), maxQty);
+                $input.val(validQty);
+
+                updateCartItemQuantity(itemId, validQty, $input);
+            });
+
+            $(document).on('click', '.remove-item', function() {
+                const $btn = $(this);
+                itemToDelete = {
+                    id: $btn.data('itemid'),
+                    name: $btn.data('name'),
+                    $row: $btn.closest('.cart-item')
+                };
+                $('#deleteCartItemModal .modal-body strong').text(itemToDelete.name);
+                $('#deleteCartItemModal').modal('show');
+            });
+
+            $('#confirmDeleteBtn').on('click', function() {
+                if (!itemToDelete) return;
+                const $btn = $(this).prop('disabled', true);
+                $.ajax({
+                    url: CONTEXT_PATH + 'cart/remove',
+                    method: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify({ itemId: itemToDelete.id }),
+                    success: function(response) {
+                        showSuccess(response.message || 'Item removed from cart');
+                        itemToDelete.$row.fadeOut(300, function() {
+                            $(this).remove();
+                            updateCartCountAndTotals();
+                            updateSelectedTotal();
+                            if ($('.cart-item').length === 0) {
+                                location.reload();
+                            }
+                        });
+                        $('#deleteCartItemModal').modal('hide');
+                    },
+                    error: function(xhr) {
+                        const err = xhr.responseJSON || {};
+                        showError(err.message || 'Failed to remove item');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false);
+                        itemToDelete = null;
+                    }
+                });
+            });
+
+            function updateCartItemQuantity(itemId, quantity, $input) {
+                const $row = $input.closest('.cart-item');
+                $.ajax({
+                    url: CONTEXT_PATH + 'cart/update',
+                    method: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify({ itemId: itemId, quantity: quantity }),
+                    success: function(response) {
+                        if (response.itemTotal) {
+                            $row.find('.item-total').text(formatMoney(response.itemTotal));
+                        }
+                        if (response.cartTotal) {
+                            $('#cart-subtotal').text(formatMoney(response.cartTotal));
+                            const $checkbox = $row.find('.item-select');
+                            const newPrice = response.itemTotal / quantity;
+                            $checkbox.data('price', newPrice);
+                        } else {
+                            updateCartCountAndTotals();
+                        }
+                        showSuccess(response.message || 'Cart updated');
+                        updateSelectedTotal();
+                    },
+                    error: function(xhr) {
+                        const err = xhr.responseJSON || {};
+                        showError(err.message || 'Failed to update quantity');
+                        $input.val($input.data('old-value') || 1);
+                    }
+                });
+            }
+
+            function updateCartCountAndTotals() {
+                $.get(CONTEXT_PATH + 'cart/count', function(count) {
+                    $('.total-cart').text(count);
+                }).fail(() => console.error('Failed to update cart count'));
+
+                $.get(CONTEXT_PATH + 'cart/totals', function(data) {
+                    $('#cart-subtotal').text(formatMoney(data.subtotal));
+                }).fail(() => console.error('Failed to update totals'));
+            }
+
+            function formatMoney(amount) {
+                return parseFloat(amount).toFixed(2);
+            }
+
+            $(document).on('focus', '.qty-text', function() {
+                $(this).data('old-value', $(this).val());
+            });
+
+            $('#selectAllCheckbox').on('change', function() {
+                const isChecked = $(this).prop('checked');
+                $('.item-select').prop('checked', isChecked);
+                updateSelectedTotal();
+            });
+
+            $(document).on('change', '.item-select', function() {
+                updateSelectedTotal();
+                const totalCheckboxes = $('.item-select').length;
+                const checkedCheckboxes = $('.item-select:checked').length;
+                $('#selectAllCheckbox').prop('checked', totalCheckboxes === checkedCheckboxes);
+            });
+
+            function updateSelectedTotal() {
+                let selectedSubtotal = 0;
+                $('.item-select:checked').each(function() {
+                    const $checkbox = $(this);
+                    const price = parseFloat($checkbox.data('price')) || 0;
+                    const quantity = parseInt($checkbox.data('quantity')) || 1;
+                    selectedSubtotal += price * quantity;
+                });
+                $('#selected-subtotal').text(formatMoney(selectedSubtotal));
+                $('#selected-total').text(formatMoney(selectedSubtotal));
+
+                const hasSelected = $('.item-select:checked').length > 0;
+                $('#checkoutBtn').prop('disabled', !hasSelected);
+            }
+
+            $('#checkoutBtn').on('click', function() {
+                const selectedIds = [];
+                $('.item-select:checked').each(function() {
+                    selectedIds.push($(this).val());
+                });
+                if (selectedIds.length === 0) {
+                    showError('Please select at least one item to checkout.');
+                    return;
+                }
+                const queryString = selectedIds.map(id => `cartIds=${encodeURIComponent(id)}`).join('&');
+                window.location.href = CONTEXT_PATH + 'checkout?' + queryString;
+            });
+
+            updateSelectedTotal();
+
+            $(document).on('change', '.qty-text', function() {
+                const $row = $(this).closest('.cart-item');
+                const newQuantity = parseInt($(this).val()) || 1;
+                $row.find('.item-select').data('quantity', newQuantity);
+                updateSelectedTotal();
+            });
+
+            $('#selectAllCheckbox').prop('checked', true).trigger('change');
+        });
+    </script>
+</div>
+</body>
+</html>

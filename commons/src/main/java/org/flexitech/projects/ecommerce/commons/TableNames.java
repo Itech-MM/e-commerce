@@ -31,4 +31,10 @@ public class TableNames {
     public static final String CART_TBL = "carts";
     
     public static final String SYSTEM_SETTING_TBL = "system_settings";
+    
+    public static final String CUSTOMER_ADDRESS_TBL = "customer_address";
+    
+    public static final String DELIVERY_METHOD_TBL = "delivery_methods";
+    
+    public static final String SHOP_ITEM_TBL = "shop_items";
 }

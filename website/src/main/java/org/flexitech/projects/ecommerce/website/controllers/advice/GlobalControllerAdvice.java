@@ -11,6 +11,7 @@ import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.cart.CartService;
+import org.flexitech.projects.ecommerce.services.customer_address.CustomerAddressService;
 import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
@@ -31,6 +32,7 @@ public class GlobalControllerAdvice {
 	
 	private final CartService cartService;
 	private final FavouriteService favouriteService;
+	private final CustomerAddressService customerAddressService;
 	
 	@ModelAttribute("shop")
     public ShopDTO getCurrentShop() {
@@ -76,4 +78,17 @@ public class GlobalControllerAdvice {
 	    return count;
 	}
 	
+	@ModelAttribute("customer")
+	public CustomerDTO getCustomer() {
+		return authenticationService.getLoggedCustomer();
+	}
+
+	@ModelAttribute("addressCount")
+	public Long addressCount() {
+		CustomerDTO customer = authenticationService.getLoggedCustomer();
+	    if (customer == null) {
+	        return 0L;
+	    }
+	    return customerAddressService.countCustomerAddressByCustomer(customer.getId());
+	}
 }

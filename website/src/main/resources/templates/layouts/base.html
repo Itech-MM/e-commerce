@@ -80,7 +80,7 @@
 
 	<div sec:authorize="isAuthenticated()" class="floating-cart"
 		id="floatingCart">
-		<a th:href="@{/cart}" class="cart-button"> <i
+		<a th:href="@{/customer/carts}" class="cart-button"> <i
 			class="fas fa-shopping-bag"></i> <span class="cart-badge total-cart"
 			id="cartCount" th:text="${totalCarts} ?: 0">0</span>
 		</a>
@@ -92,7 +92,7 @@
 				<i class="fas fa-times"></i>
 			</button>
 			<div class="suggestion-content">
-				<span class="suggestion-text" th:text="#{label.suggestion.cart}"></span> <a th:href="@{/cart}"
+				<span class="suggestion-text" th:text="#{label.suggestion.cart}"></span> <a th:href="@{/customer/carts}"
 					class="suggestion-arrow"> <i class="fas fa-arrow-right"></i>
 				</a>
 			</div>

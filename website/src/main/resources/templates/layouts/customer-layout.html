@@ -51,7 +51,7 @@
     </div>
 
     <div sec:authorize="isAuthenticated()" class="floating-cart" id="floatingCart">
-        <a th:href="@{/cart}" class="cart-button">
+        <a th:href="@{/customer/carts}" class="cart-button">
             <i class="fas fa-shopping-bag"></i>
             <span class="cart-badge total-cart" id="cartCount" th:text="${totalCarts} ?: 0">0</span>
         </a>
@@ -62,7 +62,7 @@
             </button>
             <div class="suggestion-content">
                 <span class="suggestion-text" th:text="#{label.suggestion.cart}"></span>
-                <a th:href="@{/cart}" class="suggestion-arrow">
+                <a th:href="@{/customer/carts}" class="suggestion-arrow">
                     <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
@@ -99,7 +99,7 @@
                 { pattern: /^customer\/profile\/?$/, page: 'dashboard' },
                 { pattern: /^customer\/orders/, page: 'orders' },
                 { pattern: /^customer\/wishlist/, page: 'wishlist' },
-                { pattern: /^customer\/addresses/, page: 'addresses' },
+                { pattern: /^customer\/address/, page: 'addresses' },
                 { pattern: /^customer\/settings/, page: 'settings' }
             ];
 

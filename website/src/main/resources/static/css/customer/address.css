@@ -1,0 +1,24 @@
+.address-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.address-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+}
+
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.address-card .badge {
+    font-weight: 500;
+}
+
+.form-select {
+    height: calc(2.25rem + 2px);
+}
+
+.action-btn button:hover > i{
+	color: white!important;
+}

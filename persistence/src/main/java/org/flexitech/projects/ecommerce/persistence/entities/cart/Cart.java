@@ -7,6 +7,7 @@ import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
+import org.flexitech.projects.ecommerce.persistence.entities.shop.Shop;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -28,6 +29,10 @@ public class Cart extends BasedEntity{
 	@ManyToOne
 	@JoinColumn(name = "item_id")
 	private Item item;
+	
+	@ManyToOne
+	@JoinColumn(name = "shop_id")
+	private Shop shop;
 	
 	private Integer quantity;
 	

@@ -10,4 +10,5 @@ public class CartRequestDTO {
 	private Long itemId;
 	@Min(1)
 	private Integer quantity;
+	private Long shopId;
 }

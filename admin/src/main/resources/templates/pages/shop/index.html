@@ -1,231 +1,347 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layouts/base-layout}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
 <head>
-    <title th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop Setup</title>
+<title th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop
+	Setup</title>
 </head>
 <body>
-<div layout:fragment="content">
-    <!-- Page Header -->
-    <div class="page-header">
-        <h1 class="h3 mb-0 text-gray-800"
-            th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop Setup</h1>
-        <p class="text-muted mb-0">Manage your shop information and contact details</p>
-    </div>
+	<div layout:fragment="content">
+		<!-- Page Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${dto.id != null} ? 'Update Shop' : 'Shop Setup'">Shop
+				Setup</h1>
+			<p class="text-muted mb-0">Manage your shop information and
+				contact details</p>
+		</div>
 
-    <!-- Alerts -->
-    <div th:if="${param.success != null}"
-         class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    <div th:if="${param.error != null}"
-         class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+		<!-- Alerts -->
+		<div th:if="${param.success != null}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span
+				th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+		<div th:if="${param.error != null}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span
+				th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
 
-    <!-- Shop Form Card -->
-    <div class="row justify-content-start">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-white py-3">
-                    <h6 class="card-title mb-0">
-                        <i class="fas fa-store me-2 text-primary"></i>
-                        <span th:text="${dto.id != null} ? 'Edit Shop Information' : 'Create New Shop'">Shop Information</span>
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <form th:action="@{/shop}" th:object="${dto}" method="post"
-                          enctype="multipart/form-data" id="shopForm" class="needs-validation">
-                        <input type="hidden" th:field="*{id}">
+		<div class="card">
+			<div class="card-header bg-white py-3">
+				<ul class="nav nav-tabs card-header-tabs" id="shopTabs"
+					role="tablist">
+					<li class="nav-item" role="presentation">
+						<button class="nav-link active" id="details-tab"
+							data-bs-toggle="tab" data-bs-target="#details" type="button"
+							role="tab">Shop Details</button>
+					</li>
+				</ul>
+			</div>
+			<div class="card-body">
+				<div class="tab-content" id="shopTabsContent">
+					<!-- Tab 1: Shop Details Form (all fields restored) -->
+					<div class="tab-pane fade show active" id="details" role="tabpanel">
+						<form th:action="@{/shop}" th:object="${dto}" method="post"
+							enctype="multipart/form-data" id="shopForm"
+							class="needs-validation">
+							<input type="hidden" th:field="*{id}">
 
-                        <div class="row mb-3">
-                            <!-- Name (required) -->
-                            <div class="col-md-6">
-                                <label for="name" class="form-label fw-bold small text-dark">
-                                    Shop Name <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" th:field="*{name}" class="form-control"
-                                       id="name" placeholder="Enter shop name" required>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                            </div>
-                            <!-- Display Name -->
-                            <div class="col-md-6">
-                                <label for="displayName" class="form-label fw-bold small text-dark">
-                                    Display Name
-                                </label>
-                                <input type="text" th:field="*{displayName}" class="form-control"
-                                       id="displayName" placeholder="How the name appears publicly">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
-                            </div>
-                        </div>
+							<!-- Row 1: Name & Display Name -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">
+										Shop Name <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										id="name" placeholder="Enter shop name" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="displayName"
+										class="form-label fw-bold small text-dark"> Display
+										Name </label> <input type="text" th:field="*{displayName}"
+										class="form-control" id="displayName"
+										placeholder="How the name appears publicly">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('displayName')}"
+										th:errors="*{displayName}"></div>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <!-- Address -->
-                            <div class="col-12">
-                                <label for="address" class="form-label fw-bold small text-dark">
-                                    Address
-                                </label>
-                                <textarea th:field="*{address}" class="form-control"
-                                          id="address" rows="2" placeholder="Full address"></textarea>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
-                            </div>
-                        </div>
+							<!-- Row 2: Address -->
+							<div class="row mb-3">
+								<div class="col-12">
+									<label for="address" class="form-label fw-bold small text-dark">
+										Address </label>
+									<textarea th:field="*{address}" class="form-control"
+										id="address" rows="2" placeholder="Full address"></textarea>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <!-- Contact Person -->
-                            <div class="col-md-6">
-                                <label for="contactPerson" class="form-label fw-bold small text-dark">
-                                    Contact Person
-                                </label>
-                                <input type="text" th:field="*{contactPerson}" class="form-control"
-                                       id="contactPerson" placeholder="Name of contact person">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('contactPerson')}" th:errors="*{contactPerson}"></div>
-                            </div>
-                            <!-- Contact Phone -->
-                            <div class="col-md-6">
-                                <label for="contactPhone" class="form-label fw-bold small text-dark">
-                                    Contact Phone
-                                </label>
-                                <input type="tel" th:field="*{contactPhone}" class="form-control"
-                                       id="contactPhone" placeholder="Phone number">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
-                            </div>
-                        </div>
+							<!-- Row 3: Contact Person & Phone -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="contactPerson"
+										class="form-label fw-bold small text-dark"> Contact
+										Person </label> <input type="text" th:field="*{contactPerson}"
+										class="form-control" id="contactPerson"
+										placeholder="Name of contact person">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('contactPerson')}"
+										th:errors="*{contactPerson}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="contactPhone"
+										class="form-label fw-bold small text-dark"> Contact
+										Phone </label> <input type="tel" th:field="*{contactPhone}"
+										class="form-control" id="contactPhone"
+										placeholder="Phone number">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('contactPhone')}"
+										th:errors="*{contactPhone}"></div>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <!-- Contact Email -->
-                            <div class="col-md-6">
-                                <label for="contactEmail" class="form-label fw-bold small text-dark">
-                                    Contact Email
-                                </label>
-                                <input type="email" th:field="*{contactEmail}" class="form-control"
-                                       id="contactEmail" placeholder="email@example.com">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></div>
-                            </div>
-                            <!-- Map URL (Google Maps embed) -->
-                            <div class="col-md-6">
-                                <label for="mapUrl" class="form-label fw-bold small text-dark">
-                                    Map Embed URL
-                                </label>
-                                <input type="url" th:field="*{mapUrl}" class="form-control"
-                                       id="mapUrl" placeholder="https://maps.google.com/?q=...">
-                                <div class="form-text text-muted small">Google Maps embed link</div>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('mapUrl')}" th:errors="*{mapUrl}"></div>
-                            </div>
-                        </div>
+							<!-- Row 4: Contact Email & Map URL -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="contactEmail"
+										class="form-label fw-bold small text-dark"> Contact
+										Email </label> <input type="email" th:field="*{contactEmail}"
+										class="form-control" id="contactEmail"
+										placeholder="email@example.com">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('contactEmail')}"
+										th:errors="*{contactEmail}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="mapUrl" class="form-label fw-bold small text-dark">
+										Map Embed URL </label> <input type="url" th:field="*{mapUrl}"
+										class="form-control" id="mapUrl"
+										placeholder="https://maps.google.com/?q=...">
+									<div class="form-text text-muted small">Google Maps embed
+										link</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('mapUrl')}" th:errors="*{mapUrl}"></div>
+								</div>
+							</div>
 
-						<div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="facebookLink" class="form-label fw-bold small text-dark">
-                                    Facebook
-                                </label>
-                                <input type="text" th:field="*{facebookLink}" class="form-control"
-                                       id="facebookLink" placeholder="Facebook Page Link...">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('facebookLink')}" th:errors="*{facebookLink}"></div>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="tiktokLink" class="form-label fw-bold small text-dark">
-                                    TikTok
-                                </label>
-                                <input type="tel" th:field="*{tiktokLink}" class="form-control"
-                                       id="tiktokLink" placeholder="TikTok Link">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('tiktokLink')}" th:errors="*{tiktokLink}"></div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="instagramLink" class="form-label fw-bold small text-dark">
-                                    Instagram
-                                </label>
-                                <input type="text" th:field="*{instagramLink}" class="form-control"
-                                       id="instagramLink" placeholder="Instagram Link">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('instagramLink')}" th:errors="*{instagramLink}"></div>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="viberPhoneNumber" class="form-label fw-bold small text-dark">
-                                    Viber
-                                </label>
-                                <input type="tel" th:field="*{viberPhoneNumber}" class="form-control"
-                                       id="viberPhoneNumber" placeholder="Viber Phone Number">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('viberPhoneNumber')}" th:errors="*{viberPhoneNumber}"></div>
-                            </div>
-                        </div>
+							<!-- Row 5: Facebook & TikTok -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="facebookLink"
+										class="form-label fw-bold small text-dark"> Facebook </label>
+									<input type="text" th:field="*{facebookLink}"
+										class="form-control" id="facebookLink"
+										placeholder="Facebook Page Link...">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('facebookLink')}"
+										th:errors="*{facebookLink}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="tiktokLink"
+										class="form-label fw-bold small text-dark"> TikTok </label> <input
+										type="text" th:field="*{tiktokLink}" class="form-control"
+										id="tiktokLink" placeholder="TikTok Link">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('tiktokLink')}"
+										th:errors="*{tiktokLink}"></div>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <!-- Logo Upload -->
-                            <div class="col-md-6">
-                                <label for="logoFile" class="form-label fw-bold small text-dark">
-                                    Shop Logo
-                                </label>
-                                <input type="file" th:field="*{logoFile}" class="form-control"
-                                       id="logoFile" accept="image/*">
-                                <div class="form-text text-muted small">
-                                    Allowed: JPG, PNG, GIF, WEBP. Max size: 5MB
-                                </div>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('logoFile')}" th:errors="*{logoFile}"></div>
+							<!-- Row 6: Instagram & Viber -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="instagramLink"
+										class="form-label fw-bold small text-dark"> Instagram
+									</label> <input type="text" th:field="*{instagramLink}"
+										class="form-control" id="instagramLink"
+										placeholder="Instagram Link">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('instagramLink')}"
+										th:errors="*{instagramLink}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="viberPhoneNumber"
+										class="form-label fw-bold small text-dark"> Viber </label> <input
+										type="tel" th:field="*{viberPhoneNumber}" class="form-control"
+										id="viberPhoneNumber" placeholder="Viber Phone Number">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('viberPhoneNumber')}"
+										th:errors="*{viberPhoneNumber}"></div>
+								</div>
+							</div>
 
-                                <!-- Current Logo Preview -->
-                                <div th:if="${dto.logo != null}" class="mt-2">
-                                    <label class="form-label fw-bold small text-dark">Current Logo:</label>
-                                    <div class="border rounded p-2 bg-light" style="width: fit-content;">
-                                        <img th:src="${dto.logo}" alt="Shop Logo" class="img-thumbnail"
-                                             style="max-height: 80px; max-width: 150px;">
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-									<label for="currencyId" class="form-label fw-bold small text-dark">
-										Currency
-									</label> <select th:field="*{currencyId}" class="form-select" id="currencyId"
-										required>
+							<!-- Row 7: Logo & Currency -->
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="logoFile"
+										class="form-label fw-bold small text-dark"> Shop Logo
+									</label> <input type="file" th:field="*{logoFile}" class="form-control"
+										id="logoFile" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('logoFile')}"
+										th:errors="*{logoFile}"></div>
+
+									<!-- Current Logo Preview -->
+									<div th:if="${dto.logo != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Logo:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.logo}" alt="Shop Logo"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-6">
+									<label for="currencyId"
+										class="form-label fw-bold small text-dark"> Currency </label>
+									<select th:field="*{currencyId}" class="form-select"
+										id="currencyId" required>
 										<option value="">Select Currency</option>
-										<option th:each="status : ${currencyList}"
-											th:value="${status.id}" th:text="${status.suffix}">
+										<option th:each="currency : ${currencyList}"
+											th:value="${currency.id}" th:text="${currency.suffix}">
 										</option>
 									</select>
-									
 								</div>
-                            
-                        </div>
+							</div>
 
-                        <div class="row mt-4">
-                            <div class="col-12 d-flex justify-content-end gap-2">
-                                <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
-                                    <i class="fas fa-redo me-1"></i> Clear
-                                </button>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-save me-1"></i>
-                                    <span th:text="${dto.id != null} ? 'Update Shop' : 'Create Shop'">Save</span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+							<!-- Default Shop Checkbox -->
+							<div class="row mb-4">
+								<div class="col-12">
+									<div class="form-check">
+										<input type="checkbox" th:field="*{defaultShop}"
+											class="form-check-input" id="defaultShop"> <label
+											class="form-check-label fw-bold" for="defaultShop">
+											Set as Default Shop </label>
+										<div class="form-text text-muted">If checked, this shop
+											will become the default (only one default shop is allowed).</div>
+									</div>
+								</div>
+							</div>
 
-<!-- Scripts -->
-<div layout:fragment="scripts">
-    <script>
+							<!-- Form Buttons -->
+							<div class="row mt-4">
+								<div class="col-12 d-flex justify-content-end gap-2">
+									<button type="button" class="btn btn-outline-secondary"
+										onclick="clearForm()">
+										<i class="fas fa-redo me-1"></i> Clear
+									</button>
+									<button type="submit" class="btn btn-primary">
+										<i class="fas fa-save me-1"></i> <span
+											th:text="${dto.id != null} ? 'Update Shop' : 'Create Shop'">Save</span>
+									</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card mt-4">
+			<div class="card-header bg-white py-3">
+				<h6 class="card-title mb-0">
+					<i class="fas fa-list me-2 text-primary"></i> Existing Shops
+				</h6>
+			</div>
+			<div class="card-body">
+				<div class="table-responsive">
+					<table class="table table-hover align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>Name</th>
+								<th>Contact Person</th>
+								<th>Phone</th>
+								<th>Default</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="shop : ${shopList}" th:object="${shop}">
+								<td th:text="*{displayName} ?: *{name}">Shop Name</td>
+								<td th:text="*{contactPerson}">John Doe</td>
+								<td th:text="*{contactPhone}">+123456789</td>
+								<td><span th:if="*{defaultShop}" class="badge bg-success">
+										<i class="fas fa-check-circle me-1"></i>Default
+								</span> <span th:unless="*{defaultShop}" class="badge bg-secondary">
+										Non‑default </span></td>
+								<td>
+
+									<div class="btn-group btn-group-sm">
+										<a th:href="@{/shop(id=*{id})}"
+											class="btn btn-sm btn-outline-primary" title="Edit">
+											<i class="fas fa-edit"></i>
+										</a> <a th:href="@{/shop/items(shopId=*{id})}"
+											class="btn btn-sm btn-outline-info" title="Shop Items">
+											<i class="fas fa-list"></i>
+										</a>
+									</div>
+								</td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(shopList)}">
+								<td colspan="5" class="text-center text-muted py-4"><i
+									class="fas fa-store me-2"></i>No shops found. Create your first
+									shop above.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Delete Modal (shared for shop items) -->
+	<div layout:fragment="modals">
+		<div class="modal fade" id="deleteShopItemModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form id="deleteShopItemForm" method="post"
+						th:action="@{/shop/item/delete}">
+						<div class="modal-header">
+							<h5 class="modal-title">
+								<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+								Delete
+							</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+						<div class="modal-body">
+							Are you sure you want to remove this item from the shop?
+							<p class="text-muted small">This action cannot be undone.</p>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary"
+								data-bs-dismiss="modal">Cancel</button>
+							<button type="submit" class="btn btn-danger">Delete</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script
+			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:inline="javascript">
+        
+    </script>
+		<script th:src="@{/js/shop/shop-item-index.js}"></script>
+		<script>
         $(document).ready(function () {
             $('#logoFile').on('change', function (e) {
                 const file = e.target.files[0];
@@ -252,15 +368,24 @@
                 }
             });
 
+            var triggerTabList = [].slice.call(document.querySelectorAll('#shopTabs button'));
+            triggerTabList.forEach(function (triggerEl) {
+                var tabTrigger = new bootstrap.Tab(triggerEl);
+                triggerEl.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    tabTrigger.show();
+                });
+            });
+
         });
 
         function clearForm() {
             $('#shopForm')[0].reset();
             $('input, select, textarea').removeClass('is-invalid');
-            $('.image-preview').remove(); // Remove new preview
+            $('.image-preview').remove();
             showToast('Form cleared', 'info');
         }
     </script>
-</div>
+	</div>
 </body>
 </html>

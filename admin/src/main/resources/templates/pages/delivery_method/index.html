@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title
+	th:text="${dto.id != null} ? 'Update Delivery Method' : 'Delivery Method Setup'">Delivery
+	Method Setup</title>
+</head>
+<body>
+	<div layout:fragment="content">
+
+		<!-- Header -->
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${dto.id != null} ? 'Update Delivery Method' : 'Delivery Method Setup'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${dto.id != null} ? 'Update existing delivery method information' : 'Create new delivery methods for your orders'"></p>
+		</div>
+
+		<!-- Alerts (using flash attributes) -->
+		<div th:if="${param.error != null}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span
+				th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<div th:if="${param.success != null}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span
+				th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<!-- Delivery Method Form -->
+		<div class="row justify-content-start">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-truck me-2 text-primary"></i> <span
+								th:text="${dto.id != null} ? 'Update Delivery Method' : 'Create New Delivery Method'"></span>
+						</h6>
+					</div>
+					<div class="card-body">
+						<form th:action="@{/delivery-methods}" th:object="${dto}"
+							method="post" id="deliveryMethodForm" class="needs-validation">
+							<input type="hidden" th:field="*{id}">
+
+							<div class="row mb-3">
+								<!-- Name -->
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">
+										Delivery Method Name <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										id="name"
+										placeholder="e.g., Standard Shipping, Express Delivery"
+										required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
+
+								<div class="col-md-6">
+									<label for="code" class="form-label fw-bold small text-dark">
+										Code <span class="text-danger">*</span>
+									</label> <input th:field="*{code}" class="form-control" id="code"
+										placeholder="Brief code of this delivery method"
+										required="required">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<!-- Status -->
+								<div class="col-md-6">
+									<label for="status" class="form-label fw-bold small text-dark">
+										Status <span class="text-danger">*</span>
+									</label> <select th:field="*{status}" class="form-select" id="status"
+										required>
+										<option value="">Select Status</option>
+										<option th:each="status : ${statusList}"
+											th:value="${status.code}" th:text="${status.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+								</div>
+								<div class="col-md-6 d-flex align-items-end">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											th:field="*{orderFee}" id="orderFee"> <label
+											class="form-check-label fw-bold small text-dark"
+											for="orderFee"> Order Fee Applies </label>
+									</div>
+									<small class="text-muted ms-2">(Check if this delivery
+										method incurs an additional fee)</small>
+								</div>
+							</div>
+
+							<div class="row mt-4">
+								<div class="col-12 d-flex justify-content-end gap-2">
+									<a th:if="${dto.id != null}" th:href="@{/delivery-methods}"
+										class="btn btn-outline-secondary"> <i
+										class="fas fa-arrow-left me-1"></i> Cancel
+									</a>
+									<button type="button" class="btn btn-outline-secondary"
+										onclick="clearForm()">
+										<i class="fas fa-redo me-1"></i> Clear
+									</button>
+									<button type="submit" class="btn btn-primary">
+										<i class="fas fa-save me-1"></i> <span
+											th:text="${dto.id != null} ? 'Update Delivery Method' : 'Create Delivery Method'"></span>
+									</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Delivery Method List -->
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-list me-2 text-primary"></i> Existing Delivery
+							Methods
+						</h6>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-bordered align-middle">
+								<thead class="table-light">
+									<tr>
+										<th>#</th>
+										<th>Name</th>
+										<th>Code</th>
+										<th>Order Fee</th>
+										<!-- New column -->
+										<th>Status</th>
+										<th>Created Time</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="method, iter : ${deliveryMethodList}">
+										<td th:text="${iter.index + 1}"></td>
+										<td th:text="${method.name}"></td>
+										<td th:text="${method.code} ?: '-'"></td>
+
+										<!-- Order Fee Badge -->
+										<td><span th:if="${method.orderFee}"
+											class="badge bg-warning text-dark" th:text="'Yes'"></span> <span
+											th:unless="${method.orderFee}" class="badge bg-secondary"
+											th:text="'No'"></span></td>
+
+										<!-- Status Badge -->
+										<td><span
+											th:class="${method.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+											th:text="${method.statusDesc} ?: ${method.status}"></span></td>
+
+										<td th:text="${method.createdTime} ?: '-'"></td>
+										<td>
+											<div class="btn-group btn-group-sm">
+												<a th:href="@{/delivery-methods(id=${method.id})}"
+													class="btn btn-sm btn-outline-primary"> <i
+													class="fas fa-edit"></i>
+												</a>
+												<button class="btn btn-sm btn-outline-danger"
+													th:data-id="${method.id}" th:data-name="${method.name}"
+													onclick="deleteDeliveryMethod(this)">
+													<i class="fas fa-trash"></i>
+												</button>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(deliveryMethodList)}">
+										<td colspan="7" class="text-center text-muted">No
+											delivery methods found</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Delete Confirmation Modal -->
+	<div layout:fragment="modals">
+		<div class="modal fade" id="deleteDeliveryMethodModal" tabindex="-1"
+			aria-labelledby="deleteDeliveryMethodModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form th:action="@{/delivery-methods/delete}" id="deleteModalForm"
+						method="post">
+						<div class="modal-header">
+							<h5 class="modal-title" id="deleteDeliveryMethodModalLabel">
+								<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+								Delete
+							</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"
+								aria-label="Close"></button>
+						</div>
+						<div class="modal-body">
+							<p>
+								Are you sure you want to delete the delivery method <strong
+									id="deleteDeliveryMethodName"></strong>?
+							</p>
+							<p class="text-muted small">This action cannot be undone.</p>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary"
+								data-bs-dismiss="modal">
+								<i class="fas fa-times me-1"></i> Cancel
+							</button>
+							<button id="confirmDeleteBtn" type="submit"
+								class="btn btn-danger">
+								<i class="fas fa-trash me-1"></i> Delete
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Page-specific scripts -->
+	<div layout:fragment="scripts">
+		<script>
+			function clearForm() {
+				$('#deliveryMethodForm')[0].reset();
+				$('input, select, textarea').removeClass('is-invalid');
+				showToast('Form cleared', 'info');
+			}
+
+			function deleteDeliveryMethod(button) {
+				var id = button.getAttribute('data-id');
+				var name = button.getAttribute('data-name');
+
+				$("#deleteModalForm").attr("action",
+						CONTEXT_PATH + 'delivery-methods/delete?id=' + id);
+				$("#deleteDeliveryMethodName").text(name);
+				$('#deleteDeliveryMethodModal').modal('show');
+			}
+		</script>
+	</div>
+</body>
+</html>

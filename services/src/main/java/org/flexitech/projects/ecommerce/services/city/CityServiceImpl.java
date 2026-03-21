@@ -5,13 +5,11 @@ import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
-import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.city.CitySearchDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.city.City;
-import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.flexitech.projects.ecommerce.persistence.entities.state.State;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.city.CityRepository;
@@ -173,7 +171,7 @@ public class CityServiceImpl implements CityService {
 	@Override
 	public List<CityDTO> getCityByState(Long stateId, Integer code) {
 		 return cityRepository
-		            .findByStateAndStatus(stateId, ActiveStatus.ACTIVE.getCode())
+		            .findByStateAndStatus(stateId, code)
 		            .stream()
 		            .map(CityDTO::new)
 		            .toList();

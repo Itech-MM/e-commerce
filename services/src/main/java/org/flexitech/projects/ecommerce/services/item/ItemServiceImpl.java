@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -18,11 +19,15 @@ import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.color.ColorTemplate;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
+import org.flexitech.projects.ecommerce.persistence.entities.shop.Shop;
+import org.flexitech.projects.ecommerce.persistence.entities.shop_item.ShopItem;
 import org.flexitech.projects.ecommerce.persistence.entities.size.SizeTemplateItem;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.color.ColorTemplateRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.shop.shop_item.ShopItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.size.SizeTemplateItemRepository;
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
@@ -38,10 +43,12 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ItemServiceImpl implements ItemService {
 
 	private final AuthenticationService authService;
@@ -52,20 +59,8 @@ public class ItemServiceImpl implements ItemService {
 	private final SizeTemplateItemRepository sizeTemplateItemRepository;
 	private final CustomerAuthenticationService customerAuthenticationService;
 	private final FavouriteService favouriteService;
-
-	public ItemServiceImpl(ProductRepository productRepository, ItemRepository itemRepository, ImageUtils imageUtils,
-			AuthenticationService authService, SizeTemplateItemRepository sizeTemplateItemRepository,
-			ColorTemplateRepository colorTemplateRepository, FavouriteService favouriteService,
-			CustomerAuthenticationService customerAuthenticationService) {
-		this.authService = authService;
-		this.itemRepository = itemRepository;
-		this.productRepository = productRepository;
-		this.imageUtils = imageUtils;
-		this.colorTemplateRepository = colorTemplateRepository;
-		this.sizeTemplateItemRepository = sizeTemplateItemRepository;
-		this.customerAuthenticationService = customerAuthenticationService;
-		this.favouriteService = favouriteService;
-	}
+	private final ShopRepository shopRepository;
+	private final ShopItemRepository shopItemRepository;
 
 	@Override
 	public ItemDTO manageItem(ItemDTO dto) throws Exception {
@@ -229,9 +224,10 @@ public class ItemServiceImpl implements ItemService {
 	}
 
 	@Override
-	public ItemDTO getItemById(Long id) throws Exception {
+	public ItemDTO getItemById(Long id, Long shopId) throws Exception {
 		Item item = this.itemRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
+		item.setQuantity(getAvailableItemQuantityInShop(id, shopId));
 		return resolveImagePath(item);
 	}
 
@@ -258,6 +254,9 @@ public class ItemServiceImpl implements ItemService {
 			Boolean isFav = favMap.get(dto.getProductDTO().getId());
 			dto.getProductDTO().setFav(isFav != null && isFav);
 		}
+
+		dto.setQuantity(getAvailableItemQuantityInShop(dto.getId(), null));
+
 		return dto;
 	}
 
@@ -280,5 +279,23 @@ public class ItemServiceImpl implements ItemService {
 	@Override
 	public void batchSave(List<Item> entities) {
 		itemRepository.saveAll(entities);
+	}
+
+	@Override
+	public Integer getAvailableItemQuantityInShop(Long itemId, Long shopId) {
+		Optional<Shop> defaultShop = CommonValidators.validLong(shopId) ? this.shopRepository.findById(shopId)
+				: this.shopRepository.findDefaultShop();
+
+		if (defaultShop.isPresent()) {
+			Optional<ShopItem> shopItem = this.shopItemRepository.findByItem_IdAndShop_Id(itemId,
+					defaultShop.get().getId());
+			if (shopItem.isPresent()) {
+				return shopItem.get().getQuantity();
+			}
+		}
+
+		Optional<Item> item = itemRepository.findById(itemId);
+
+		return item.isPresent() ? item.get().getQuantity() : 0;
 	}
 }

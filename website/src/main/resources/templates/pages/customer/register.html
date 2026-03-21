@@ -30,7 +30,7 @@
 				<div th:if="${errorMessage}" class="alert alert-danger"
 					th:text="${errorMessage}"></div>
 
-				<form method="post" th:action="@{/customer/register}"
+				<form method="post" th:action="@{/register}"
 					th:object="${customerDTO}" enctype="multipart/form-data"
 					id="registerForm" class="needs-validation" novalidate>
 

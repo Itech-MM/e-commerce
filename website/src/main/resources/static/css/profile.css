@@ -1,30 +1,30 @@
 @charset "UTF-8";
 
 .glass-card {
-	background: rgba(255, 255, 255, 0.8);
+	background: var(--card-bg);
 	backdrop-filter: blur(10px);
 	-webkit-backdrop-filter: blur(10px);
-	border: 1px solid rgba(255, 255, 255, 0.3);
+	border: var(--glass-border);
 }
 
 .nav-link-modern {
 	border-radius: 12px;
 	transition: all 0.2s ease;
-	color: #2c3e50;
+	color: var(--dark-color);
 	font-weight: 500;
 	padding: 0.75rem 1rem;
 }
 
 .nav-link-modern:hover {
-	background-color: #f8f9fa;
-	color: #0d6efd;
+	background-color: var(--light-bg);
+	color: var(--primary-color);
 	transform: translateX(5px);
 }
 
 .nav-link-modern.active {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: linear-gradient(135deg, var(--primary-color) 0%, var(--info-color) 100%);
 	color: white !important;
-	box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 15px var(--shadow-color);
 }
 
 .nav-link-modern.active i {
@@ -35,21 +35,21 @@
 	width: 80px;
 	height: 80px;
 	object-fit: cover;
-	border: 3px solid white;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+	border: 3px solid var(--border-color);
+	box-shadow: 0 4px 10px var(--shadow-color);
 }
 
 .menu-icon {
 	width: 24px;
 	text-align: center;
-	color: #6c757d;
+	color: var(--secondary-color);
 	transition: color 0.2s;
 }
 
 .nav-link-modern:hover .menu-icon {
-	color: #0d6efd;
+	color: var(--primary-color);
 }
 
 .nav-link-modern.active .menu-icon {
-	color: white !important;
+	color: var(--border-color) !important;
 }

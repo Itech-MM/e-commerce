@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.dto.shop;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.dto.currency.CurrencyDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.shop.Shop;
@@ -22,6 +23,8 @@ public class ShopDTO extends CommonDTO {
 	private String contactEmail;
 	private String mapUrl;
 	private String logo;
+
+	private Boolean defaultShop;
 
 	private CurrencyDTO currencyDTO;
 	private Long currencyId;
@@ -47,11 +50,14 @@ public class ShopDTO extends CommonDTO {
 		this.mapUrl = s.getMapUrl();
 		this.logo = s.getLogo();
 
+		this.defaultShop = CommonValidators.validInteger(s.getDefaultShopStatus())
+				&& ActiveStatus.ACTIVE.getCode().equals(s.getDefaultShopStatus());
+
 		this.facebookLink = s.getFacebookLink();
 		this.instagramLink = s.getInstagramLink();
 		this.tiktokLink = s.getTiktokLink();
 		this.viberPhoneNumber = s.getViberPhoneNumber();
-		
+
 		if (CommonValidators.isValidObject(s.getCurrency())) {
 			currencyDTO = new CurrencyDTO(s.getCurrency());
 			currencyId = s.getCurrency().getId();

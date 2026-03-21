@@ -122,7 +122,8 @@
 
 							<input type="hidden" id="currentItemId"
 								th:value="${selectedItem.id}"> <input type="hidden"
-								id="productId" th:value="${product.id}"> <input
+								id="currentShopId" th:value="${shop.id}"> <input
+								type="hidden" id="productId" th:value="${product.id}"> <input
 								type="hidden" id="itemQuantity"
 								th:value="${selectedItem.quantity}"> <input
 								type="hidden" id="selectedColorId"
@@ -218,6 +219,22 @@
 										<i class="fas fa-plus"></i>
 									</button>
 								</div>
+							</div>
+
+							<div class="variants-section mb-3">
+								<span class="variant-label pb-2"
+									th:text="#{shop.label.available}">Shops</span>
+								<div class="variant-row" th:if="${not #lists.isEmpty(shopList)}">
+									<div class="d-flex flex-wrap gap-2">
+										<span class="variant-chip shop" th:each="shop : ${shopList}"
+											th:data-shopid="${shop.id}"
+											th:classappend="${shop.defaultShop} ? 'active' : ''">
+											<img class="color-dot" th:src="${shop.logo}"> <span
+											th:text="${shop.displayName}">Shop</span>
+										</span>
+									</div>
+								</div>
+
 							</div>
 
 							<!-- Action buttons -->

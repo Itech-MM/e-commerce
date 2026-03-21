@@ -9,6 +9,7 @@ import org.flexitech.projects.ecommerce.commons.utils.DateUtils;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
+import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.cart.Cart;
 
 import lombok.Getter;
@@ -27,6 +28,7 @@ public class CartDTO extends CommonDTO{
 	private String expiration;
 	private Integer status;
 	private String statusDesc;
+	private ShopDTO shopDTO;
 	
 	public CartDTO(Cart c) {
 		super(c);
@@ -35,6 +37,9 @@ public class CartDTO extends CommonDTO{
 		}
 		if(c.getItem() != null) {
 			this.itemDTO = new ItemDTO(c.getItem());
+		}
+		if(c.getShop() != null) {
+			this.shopDTO = new ShopDTO(c.getShop());
 		}
 		
 		this.quantity = c.getQuantity();

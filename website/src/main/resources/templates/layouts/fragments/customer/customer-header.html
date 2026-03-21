@@ -74,7 +74,7 @@
 						</button>
 					</div>
 					<div class="nav-item" sec:authorize="isAuthenticated()">
-						<a class="nav-link position-relative p-2" th:href="@{/wishlist}">
+						<a class="nav-link position-relative p-2" th:href="@{/customer/wishlist}">
 							<i class="fas fa-heart fa-lg"></i> <span
 							class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-wishlist"
 							th:text="${totalWishlist}">0</span>
@@ -84,7 +84,7 @@
 
 
 					<div class="nav-item" sec:authorize="isAuthenticated()">
-						<a class="nav-link position-relative py-2" th:href="@{/cart}">
+						<a class="nav-link position-relative py-2" th:href="@{/customer/carts}">
 							<i class="fas fa-shopping-bag fa-lg"></i> <span
 							class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-cart"
 							th:text="${totalCarts} ?: 0">0</span>

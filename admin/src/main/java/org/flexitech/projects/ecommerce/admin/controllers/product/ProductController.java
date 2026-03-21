@@ -200,7 +200,7 @@ public class ProductController {
 				List<SizeTemplateItemDTO> sizeTemplateItemList = new ArrayList<SizeTemplateItemDTO>();
 
 				if (CommonValidators.validLong(itemId)) {
-					itemDTO = itemService.getItemById(itemId);
+					itemDTO = itemService.getItemById(itemId, null);
 				}
 
 				if (productDTO.getProductCategory() != null

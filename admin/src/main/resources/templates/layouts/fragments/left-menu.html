@@ -12,9 +12,22 @@
 			<nav class="nav flex-column p-3" id="leftMenu">
 				<a class="nav-link" href="/" th:href="@{/}"> <i
 					class="fas fa-tachometer-alt"></i> Dashboard
-				</a> <a class="nav-link" href="/" th:href="@{/shop}"> <i
+				</a> 
+				
+				<div class="shop-menu">
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#shopSubmenu" role="button" aria-expanded="false"
+						aria-controls="userSubmenu"> <i
 					class="fas fa-store"></i> Shop
-				</a>
+					</a>
+					<div class="collapse sub-menu" id="shopSubmenu">
+						<a class="nav-link" th:href="@{/shop}"> <i
+							class="fas fa-store"></i> Shops Manage
+						</a> <a class="nav-link" th:href="@{/shop/items}"> <i
+							class="fas fa-list"></i> Items
+						</a>
+					</div>
+				</div>
 
 				<!-- User Menu -->
 				<div class="user-menu">
@@ -156,6 +169,8 @@
 							class="fas fa-palette"></i> Color Template
 						</a> <a class="nav-link" th:href="@{/size-template}"> <i
 							class="fas fa-ruler-combined"></i> Size Template
+						</a> <a class="nav-link" th:href="@{/delivery-methods}"> <i
+							class="fas fa-truck"></i> Delivery Method
 						</a>
 					</div>
 				</div>

@@ -3,7 +3,6 @@ package org.flexitech.projects.ecommerce.persistence.repositories.city;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.persistence.entities.city.City;
-import org.flexitech.projects.ecommerce.persistence.entities.state.State;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

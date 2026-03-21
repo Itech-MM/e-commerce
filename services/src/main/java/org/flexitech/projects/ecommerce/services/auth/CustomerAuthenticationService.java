@@ -1,5 +1,6 @@
 package org.flexitech.projects.ecommerce.services.auth;
 
+import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
@@ -18,9 +19,11 @@ import lombok.extern.slf4j.Slf4j;
 public class CustomerAuthenticationService implements UserDetailsService {
 
 	private final CustomerRepository customerRepository;
+	private final ImageUtils imageUtils;
 
-	public CustomerAuthenticationService(CustomerRepository customerRepository) {
+	public CustomerAuthenticationService(CustomerRepository customerRepository, ImageUtils imageUtils) {
 		this.customerRepository = customerRepository;
+		this.imageUtils = imageUtils;
 
 	}
 
@@ -49,9 +52,20 @@ public class CustomerAuthenticationService implements UserDetailsService {
 			return null;
 		}
 		if (authentication.getPrincipal() instanceof Customer authUser) {
-			return new CustomerDTO(authUser);
+			return resolvedImagePath(authUser);
 		}
 		return null;
+	}
+
+	public Long getCurrentCustomerId() {
+		return getLoggedCustomer() != null ? getLoggedCustomer().getId() : null;
+	}
+	
+	private CustomerDTO resolvedImagePath(Customer c) {
+
+		CustomerDTO cust = new CustomerDTO(c);
+		cust.setProfileImage(imageUtils.getImageUrl(cust.getProfileImage()));
+		return cust;
 	}
 
 }

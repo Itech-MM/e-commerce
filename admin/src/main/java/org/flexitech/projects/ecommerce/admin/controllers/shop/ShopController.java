@@ -24,44 +24,54 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class ShopController {
-	
+
 	private final ShopService shopService;
 	private final CurrencyService currencyService;
-	
+
 	@GetMapping("/shop")
 	public String shop(Model model, @RequestParam(required = false) Long id) {
-		ShopDTO dto = shopService.getShopById(CommonValidators.validLong(id) ? id: 1L);
-		model.addAttribute("dto", dto);
-		model.addAttribute("currencyList", currencyService.getAllCurrency(ActiveStatus.ACTIVE.getCode()));
+		ShopDTO dto = new ShopDTO();
+		if(CommonValidators.validLong(id)) {
+			dto = this.shopService.getShopById(id);
+		}
+		commonModel(model, dto);
 		return "pages/shop/index";
 	}
-	
+
 	@PostMapping("/shop")
-	public String manageShop(@Valid@ModelAttribute ShopDTO dto, BindingResult result, Model model, RedirectAttributes redirectAttributes) {
+	public String manageShop(@Valid @ModelAttribute ShopDTO dto, BindingResult result, Model model,
+			RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
-			model.addAttribute("dto", dto);
-			model.addAttribute("currencyList", currencyService.getAllCurrency(ActiveStatus.ACTIVE.getCode()));
-            return "pages/shop/index";
-        }
+			commonModel(model, dto);
+			return "pages/shop/index";
+		}
 
-        try {
-            shopService.manageShop(dto);
+		try {
+			shopService.manageShop(dto);
 
-            if (dto.getId() != null) {
-                redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "Shop updated successfully!");
-            } else {
-                redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "Shop created successfully!");
-            }
+			if (dto.getId() != null) {
+				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
+						"Shop updated successfully!");
+			} else {
+				redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
+						"Shop created successfully!");
+			}
 
-            return "redirect:/shop";
+			return "redirect:/shop";
 
-        } catch (Exception e) {
-            log.error("Error saving shop: {}", ExceptionUtils.getStackTrace(e));
-            model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
-            model.addAttribute("dto", dto);
-            model.addAttribute("currencyList", currencyService.getAllCurrency(ActiveStatus.ACTIVE.getCode()));
-            return "pages/shop/index";
-        }
+		} catch (Exception e) {
+			log.error("Error saving shop: {}", ExceptionUtils.getStackTrace(e));
+			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
+			commonModel(model, dto);
+			return "pages/shop/index";
+		}
 	}
 	
+
+	private void commonModel(Model model, ShopDTO dto) {
+		model.addAttribute("dto", dto);
+		model.addAttribute("currencyList", currencyService.getAllCurrency(ActiveStatus.ACTIVE.getCode()));
+		model.addAttribute("shopList", shopService.getAllShops());
+	}
+
 }
