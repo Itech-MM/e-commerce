@@ -56,12 +56,13 @@ public class AuthApiController {
 	}
 
 	// create
-	@PostMapping("/create")
+	@PostMapping("/Register")
 	public ResponseEntity<BaseResponse<?>> createCustomer(@RequestBody CustomerRequest request) {
 		BaseResponse<CustomerResponse> response = new BaseResponse<CustomerResponse>();
+		log.debug("Register api tart ...");
 		try {
 			CustomerDTO saved = customerService.manageCustomer(request.convertToDTO());
-
+			log.debug("Customer Login start ...");
 			response.setData(new CustomerResponse().copyFormDTO(saved));
 			response.setStatusCode(1);
 			response.setSuccess(true);
@@ -70,9 +71,10 @@ public class AuthApiController {
 			response.setStatusCode(-1);
 			response.setSuccess(false);
 			response.setMessage(e.getMessage());
+			log.debug("Login api start error ...");
 			return ResponseEntity.internalServerError().body(response);
 		}
-
+		log.debug("Login api start error ...");
 		return ResponseEntity.ok(response);
 	}
 }

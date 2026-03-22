@@ -5,9 +5,13 @@ import java.util.Date;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import lombok.Data;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CustomerResponse {
 	private Long id;
 	private String name;
@@ -18,6 +22,7 @@ public class CustomerResponse {
 
 	private String profileImage;
 
+	 @JsonIgnore
 	private String password;
 
 	private Date dob;
