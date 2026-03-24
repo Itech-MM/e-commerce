@@ -35,7 +35,7 @@ $(document).ready(function() {
 		$input.val(val);
 
 		var $addToCart = $(this).closest('.product-actions')
-			.next('.action-buttons')
+			.next().next('.action-buttons')
 			.find('.btn-add-to-cart');
 		if ($addToCart.length) {
 			$addToCart.attr('data-quantity', val);

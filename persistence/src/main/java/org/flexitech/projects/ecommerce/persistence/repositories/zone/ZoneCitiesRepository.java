@@ -19,4 +19,14 @@ public interface ZoneCitiesRepository extends JpaRepository<ZoneCities, Long> {
 		        @Param("zoneId") Long zoneId,
 		        @Param("status") Integer status
 		);
+	
+	@Query("""
+		       SELECT zc
+		       FROM ZoneCities zc
+		       WHERE zc.city.id = :cityId
+		       AND (:status IS NULL OR zc.status = :status)
+		       ORDER BY zc.sequence ASC
+		       """)
+		List<ZoneCities> findByCityIdAndStatus(@Param("cityId") Long cityId,
+		                                       @Param("status") Integer status);
 }

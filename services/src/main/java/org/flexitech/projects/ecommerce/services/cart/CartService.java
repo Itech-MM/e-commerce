@@ -11,6 +11,7 @@ import org.flexitech.projects.ecommerce.dto.cart.CartRequestDTO;
 
 public interface CartService {
     List<CartDTO> getActiveCustomerCart(Long customerId);
+    List<CartDTO> getActiveCartByIds(List<Long> ids, Long customerId);
     CartDTO manageCart(CartRequestDTO request, Long customerId) throws ItemNotFoundException, CustomerNotFoundException;
     Integer countCartByCustomer(Long customerId);
     CartDTO updateCartItem(Long customerId, Long itemId, Integer newQuantity) throws ItemNotFoundException, CartItemNotFoundException;

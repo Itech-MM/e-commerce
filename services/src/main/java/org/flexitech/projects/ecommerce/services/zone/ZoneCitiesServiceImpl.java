@@ -1,9 +1,11 @@
 package org.flexitech.projects.ecommerce.services.zone;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.zone.ZoneCitiesDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.city.City;
 import org.flexitech.projects.ecommerce.persistence.entities.state.State;
@@ -110,6 +112,24 @@ public class ZoneCitiesServiceImpl implements ZoneCitiesService {
 				.orElseThrow(() -> new EntityNotFoundException("Size template item doesn't exist!"));
 		zoneCitiesRepository.delete(zoneCities);
 
+	}
+
+	@Override
+	public BigDecimal getDeliveryFeeByCityId(Long cityId) {
+	    List<ZoneCities> dataList = this.zoneCitiesRepository.findByCityIdAndStatus(cityId, ActiveStatus.ACTIVE.getCode());
+	    
+	    if (!CommonValidators.validList(dataList)) {
+	        return (BigDecimal.ZERO);
+	    }
+	    
+	    if (dataList.size() > 1) {
+	        log.warn("City {} has multiple active zones. Using first by sequence.", cityId);
+	    }
+	    Zone zone = dataList.get(0).getZone();
+	    if (zone == null) {
+	        return (BigDecimal.ZERO);
+	    }
+	    return (zone.getDeliveryFee());
 	}
 
 }

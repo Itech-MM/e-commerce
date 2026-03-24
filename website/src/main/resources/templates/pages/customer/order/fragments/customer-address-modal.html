@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Customer Address Fragment</title>
+</head>
+<body>
+	<th:block th:fragment="customer-address-modal">
+		<div class="modal fade" id="customerAddressModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content glass">
+					<div class="modal-header">
+						<h5 class="modal-title">
+							<i class="fas fa-map-marker-alt text-primary me-2"></i> <span
+								th:text="#{profile.addresses}"></span>
+						</h5>
+						<button type="button" class="btn emptyAddNewBtn btn-link text-decoration-none"
+								id="">
+								<i class="fas fa-plus me-1"></i> <span th:text="#{address.add_new}"></span>
+							</button>
+					</div>
+					<div class="modal-body">
+						<div id="address-list-container" class="d-flex flex-column gap-2"></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">
+							<i class="fas fa-times me-1"></i><span th:text="#{button.cancel}">Cancel</span>
+						</button>
+						<button type="button" class="btn btn-primary"
+							id="selectAddressBtn">
+							<i class="fas fa-check me-1"></i><span th:text="#{label.select}">Select</span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" id="addAddressModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content glass">
+					<form id="addressForm" class="needs-validation">
+						<input type="hidden" name="id" id="addressId">
+						<div class="modal-header">
+							<h5 class="modal-title" id="modalTitle"
+								th:text="#{address.add_title}">Add New Address</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"
+								aria-label="Close"></button>
+							
+						</div>
+						<div class="modal-body">
+							<div class="row g-3">
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{address.label.name}">Address
+										Name</label> <input type="text" class="form-control" name="name"
+										id="name" required>
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{address.label.type}">Type</label>
+									<select class="form-select" name="type" id="type" required>
+										<option value="" th:text="#{address.select_type}">Select
+											type</option>
+										<option th:each="type : ${addressTypeList}"
+											th:value="${type.code}" th:text="${type.desc}"></option>
+									</select>
+								</div>
+								<div class="col-12">
+									<label class="form-label"
+										th:text="#{address.label.address_line1}">Address Line
+										1</label> <input type="text" class="form-control" name="addressLine1"
+										id="addressLine1" required>
+								</div>
+								<div class="col-12">
+									<label class="form-label"
+										th:text="#{address.label.address_line2}">Address Line
+										2</label> <input type="text" class="form-control" name="addressLine2"
+										id="addressLine2">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{address.label.state}">State</label>
+									<select class="form-select" name="stateId" id="stateId"
+										required>
+										<option value="" th:text="#{address.select_state}">Select
+											state</option>
+										<option th:each="state : ${stateList}" th:value="${state.id}"
+											th:text="${state.name}"></option>
+									</select>
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{address.label.city}">City</label>
+									<select class="form-select" name="cityId" id="cityId" required>
+										<option value="" th:text="#{address.select_city}">Select
+											city</option>
+									</select>
+								</div>
+								<div class="col-md-4">
+									<label class="form-label"
+										th:text="#{address.label.postal_code}">Postal Code</label> <input
+										type="text" class="form-control" name="postalCode"
+										id="postalCode">
+								</div>
+								<div class="col-md-4">
+									<label class="form-label" th:text="#{address.label.country}">Country</label>
+									<input type="text" class="form-control" name="country"
+										id="country" value="Myanmar" readonly>
+								</div>
+								<div class="col-md-4 d-flex align-items-center">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											name="isDefault" id="isDefault" value="1"> <label
+											class="form-check-label"
+											th:text="#{address.label.set_default}">Set as default</label>
+									</div>
+								</div>
+								<!-- Google Maps fields (hidden) -->
+								<input type="hidden" name="placeId" id="placeId"> <input
+									type="hidden" name="formattedAddress" id="formattedAddress">
+								<input type="hidden" name="latitude" id="latitude"> <input
+									type="hidden" name="longitude" id="longitude"> <input
+									type="hidden" name="mapUrl" id="mapUrl">
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary"
+								data-bs-dismiss="modal" th:text="#{address.cancel}">Cancel</button>
+							<button type="submit" class="btn btn-primary"
+								th:text="#{address.save}">Save Address</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Hidden elements to store message texts for JavaScript -->
+		<span id="noAddressMessage" th:text="#{address.no_addresses}"
+			style="display: none;"></span>
+		<span id="addNewPromptMessage" th:text="#{address.add_new_prompt}"
+			style="display: none;"></span>
+		<span id="defaultLabel" th:text="#{address.default}"
+			style="display: none;"></span>
+		<span id="addNewAddressLabel" th:text="#{address.add_new}"
+			style="display: none;"></span>
+	</th:block>
+</body>

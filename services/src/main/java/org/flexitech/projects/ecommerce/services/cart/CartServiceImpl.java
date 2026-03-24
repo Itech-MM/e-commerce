@@ -57,6 +57,17 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+	public List<CartDTO> getActiveCartByIds(List<Long> ids, Long customerId) {
+		return cartRepository.findActiveCartsByCustomerIdAndCartIds(customerId, ids)
+				.stream().map(c -> {
+                    CartDTO dto = new CartDTO(c);
+                    ItemDTO item = resolveItemImagePath(c.getItem());
+                    dto.setItemDTO(item);
+                    return dto;
+                }).toList();
+	}
+
+	@Override
     @Transactional
     public CartDTO manageCart(CartRequestDTO request, Long customerId)
             throws ItemNotFoundException, CustomerNotFoundException {

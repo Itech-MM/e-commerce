@@ -1,7 +1,9 @@
 package org.flexitech.projects.ecommerce.website.controllers.customer;
 
+import java.util.Collections;
 import java.util.List;
 
+import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.AddressType;
 import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
@@ -121,5 +123,16 @@ public class CustomerAddressController {
     @ResponseBody
     public List<CityDTO> getCitiesByState(@RequestParam("stateId") Long stateId) {
         return cityService.getCityByState(stateId, ActiveStatus.ACTIVE.getCode());
+    }
+    
+    @GetMapping("/list")
+    @ResponseBody
+    public BaseResponse<List<CustomerAddressDTO>> getCustomerAddressList(){
+    	Long customerId = authService.getCurrentCustomerId();
+    	if(!CommonValidators.validLong(customerId)) {
+    		return BaseResponse.success(Collections.emptyList(), "", HttpStatus.OK.value());
+    	}
+    	
+    	return BaseResponse.success(addressService.getAddressesByCustomer(customerId), "",HttpStatus.OK.value());
     }
 }

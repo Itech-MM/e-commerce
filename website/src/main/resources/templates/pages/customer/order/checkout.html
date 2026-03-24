@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base}">
+<head>
+<title th:text="#{checkout.title}">Checkout</title>
+<th:block layout:fragment="page-css">
+	<style>
+.checkout-card {
+	transition: all 0.2s;
+}
+
+.checkout-card {
+	padding: 1rem;
+}
+
+.cart-item-img {
+	width: 60px;
+	height: 60px;
+	object-fit: cover;
+	border-radius: 0.5rem;
+}
+
+.delivery-method {
+	cursor: pointer;
+	transition: all 0.2s;
+	border: 1px solid #e9ecef;
+	border-radius: 0.5rem;
+	padding: 0.5rem 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.delivery-method.active {
+	border-color: #0d6efd;
+	background-color: #fff;
+}
+
+.address-card {
+	border: 1px solid #e9ecef;
+	border-radius: 0.5rem;
+	padding: 0.75rem;
+	background: #fff;
+}
+
+.btn-checkout {
+	border-radius: 2rem;
+	padding: 0.6rem 1.5rem;
+	font-weight: 600;
+}
+
+.delivery-icon {
+	width: 20px;
+	height: 20px;
+	margin-right: 8px;
+}
+
+.address-item * {
+	cursor: pointer;
+}
+
+.payment-method {
+	cursor: pointer;
+	transition: all 0.2s;
+	border: var(--glass-border);
+	border-radius: 0.5rem;
+	padding: 0.5rem 1rem;
+	min-width: 200px;
+}
+
+.payment-method.active {
+	border-color: #0d6efd;
+	background-color: #fff;
+}
+
+.payment-icon {
+	width: 24px;
+	height: 24px;
+	margin-right: 8px;
+}
+</style>
+</th:block>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container py-0">
+
+			<div class="d-flex align-items-center gap-2 mb-3">
+
+				<a class="btn btn-transparent" th:href="@{/customer/carts}"> <i
+					class="fas fa-arrow-left"></i>
+				</a> <span class="navbar-brand title-text fw-bold d-flex"> <span
+					th:text="#{checkout.title}">Checkout</span>
+				</span>
+			</div>
+
+			<div class="row g-3">
+				<div class="col-lg-7">
+					<div class="checkout-card glass p-4 mb-3">
+						<div class="mb-3">
+							<i class="fas fa-user me-2"></i><span
+								th:text="#{checkout.customer_info}">Customer Information</span>
+						</div>
+						<div class="">
+							<div class="row g-2">
+								<div class="col-sm-6">
+									<label class="form-label small text-muted"
+										th:text="#{checkout.name}">Name</label> <input type="text"
+										class="form-control form-control-sm"
+										th:value="${customer.name}" readonly>
+								</div>
+								<div class="col-sm-6">
+									<label class="form-label small text-muted"
+										th:text="#{checkout.phone}">Phone</label> <input type="text"
+										class="form-control form-control-sm"
+										th:value="${customer.phoneNo}" readonly>
+								</div>
+								<div class="col-12">
+									<label class="form-label small text-muted"
+										th:text="#{checkout.email}">Email</label> <input type="email"
+										class="form-control form-control-sm"
+										th:value="${customer.email}" readonly>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Delivery Address -->
+					<div class="checkout-card glass p-4 pb-2 mb-3">
+						<div class="mb-3">
+							<i class="fas fa-map-marker-alt me-2"></i><span
+								th:text="#{checkout.address}">Delivery Address</span>
+						</div>
+						<div id="addressDisplayContainer">
+							<div th:if="${defaultAddress != null}" class="address-card">
+								<input type="hidden" id="selectedCityId"
+									th:value="${defaultAddress.cityId}"> <input
+									type="hidden" id="selectedAddressId"
+									th:value="${defaultAddress.cityId}">
+								<p class="fw-semibold mb-1" th:text="${defaultAddress.name}">Address
+									Name</p>
+								<p class="small mb-1"
+									th:text="${defaultAddress.formattedAddress}">Full Address</p>
+								<p class="small text-muted mb-0"
+									th:text="|${defaultAddress.city?.name}, ${defaultAddress.state?.name}, ${defaultAddress.country}|">City,
+									State, Country</p>
+								<p class="small text-muted mb-0"
+									th:if="${defaultAddress.postalCode}"
+									th:text="'Postal Code: ' + ${defaultAddress.postalCode}"></p>
+							</div>
+							<div th:unless="${defaultAddress != null}"
+								class="text-center py-2">
+								<i class="fas fa-exclamation-circle text-warning me-1"></i> <span
+									th:text="#{checkout.no_address}">No default address
+									found. Please add an address.</span>
+							</div>
+
+						</div>
+						<div class="mt-2 text-end">
+							<button id="addressButton"
+								class="btn btn-link text-decoration-none text-primary small"
+								th:text="#{checkout.change_address}">Change Address</button>
+						</div>
+					</div>
+
+					<!-- Delivery Method -->
+
+
+					<!-- Cart Items -->
+					<div class="checkout-card glass p-4">
+						<div class="">
+							<i class="fas fa-shopping-bag me-2"></i><span
+								th:text="#{checkout.items}">Items</span>
+						</div>
+						<div class=" p-0">
+							<div th:each="cart : ${cartList}"
+								class="cart-item border-bottom p-3"
+								th:data-total="${cart.totalPrice}">
+								<div class="row align-items-center">
+									<div class="col-3 col-md-2">
+										<img th:src="${cart.itemDTO.defaultImage}"
+											class="cart-item-img w-100">
+									</div>
+									<div class="col-6 col-md-7">
+										<h6 class="fw-semibold mb-1 text-truncate"
+											th:text="${cart.itemDTO.name}">Product</h6>
+										<p class="small text-muted mb-0"
+											th:if="${cart.itemDTO.colorTemplateDTO}"
+											th:text="'Color: ' + ${cart.itemDTO.colorTemplateDTO.name}"></p>
+										<p class="small text-muted mb-0"
+											th:if="${cart.itemDTO.sizeTemplateItemDTO}"
+											th:text="'Size: ' + ${cart.itemDTO.sizeTemplateItemDTO.name}"></p>
+										<div class="mt-1">
+											<span class="badge bg-light text-dark"
+												th:text="'Qty: ' + ${cart.quantity}"></span>
+										</div>
+									</div>
+									<div class="col-3 col-md-3 text-end">
+										<span class="fw-bold" th:text="${cart.totalPriceDesc}">$0.00</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Right column: Order Summary -->
+				<div class="col-lg-5">
+
+					<div class="checkout-card glass p-4 mb-3">
+						<div class="mb-3">
+							<i class="fas fa-truck me-2"></i><span
+								th:text="#{checkout.delivery_method}">Delivery Method</span>
+						</div>
+						<div class="">
+							<div th:each="method : ${deliveryMethods}"
+								class="delivery-method d-flex justify-content-between align-items-center"
+								th:data-code="${method.code}"
+								th:data-fee="${method.orderFee ? 'paid' : 'free'}">
+								<div>
+									<!-- Icon: show image if exists, otherwise fallback icon -->
+									<img th:if="${method.iconImage}" th:src="${method.iconImage}"
+										class="delivery-icon" alt=""> <span
+										th:text="${method.name}">Standard Delivery</span> <span
+										class="badge bg-light text-muted ms-2"
+										th:if="${method.orderFee}" th:text="#{checkout.paid_delivery}">Paid</span>
+									<span class="badge bg-success ms-2"
+										th:unless="${method.orderFee}"
+										th:text="#{checkout.free_delivery}">Free</span>
+								</div>
+								<div class="form-check">
+									<input class="form-check-input" type="radio"
+										name="deliveryMethod" th:value="${method.code}"
+										th:checked="${methodStat.first}">
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="checkout-card glass p-4 mb-3">
+						<div class="mb-3">
+							<i class="fas fa-credit-card me-2"></i><span
+								th:text="#{checkout.payment_method}">Payment Method</span>
+						</div>
+						<div class="row g-2">
+							<div th:each="type : ${paymentTypes}" class="col-md-6 col-sm-12">
+								<div
+									class="payment-method d-flex justify-content-between align-items-center"
+									th:data-id="${type.id}" th:data-code="${type.code}"
+									th:data-name="${type.name}"
+									th:data-online-status="${type.onlineStatus}"
+									th:data-instruction="${type.instruction}"
+									th:data-qr="${type.qrImage}"
+									th:data-phone="${type.phoneNumber}"
+									th:data-account="${type.accountNumber}">
+									<div>
+										<img th:if="${type.logo}" th:src="${type.logo}"
+											class="payment-icon" alt=""> <span
+											th:text="${type.name}"></span>
+									</div>
+									<div class="form-check">
+										<input class="form-check-input payment-radio" type="radio"
+											name="paymentMethod" th:value="${type.id}">
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="checkout-card glass p-4 sticky-top"
+						style="top: 90px !important; z-index: 100;">
+						<div class="mb-3">
+							<i class="fas fa-receipt me-2"></i><span
+								th:text="#{checkout.summary}">Order Summary</span>
+						</div>
+						<div class="">
+							<!-- Subtotal -->
+							<div class="d-flex justify-content-between mb-2">
+								<span class="text-muted" th:text="#{checkout.subtotal}">Subtotal</span>
+								<span class="fw-semibold" id="subtotal">$0.00</span>
+							</div>
+							<!-- Delivery Fee -->
+							<div class="d-flex justify-content-between mb-2">
+								<span class="text-muted" th:text="#{checkout.delivery_fee}">Delivery
+									Fee</span> <span class="fw-semibold" id="deliveryFee">$0.00</span>
+							</div>
+							<!-- Total -->
+							<hr class="my-2">
+							<div class="d-flex justify-content-between mb-3">
+								<span class="fw-bold" th:text="#{checkout.total}">Total</span> <span
+									class="fw-bold text-primary h5" id="total">$0.00</span>
+							</div>
+
+							<!-- Place Order Button -->
+							<form id="checkoutForm" method="post" th:action="@{/order/place}">
+								<input type="hidden" name="deliveryMethodCode"
+									id="selectedDeliveryMethod"> <input type="hidden"
+									name="addressId" th:value="${defaultAddress?.id}"> <input
+									type="hidden" name="cartIds"
+									th:value="${#strings.listJoin(cartList.![id], ',')}">
+								<button type="button" id="placeOrderBtn"
+									class="btn btn-primary w-100 btn-checkout"
+									th:text="#{checkout.place_order}">Place Order</button>
+							</form>
+
+							<div class="text-center mt-3 small text-muted">
+								<i class="fas fa-lock me-1"></i><span
+									th:text="#{checkout.secure}">Secure checkout</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="modals">
+		<div
+			th:replace="~{pages/customer/order/fragments/customer-address-modal :: customer-address-modal}"></div>
+
+		<div
+			th:replace="~{pages/customer/order/fragments/payment-modal :: payment-modal}"></div>
+
+	</div>
+
+	<div layout:fragment="scripts">
+		<script th:inline="javascript">
+        $(document).ready(function() {
+        var defaultAddressExists = [[${defaultAddress != null}]];
+        if (!defaultAddressExists) {
+            $('#checkoutForm button').prop('disabled', true).text('No Address Available');
+        }
+        });
+    </script>
+		<script th:src="@{/js/order/checkout.js}"></script>
+	</div>
+</body>
+</html>

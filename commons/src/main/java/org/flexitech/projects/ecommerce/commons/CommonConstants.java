@@ -23,6 +23,7 @@ public class CommonConstants {
 	/* Form Messages */
 	public static final String FORM_ERROR_MESSAGE = "errorMsg";
 	public static final String FORM_SUCCESS_MESSAGE = "successMsg";
+	public static final String PAGE_ERROR_MESSAGE = "pageError";
 	
 	public static final String CUSTOMER_ROLE = "ROLE_CUSTOMER";
 }

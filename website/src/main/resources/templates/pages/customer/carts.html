@@ -161,6 +161,7 @@
             </div>
         </div>
     </div>
+    <input type="hidden" id="hideFloatingCart" value="true">
 </div>
 
 <div layout:fragment="scripts">
@@ -307,7 +308,7 @@
                     return;
                 }
                 const queryString = selectedIds.map(id => `cartIds=${encodeURIComponent(id)}`).join('&');
-                window.location.href = CONTEXT_PATH + 'checkout?' + queryString;
+                window.location.href = CONTEXT_PATH + 'customer/orders/checkout?' + queryString;
             });
 
             updateSelectedTotal();

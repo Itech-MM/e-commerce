@@ -1,218 +1,279 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <meta charset="UTF-8">
-    <title>Header Fragment</title>
+<meta charset="UTF-8">
+<title>Header Fragment</title>
 </head>
 <body>
-    <th:block th:fragment="header">
-        <!-- Category tree macro (unchanged) -->
-        <th:block th:fragment="categoryTreeNodes(categories)">
-            <th:block th:each="category : ${categories}">
-                <li class="category-item">
-                    <div class="d-flex align-items-center">
-                        <a class="dropdown-item flex-grow-1"
-                           th:href="@{/product(categoryIds=${category.id})}"
-                           th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></a>
-                        <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-                            <span class="toggle-submenu px-2" role="button" data-toggle="children">
-                                <i class="fas fa-chevron-right"></i>
-                            </span>
-                        </th:block>
-                    </div>
-                    <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-                        <ul class="list-unstyled ps-3 submenu">
-                            <th:block th:replace="~{this :: categoryTreeNodes (categories=${category.subCategories})}"></th:block>
-                        </ul>
-                    </th:block>
-                </li>
-            </th:block>
-        </th:block>
+	<th:block th:fragment="header">
+		<!-- Category tree macro (unchanged) -->
+		<th:block th:fragment="categoryTreeNodes(categories)">
+			<th:block th:each="category : ${categories}">
+				<li class="category-item">
+					<div class="d-flex align-items-center">
+						<a class="dropdown-item flex-grow-1"
+							th:href="@{/product(categoryIds=${category.id})}"
+							th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></a>
+						<th:block th:if="${not #lists.isEmpty(category.subCategories)}">
+							<span class="toggle-submenu px-2" role="button"
+								data-toggle="children"> <i class="fas fa-chevron-right"></i>
+							</span>
+						</th:block>
+					</div> <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
+						<ul class="list-unstyled ps-3 submenu">
+							<th:block
+								th:replace="~{this :: categoryTreeNodes (categories=${category.subCategories})}"></th:block>
+						</ul>
+					</th:block>
+				</li>
+			</th:block>
+		</th:block>
 
-        <!-- Modal category tree (unchanged) -->
-        <th:block th:fragment="modalCategoryTree(categories)">
-            <th:block th:each="category : ${categories}">
-                <li>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox"
-                               th:id="'modal_cat_' + ${category.id}" th:value="${category.id}" name="categoryIds" />
-                        <label class="form-check-label" th:for="'modal_cat_' + ${category.id}"
-                               th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></label>
-                    </div>
-                    <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-                        <ul class="list-unstyled ms-3">
-                            <th:block th:insert="~{this :: modalCategoryTree (categories=${category.subCategories})}"></th:block>
-                        </ul>
-                    </th:block>
-                </li>
-            </th:block>
-        </th:block>
+		<!-- Modal category tree (unchanged) -->
+		<th:block th:fragment="modalCategoryTree(categories)">
+			<th:block th:each="category : ${categories}">
+				<li>
+					<div class="form-check">
+						<input class="form-check-input" type="checkbox"
+							th:id="'modal_cat_' + ${category.id}" th:value="${category.id}"
+							name="categoryIds" /> <label class="form-check-label"
+							th:for="'modal_cat_' + ${category.id}"
+							th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></label>
+					</div> <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
+						<ul class="list-unstyled ms-3">
+							<th:block
+								th:insert="~{this :: modalCategoryTree (categories=${category.subCategories})}"></th:block>
+						</ul>
+					</th:block>
+				</li>
+			</th:block>
+		</th:block>
+		<div class="bg-primary p-1 block w-100">
+			<div
+				class="container d-flex align-items-center justify-content-between">
+				<div class="d-flex align-items-end gap-2">
+					<a th:if="${not #strings.isEmpty(shop.facebookLink)}"
+						th:href="${shop.facebookLink}"
+						class="text-decoration-none text-white"> <i
+						class="fab fa-facebook-f fa-sm"></i> <small
+						th:text="#{header.facebook}">Facebook</small>
+					</a> <a th:if="${not #strings.isEmpty(shop.tiktokLink)}"
+						th:href="${shop.tiktokLink}"
+						class="text-decoration-none text-white"> <i
+						class="fab fa-tiktok fa-sm"></i> <small th:text="#{header.tiktok}">Tiktok</small>
+					</a> <a th:if="${not #strings.isEmpty(shop.instagramLink)}"
+						th:href="${shop.instagramLink}"
+						class="text-decoration-none text-white"> <i
+						class="fab fa-instagram"></i> <small th:text="#{header.instagram}">Instagram</small>
+					</a>
+				</div>
+				<div class="d-flex align-items-end gap-3">
+					<a th:href="@{?lang=mm}"
+						class="text-decoration-none d-flex text-white align-items-end gap-2">
+						<img alt="myanmar" th:src="@{/images/flags/mm-flag.png}"
+						height="20"> <small th:text="#{header.myanmar}">Myanmar</small>
+					</a> <a th:href="@{?lang=en}"
+						class="text-decoration-none text-white d-flex align-items-end gap-2">
+						<img alt="english" th:src="@{/images/flags/en-flag.png}"
+						height="20"> <small th:text="#{header.english}">English</small>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!-- Top bar (unchanged) -->
+		<nav
+			class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column">
 
-        <!-- Top bar (unchanged) -->
-        <nav class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column">
-            <div class="bg-primary p-1 block w-100">
-                <div class="container d-flex align-items-center justify-content-between">
-                    <div class="d-flex align-items-end gap-2">
-                        <a th:if="${not #strings.isEmpty(shop.facebookLink)}" th:href="${shop.facebookLink}" class="text-decoration-none text-white">
-                            <i class="fab fa-facebook-f fa-sm"></i> <small th:text="#{header.facebook}">Facebook</small>
-                        </a>
-                        <a th:if="${not #strings.isEmpty(shop.tiktokLink)}" th:href="${shop.tiktokLink}" class="text-decoration-none text-white">
-                            <i class="fab fa-tiktok fa-sm"></i> <small th:text="#{header.tiktok}">Tiktok</small>
-                        </a>
-                        <a th:if="${not #strings.isEmpty(shop.instagramLink)}" th:href="${shop.instagramLink}" class="text-decoration-none text-white">
-                            <i class="fab fa-instagram"></i> <small th:text="#{header.instagram}">Instagram</small>
-                        </a>
-                    </div>
-                    <div class="d-flex align-items-end gap-3">
-                        <a th:href="@{?lang=mm}" class="text-decoration-none d-flex text-white align-items-end gap-2">
-                            <img alt="myanmar" th:src="@{/images/flags/mm-flag.png}" height="20">
-                            <small th:text="#{header.myanmar}">Myanmar</small>
-                        </a>
-                        <a th:href="@{?lang=en}" class="text-decoration-none text-white d-flex align-items-end gap-2">
-                            <img alt="english" th:src="@{/images/flags/en-flag.png}" height="20">
-                            <small th:text="#{header.english}">English</small>
-                        </a>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Main navbar: brand, toggler (mobile), and desktop inline menu -->
-            <div class="container py-2">
-                <div class="d-flex align-items-center w-100">
-                    <!-- Brand -->
-                    <a class="navbar-brand title-text fw-bold d-flex me-auto" th:href="@{/}">
-                        <span class="logo-container me-2">
-                            <img alt="shop" th:src="${shop.logo}">
-                        </span>
-                        <span th:text="${shop.displayName}">Shop</span>
-                    </a>
+			<!-- Main navbar: brand, toggler (mobile), and desktop inline menu -->
+			<div class="container py-2">
+				<div class="d-flex align-items-center w-100">
+					<!-- Brand -->
+					<a class="navbar-brand title-text fw-bold d-flex me-auto"
+						th:href="@{/}"> <span class="logo-container me-2"> <img
+							alt="shop" th:src="${shop.logo}">
+					</span> <span th:text="${shop.displayName}">Shop</span>
+					</a>
 
-                    <!-- Mobile: search icon and offcanvas toggler -->
-                    <div class="d-lg-none">
-                        <a href="#" class="btn btn-outline-primary border-0 px-2" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="Search">
-                            <i class="fas fa-search"></i>
-                        </a>
-                        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar">
-                            <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
-                        </button>
-                    </div>
+					<!-- Mobile: search icon and offcanvas toggler -->
+					<div class="d-lg-none">
+						<a href="#" class="btn btn-outline-primary border-0 px-2"
+							data-bs-toggle="modal" data-bs-target="#searchModal"
+							aria-label="Search"> <i class="fas fa-search"></i>
+						</a>
+						<button class="navbar-toggler" type="button"
+							data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+							aria-controls="offcanvasNavbar">
+							<span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+						</button>
+					</div>
 
-                    <!-- Desktop inline menu (hidden on mobile) -->
-                    <div class="d-none d-lg-flex align-items-center flex-grow-1">
-                        <ul class="navbar-nav gap-lg-3 mx-auto mb-0">
-                            <li class="nav-item"><a class="nav-link active" th:href="@{/}" th:text="#{header.home}">Home</a></li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdownDesktop" role="button" data-bs-toggle="dropdown" aria-expanded="false" th:text="#{header.categories}">Categories</a>
-                                <ul class="dropdown-menu category-menu" aria-labelledby="categoriesDropdownDesktop">
-                                    <th:block th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" th:href="@{/product}" th:text="#{header.all_categories}">All categories</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item"><a class="nav-link" th:href="@{/product}" th:text="#{header.products}">Products</a></li>
-                            <li class="nav-item"><a class="nav-link" th:href="@{/new}" th:text="#{header.new_arrivals}">New arrivals</a></li>
-                            <li class="nav-item"><a class="nav-link" th:href="@{/contact}" th:text="#{header.contact}">Contact</a></li>
-                        </ul>
+					<!-- Desktop inline menu (hidden on mobile) -->
+					<div class="d-none d-lg-flex align-items-center flex-grow-1">
+						<ul class="navbar-nav gap-lg-3 mx-auto mb-0">
+							<li class="nav-item"><a class="nav-link active"
+								th:href="@{/}" th:text="#{header.home}">Home</a></li>
+							<li class="nav-item dropdown"><a
+								class="nav-link dropdown-toggle" href="#"
+								id="categoriesDropdownDesktop" role="button"
+								data-bs-toggle="dropdown" aria-expanded="false"
+								th:text="#{header.categories}">Categories</a>
+								<ul class="dropdown-menu category-menu"
+									aria-labelledby="categoriesDropdownDesktop">
+									<th:block
+										th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
+									<li><hr class="dropdown-divider"></li>
+									<li><a class="dropdown-item" th:href="@{/product}"
+										th:text="#{header.all_categories}">All categories</a></li>
+								</ul></li>
+							<li class="nav-item"><a class="nav-link"
+								th:href="@{/product}" th:text="#{header.products}">Products</a></li>
+							<li class="nav-item"><a class="nav-link" th:href="@{/new}"
+								th:text="#{header.new_arrivals}">New arrivals</a></li>
+							<li class="nav-item"><a class="nav-link"
+								th:href="@{/contact}" th:text="#{header.contact}">Contact</a></li>
+						</ul>
 
-                        <!-- Desktop search icon -->
-                        <a href="#" class="btn btn-outline-primary border-0 me-2 px-2" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="Search">
-                            <i class="fas fa-search"></i>
-                        </a>
+						<!-- Desktop search icon -->
+						<a href="#" class="btn btn-outline-primary border-0 me-2 px-2"
+							data-bs-toggle="modal" data-bs-target="#searchModal"
+							aria-label="Search"> <i class="fas fa-search"></i>
+						</a>
 
-                        <!-- Desktop user menu -->
-                        <ul class="navbar-nav">
-                            <li class="nav-item d-flex align-items-center" sec:authorize="!isAuthenticated()">
-                                <a th:href="@{/register}" class="nav-link p-0 me-1"><strong th:text="#{header.register}">Register</strong></a>
-                                <span class="text-muted" th:text="#{header.or}">or</span>
-                                <a th:href="@{/login}" class="nav-link p-0 ms-1"><strong th:text="#{header.login}">Login</strong></a>
-                            </li>
-                            <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
-                                <a class="nav-link dropdown-toggle profile" href="#" id="userDropdownDesktop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-user-circle fa-lg"></i>
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownDesktop">
-                                    <li><a class="dropdown-item" th:href="@{/customer/profile}" th:text="#{header.my_account}">My Account</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/orders}" th:text="#{header.my_orders}">My Orders</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <form th:action="@{/logout}" method="post">
-                                            <button class="dropdown-item" type="submit" th:text="#{header.logout}">Logout</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
-                            <li class="nav-item" sec:authorize="isAuthenticated()">
-                                <a class="nav-link position-relative" th:href="@{/customer/wishlist}">
-                                    <i class="fas fa-heart fa-lg"></i>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-wishlist" th:text="${totalWishlist}">0</span>
-                                </a>
-                            </li>
-                            <li class="nav-item" sec:authorize="isAuthenticated()">
-                                <a class="nav-link position-relative" th:href="@{/customer/carts}">
-                                    <i class="fas fa-shopping-bag fa-lg"></i>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-cart" th:text="${totalCarts} ?: 0">0</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </nav>
+						<!-- Desktop user menu -->
+						<ul class="navbar-nav">
+							<li class="nav-item d-flex align-items-center"
+								sec:authorize="!isAuthenticated()"><a
+								th:href="@{/register}" class="nav-link p-0 me-1"><strong
+									th:text="#{header.register}">Register</strong></a> <span
+								class="text-muted" th:text="#{header.or}">or</span> <a
+								th:href="@{/login}" class="nav-link p-0 ms-1"><strong
+									th:text="#{header.login}">Login</strong></a></li>
+							<li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+								<a class="nav-link dropdown-toggle profile" href="#"
+								id="userDropdownDesktop" role="button" data-bs-toggle="dropdown"
+								aria-expanded="false"> <i class="fas fa-user-circle fa-lg"></i>
+							</a>
+								<ul class="dropdown-menu dropdown-menu-end"
+									aria-labelledby="userDropdownDesktop">
+									<li><a class="dropdown-item"
+										th:href="@{/customer/profile}" th:text="#{header.my_account}">My
+											Account</a></li>
+									<li><a class="dropdown-item" th:href="@{/orders}"
+										th:text="#{header.my_orders}">My Orders</a></li>
+									<li><hr class="dropdown-divider"></li>
+									<li>
+										<form th:action="@{/logout}" method="post">
+											<button class="dropdown-item" type="submit"
+												th:text="#{header.logout}">Logout</button>
+										</form>
+									</li>
+								</ul>
+							</li>
+							<li class="nav-item" sec:authorize="isAuthenticated()"><a
+								class="nav-link position-relative"
+								th:href="@{/customer/wishlist}"> <i
+									class="fas fa-heart fa-lg"></i> <span
+									class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-wishlist"
+									th:text="${totalWishlist}">0</span>
+							</a></li>
+							<li class="nav-item" sec:authorize="isAuthenticated()"><a
+								class="nav-link position-relative" th:href="@{/customer/carts}">
+									<i class="fas fa-shopping-bag fa-lg"></i> <span
+									class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-cart"
+									th:text="${totalCarts} ?: 0">0</span>
+							</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</nav>
 
-        <!-- Offcanvas menu for mobile (slides from left) -->
-        <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
-            <div class="offcanvas-header">
-                <h5 class="offcanvas-title" id="offcanvasNavbarLabel" th:text="${shop.displayName}">Menu</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-            <div class="offcanvas-body">
-                <!-- Mobile navigation links -->
-                <ul class="navbar-nav gap-2">
-                    <li class="nav-item"><a class="nav-link" th:href="@{/}" th:text="#{header.home}">Home</a></li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdownMobile" role="button" data-bs-toggle="dropdown" aria-expanded="false" th:text="#{header.categories}">Categories</a>
-                        <ul class="dropdown-menu" aria-labelledby="categoriesDropdownMobile">
-                            <th:block th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" th:href="@{/product}" th:text="#{header.all_categories}">All categories</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/product}" th:text="#{header.products}">Products</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/new}" th:text="#{header.new_arrivals}">New arrivals</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/contact}" th:text="#{header.contact}">Contact</a></li>
-                </ul>
+		<!-- Offcanvas menu for mobile (slides from left) -->
+		<div class="offcanvas offcanvas-start" tabindex="-1"
+			id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+			<div class="offcanvas-header">
+				<h5 class="offcanvas-title" id="offcanvasNavbarLabel"
+					th:text="${shop.displayName}">Menu</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+					aria-label="Close"></button>
+			</div>
+			<div class="offcanvas-body">
+				<!-- Mobile navigation links -->
+				<ul class="navbar-nav gap-2">
+					<li class="nav-item"><a class="nav-link" th:href="@{/}"
+						th:text="#{header.home}">Home</a></li>
+					<li class="nav-item dropdown"><a
+						class="nav-link dropdown-toggle" href="#"
+						id="categoriesDropdownMobile" role="button"
+						data-bs-toggle="dropdown" aria-expanded="false"
+						th:text="#{header.categories}">Categories</a>
+						<ul class="dropdown-menu"
+							aria-labelledby="categoriesDropdownMobile">
+							<th:block
+								th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
+							<li><hr class="dropdown-divider"></li>
+							<li><a class="dropdown-item" th:href="@{/product}"
+								th:text="#{header.all_categories}">All categories</a></li>
+						</ul></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/product}"
+						th:text="#{header.products}">Products</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/new}"
+						th:text="#{header.new_arrivals}">New arrivals</a></li>
+					<li class="nav-item"><a class="nav-link" th:href="@{/contact}"
+						th:text="#{header.contact}">Contact</a></li>
+				</ul>
 
-                <!-- Mobile user section -->
-                <hr>
-                <div sec:authorize="!isAuthenticated()" class="d-flex justify-content-around">
-                    <a th:href="@{/register}" class="btn btn-outline-primary flex-fill me-1" th:text="#{header.register}">Register</a>
-                    <a th:href="@{/login}" class="btn btn-primary flex-fill ms-1" th:text="#{header.login}">Login</a>
-                </div>
-                <div sec:authorize="isAuthenticated()">
-                    <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/profile}" th:text="#{header.my_account}"><i class="fas fa-user me-2"></i>My Account</a></li>
-                        <li class="nav-item"><a class="nav-link" th:href="@{/orders}" th:text="#{header.my_orders}"><i class="fas fa-box me-2"></i>My Orders</a></li>
-                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/wishlist}" th:text="#{header.wishlist}"><i class="fas fa-heart me-2"></i>Wishlist <span class="badge bg-danger total-wishlist" th:text="${totalWishlist}">0</span></a></li>
-                        <li class="nav-item"><a class="nav-link" th:href="@{/customer/carts}" th:text="#{header.cart}"><i class="fas fa-shopping-bag me-2"></i>Cart <span class="badge bg-danger total-cart" th:text="${totalCarts} ?: 0">0</span></a></li>
-                        <li class="nav-item">
-                            <form th:action="@{/logout}" method="post">
-                                <button class="btn btn-link nav-link" type="submit" th:text="#{header.logout}"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
+				<!-- Mobile user section -->
+				<hr>
+				<div sec:authorize="!isAuthenticated()"
+					class="d-flex justify-content-around">
+					<a th:href="@{/register}"
+						class="btn btn-outline-primary flex-fill me-1"
+						th:text="#{header.register}">Register</a> <a th:href="@{/login}"
+						class="btn btn-primary flex-fill ms-1" th:text="#{header.login}">Login</a>
+				</div>
+				<div sec:authorize="isAuthenticated()">
+					<ul class="navbar-nav">
+						<li class="nav-item"><a class="nav-link"
+							th:href="@{/customer/profile}" th:text="#{header.my_account}"><i
+								class="fas fa-user me-2"></i>My Account</a></li>
+						<li class="nav-item"><a class="nav-link" th:href="@{/orders}"
+							th:text="#{header.my_orders}"><i class="fas fa-box me-2"></i>My
+								Orders</a></li>
+						<li class="nav-item"><a class="nav-link"
+							th:href="@{/customer/wishlist}" th:text="#{header.wishlist}"><i
+								class="fas fa-heart me-2"></i>Wishlist <span
+								class="badge bg-danger total-wishlist"
+								th:text="${totalWishlist}">0</span></a></li>
+						<li class="nav-item"><a class="nav-link"
+							th:href="@{/customer/carts}" th:text="#{header.cart}"><i
+								class="fas fa-shopping-bag me-2"></i>Cart <span
+								class="badge bg-danger total-cart" th:text="${totalCarts} ?: 0">0</span></a></li>
+						<li class="nav-item">
+							<form th:action="@{/logout}" method="post">
+								<button class="btn btn-link nav-link" type="submit"
+									th:text="#{header.logout}">
+									<i class="fas fa-sign-out-alt me-2"></i>Logout
+								</button>
+							</form>
+						</li>
+					</ul>
+				</div>
 
-                <!-- Mobile search (opens modal) -->
-                <hr>
-                <a href="#" class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#searchModal" data-bs-dismiss="offcanvas">
-                    <i class="fas fa-search me-2"></i> <span th:text="#{header.search}">Search</span>
-                </a>
-            </div>
-        </div>
+				<!-- Mobile search (opens modal) -->
+				<hr>
+				<a href="#" class="btn btn-outline-primary w-100"
+					data-bs-toggle="modal" data-bs-target="#searchModal"
+					data-bs-dismiss="offcanvas"> <i class="fas fa-search me-2"></i>
+					<span th:text="#{header.search}">Search</span>
+				</a>
+			</div>
+		</div>
 
-        <!-- Search Modal (unchanged) -->
-        <div class="modal fade" id="searchModal" tabindex="-1"
+		<!-- Search Modal (unchanged) -->
+		<div class="modal fade" id="searchModal" tabindex="-1"
 			aria-labelledby="searchModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-lg mt-4">
 				<div class="modal-content glass">
@@ -290,6 +351,6 @@
 				</div>
 			</div>
 		</div>
-    </th:block>
+	</th:block>
 </body>
 </html>

@@ -37,4 +37,6 @@ public class TableNames {
     public static final String DELIVERY_METHOD_TBL = "delivery_methods";
     
     public static final String SHOP_ITEM_TBL = "shop_items";
+    
+    public static final String PAYMENT_TYPE_TBL = "payment_types";
 }
