@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title
+	th:text="${couponDTO.id != null} ? 'Update Coupon' : 'Create Coupon'">Coupon
+	Setup</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${couponDTO.id != null} ? 'Update Coupon' : 'Create Coupon'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${couponDTO.id != null} ? 'Update existing coupon information' : 'Create a new coupon for your store'"></p>
+		</div>
+
+		<div th:if="${param.error != null}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span
+				th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+		<div th:if="${param.success != null}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span
+				th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+		<div class="row justify-content-start">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-tag me-2 text-primary"></i> <span
+								th:text="${couponDTO.id != null} ? 'Update Coupon' : 'Create New Coupon'"></span>
+						</h6>
+					</div>
+					<div class="card-body">
+						<form th:action="@{/coupons}" th:object="${couponDTO}"
+							method="post" enctype="multipart/form-data" id="couponForm"
+							class="needs-validation">
+							<input type="hidden" th:field="*{id}">
+
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">
+										Coupon Name <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										id="name" placeholder="Enter coupon name" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
+
+								<div class="col-md-6">
+									<label for="code" class="form-label fw-bold small text-dark">
+										Coupon Code
+									</label> <input type="text" th:field="*{code}" class="form-control"
+										id="code" readonly th:disabled="${couponDTO.id != null}">
+									<div class="form-text text-muted small">Auto‑generated,
+										read‑only</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<div class="col-md-3">
+									<label for="discountType" class="form-label fw-bold small text-dark">
+										Discount Type <span class="text-danger">*</span>
+									</label> <select th:field="*{discountType}" class="form-select" id="discountType" required>
+										<option value="">Select Type</option>
+										<option th:each="dt : ${discountTypeList}" th:value="${dt.code}"
+											th:text="${dt.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('discountType')}" th:errors="*{discountType}"></div>
+								</div>
+
+								<div class="col-md-3">
+									<label for="discountValue" class="form-label fw-bold small text-dark">
+										Discount Value <span class="text-danger">*</span>
+									</label> <input type="number" th:field="*{discountValue}" step="0.01"
+										class="form-control" id="discountValue" placeholder="Amount or %" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}"></div>
+								</div>
+
+								<div class="col-md-3">
+									<label for="startDateDesc" class="form-label fw-bold small text-dark">
+										Start Date <span class="text-danger">*</span>
+									</label> <input type="date" th:field="*{startDateDesc}" class="form-control"
+										id="startDateDesc" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('startDateDesc')}" th:errors="*{startDateDesc}"></div>
+								</div>
+
+								<div class="col-md-3">
+									<label for="endDateDesc" class="form-label fw-bold small text-dark">
+										End Date <span class="text-danger">*</span>
+									</label> <input type="date" th:field="*{endDateDesc}" class="form-control"
+										id="endDateDesc" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('endDateDesc')}" th:errors="*{endDateDesc}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<div class="col-md-3">
+									<label for="status" class="form-label fw-bold small text-dark">
+										Status <span class="text-danger">*</span>
+									</label> <select th:field="*{status}" class="form-select" id="status" required>
+										<option value="">Select Status</option>
+										<option th:each="s : ${statusList}" th:value="${s.code}"
+											th:text="${s.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+								</div>
+
+								<div class="col-md-3">
+									<label for="maxUses" class="form-label fw-bold small text-dark">
+										Max Global Uses
+									</label> <input type="number" th:field="*{maxUses}" class="form-control"
+										id="maxUses" placeholder="Leave empty for unlimited">
+									<div class="form-text text-muted small">Maximum times this coupon can be used overall</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('maxUses')}" th:errors="*{maxUses}"></div>
+								</div>
+
+								<div class="col-md-3">
+									<label for="maxUsesByCustomer" class="form-label fw-bold small text-dark">
+										Max Uses per Customer
+									</label> <input type="number" th:field="*{maxUsesByCustomer}" class="form-control"
+										id="maxUsesByCustomer" placeholder="Leave empty for unlimited">
+									<div class="form-text text-muted small">How many times one customer can use this coupon</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('maxUsesByCustomer')}" th:errors="*{maxUsesByCustomer}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3">
+								<div class="col-md-12">
+									<label for="description" class="form-label fw-bold small text-dark">
+										Description
+									</label>
+									<textarea th:field="*{description}" class="form-control"
+										id="description" rows="3" placeholder="Enter coupon description"></textarea>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+								</div>
+							</div>
+
+							<div class="row mb-3" th:if="${couponDTO.id != null}">
+								<div class="col-md-12">
+									<label class="form-label fw-bold small text-dark">QR Code</label>
+									<div class="d-flex align-items-center gap-3">
+										<div th:if="${couponDTO.qrImage != null}" class="border rounded p-2 bg-light">
+											<img th:src="${couponDTO.qrImage}" alt="QR Code"
+												class="img-thumbnail" style="max-height: 150px; max-width: 150px;">
+										</div>
+										<div th:unless="${couponDTO.qrImage != null}" class="text-muted">
+											No QR image generated yet
+										</div>
+										<button type="button" id="regenerateQrBtn" class="btn btn-outline-primary btn-sm"
+											th:data-id="${couponDTO.id}">
+											<i class="fas fa-sync-alt me-1"></i> Regenerate QR
+										</button>
+									</div>
+									<div class="form-text text-muted small mt-2">
+										QR code is automatically generated from the coupon code. Use this button to regenerate.
+									</div>
+								</div>
+							</div>
+
+							<div class="row mt-4">
+								<div class="col-12 d-flex justify-content-end gap-2">
+									<a th:if="${couponDTO.id != null}"
+										th:href="@{/coupons}" class="btn btn-outline-secondary">
+										<i class="fas fa-arrow-left me-1"></i> Cancel
+									</a>
+									<button type="button" class="btn btn-outline-secondary"
+										onclick="clearForm()">
+										<i class="fas fa-redo me-1"></i> Clear
+									</button>
+									<button type="submit" class="btn btn-primary">
+										<i class="fas fa-save me-1"></i> <span
+											th:text="${couponDTO.id != null} ? 'Update Coupon' : 'Create Coupon'"></span>
+									</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-search me-2 text-primary"></i>Search Coupons
+						</h6>
+					</div>
+					<div class="card-body">
+						<form id="searchForm" th:object="${searchDTO}">
+							<div class="row g-3">
+								<div class="col-md-4">
+									<label for="searchName"
+										class="form-label fw-bold small text-dark">Name</label>
+									<input type="text" th:field="*{name}" class="form-control"
+										id="searchName" placeholder="Enter coupon name">
+								</div>
+								<div class="col-md-4">
+									<label for="searchStartDate"
+										class="form-label fw-bold small text-dark">Start Date</label>
+									<input type="date" th:field="*{startDate}" class="form-control"
+										id="searchStartDate">
+								</div>
+								<div class="col-md-4">
+									<label for="searchEndDate"
+										class="form-label fw-bold small text-dark">End Date</label>
+									<input type="date" th:field="*{endDate}" class="form-control"
+										id="searchEndDate">
+								</div>
+								<div class="col-12">
+									<div class="d-flex gap-2">
+										<button type="button" id="searchBtn" class="btn btn-primary">
+											<i class="fas fa-search me-1"></i> Search
+										</button>
+										<button type="button" id="resetBtn"
+											class="btn btn-outline-secondary">
+											<i class="fas fa-redo me-1"></i> Reset
+										</button>
+										<a th:href="@{/coupons}" class="btn btn-success ms-auto">
+											<i class="fas fa-plus me-1"></i> Add New Coupon
+										</a>
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div
+						class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-list me-2 text-primary"></i>Coupon List
+						</h6>
+						<div class="text-muted small" id="resultCount">
+							Showing <span id="pageCountSpan">0</span> of <span
+								id="totalRecordsSpan">0</span> coupons
+						</div>
+					</div>
+					<div class="card-body">
+						<div id="loadingSpinner" class="text-center d-none">
+							<div class="spinner-border text-primary" role="status">
+								<span class="visually-hidden">Loading...</span>
+							</div>
+							<p class="mt-2 text-muted">Loading coupons...</p>
+						</div>
+
+						<div class="table-responsive" id="tableContainer">
+							<table class="table table-hover table-striped">
+								<thead class="table-light">
+									<tr>
+										<th>Name</th>
+										<th>Code</th>
+										<th>Discount Type</th>
+										<th>Discount Value</th>
+										<th>Start Date</th>
+										<th>End Date</th>
+										<th>Status</th>
+										<th>Usage</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody id="couponsTableBody"></tbody>
+							</table>
+						</div>
+
+						<div class="d-flex justify-content-between align-items-center mt-4">
+							<div class="text-muted small" id="pageInfo">
+								Page <span id="currentPageSpan">1</span> of <span
+									id="totalPagesSpan">1</span>
+							</div>
+							<nav>
+								<ul id="pagination" class="pagination pagination-sm"></ul>
+							</nav>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="modals">
+		<div class="modal fade" id="deleteCouponModal" tabindex="-1"
+			aria-labelledby="deleteModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form th:action="@{/coupons/delete}" id="deleteModalForm"
+						method="post">
+						<div class="modal-header">
+							<h5 class="modal-title" id="deleteItemModalLabel">
+								<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+								Delete
+							</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"
+								aria-label="Close"></button>
+						</div>
+						<div class="modal-body">
+							<p>
+								Are you sure you want to delete the coupon <strong
+									id="deleteCouponName"></strong>?
+							</p>
+							<p class="text-muted small">This action cannot be undone.</p>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary"
+								data-bs-dismiss="modal">
+								<i class="fas fa-times me-1"></i> Cancel
+							</button>
+							<button id="confirmDeleteBtn" type="submit"
+								class="btn btn-danger">
+								<i class="fas fa-trash me-1"></i> Delete
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script
+			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+
+		<script th:inline="javascript">
+        window.CONTEXT_PATH = /*[[@{/}]]*/ '';
+
+        window.INITIAL_PAGE_DATA = {
+            pageNo: [[${searchResult != null ? searchResult.pageNo : 0}]] || 0,
+            totalPages: [[${searchResult != null ? searchResult.totalPage : 1}]] || 1,
+            limit: [[${searchResult != null ? searchResult.limit : 10}]] || 10,
+            pageCount: [[${searchResult != null ? searchResult.pageCount : 0}]] || 0,
+            totalRecords: [[${searchResult != null ? searchResult.totalRecords : 0}]] || 0
+        };
+    </script>
+
+		<script th:src="@{/js/coupon/index.js}"></script>
+	</div>
+</body>
+</html>

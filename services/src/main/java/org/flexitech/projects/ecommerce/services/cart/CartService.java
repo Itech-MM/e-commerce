@@ -8,6 +8,7 @@ import org.flexitech.projects.ecommerce.commons.exceptions.CustomerNotFoundExcep
 import org.flexitech.projects.ecommerce.commons.exceptions.ItemNotFoundException;
 import org.flexitech.projects.ecommerce.dto.cart.CartDTO;
 import org.flexitech.projects.ecommerce.dto.cart.CartRequestDTO;
+import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 
 public interface CartService {
     List<CartDTO> getActiveCustomerCart(Long customerId);
@@ -17,4 +18,6 @@ public interface CartService {
     CartDTO updateCartItem(Long customerId, Long itemId, Integer newQuantity) throws ItemNotFoundException, CartItemNotFoundException;
     void removeCartItem(Long customerId, Long itemId) throws CartItemNotFoundException;
     BigDecimal getCartTotal(Long customerId);
+    
+    boolean isCartContainMultipleStore(List<Long> ids, Long customerId);
 }

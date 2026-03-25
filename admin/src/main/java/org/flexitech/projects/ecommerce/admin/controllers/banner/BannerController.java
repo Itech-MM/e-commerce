@@ -131,7 +131,7 @@ public class BannerController {
 		} catch (Exception e) {
 			log.error("Error deleting banner: {}", ExceptionUtils.getStackTrace(e));
 			String message = e.getMessage();
-			if (e instanceof DataIntegrityViolationException d) {
+			if (e instanceof DataIntegrityViolationException) {
 				message = "Banner has been used! To delete banner the related data of banner should clear first!";
 			}
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);

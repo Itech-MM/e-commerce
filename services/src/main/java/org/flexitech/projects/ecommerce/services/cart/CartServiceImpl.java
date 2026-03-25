@@ -37,174 +37,190 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CartServiceImpl implements CartService {
 
-    private final CartRepository cartRepository;
-    private final ItemRepository itemRepository;
-    private final CustomerRepository customerRepository;
-    private final SystemSettingService systemSettingService;
-    private final ImageUtils imageUtils;
-    private final ShopRepository shopRepository;
+	private final CartRepository cartRepository;
+	private final ItemRepository itemRepository;
+	private final CustomerRepository customerRepository;
+	private final SystemSettingService systemSettingService;
+	private final ImageUtils imageUtils;
+	private final ShopRepository shopRepository;
 
-    @Override
-    public List<CartDTO> getActiveCustomerCart(Long customerId) {
-        return cartRepository
-                .findByCustomer_IdAndStatusAndExpirationAfter(customerId, ActiveStatus.ACTIVE.getCode(), new Date())
-                .stream().map(c -> {
-                    CartDTO dto = new CartDTO(c);
-                    ItemDTO item = resolveItemImagePath(c.getItem());
-                    dto.setItemDTO(item);
-                    return dto;
-                }).toList();
-    }
-
-    @Override
-	public List<CartDTO> getActiveCartByIds(List<Long> ids, Long customerId) {
-		return cartRepository.findActiveCartsByCustomerIdAndCartIds(customerId, ids)
+	@Override
+	public List<CartDTO> getActiveCustomerCart(Long customerId) {
+		return cartRepository
+				.findByCustomer_IdAndStatusAndExpirationAfter(customerId, ActiveStatus.ACTIVE.getCode(), new Date())
 				.stream().map(c -> {
-                    CartDTO dto = new CartDTO(c);
-                    ItemDTO item = resolveItemImagePath(c.getItem());
-                    dto.setItemDTO(item);
-                    return dto;
-                }).toList();
+					CartDTO dto = new CartDTO(c);
+					ItemDTO item = resolveItemImagePath(c.getItem());
+					dto.setItemDTO(item);
+					return dto;
+				}).toList();
 	}
 
 	@Override
-    @Transactional
-    public CartDTO manageCart(CartRequestDTO request, Long customerId)
-            throws ItemNotFoundException, CustomerNotFoundException {
+	public List<CartDTO> getActiveCartByIds(List<Long> ids, Long customerId) {
+		return cartRepository.findActiveCartsByCustomerIdAndCartIds(customerId, ids).stream().map(c -> {
+			CartDTO dto = new CartDTO(c);
+			ItemDTO item = resolveItemImagePath(c.getItem());
+			dto.setItemDTO(item);
+			return dto;
+		}).toList();
+	}
 
-        Item item = itemRepository.findById(request.getItemId())
-                .orElseThrow(() -> new ItemNotFoundException("Item not found with id " + request.getItemId()));
+	@Override
+	@Transactional
+	public CartDTO manageCart(CartRequestDTO request, Long customerId)
+			throws ItemNotFoundException, CustomerNotFoundException {
 
-        Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new CustomerNotFoundException("Customer not found with id " + customerId));
+		Item item = itemRepository.findById(request.getItemId())
+				.orElseThrow(() -> new ItemNotFoundException("Item not found with id " + request.getItemId()));
 
-        Shop shop = CommonValidators.validLong(request.getShopId())
-        		? shopRepository.findById(request.getShopId()).orElse(null)
-        				: shopRepository.findDefaultShop().orElse(null);
-        
-        Optional<Cart> existingCart = cartRepository.findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId,
-                item.getId(), ActiveStatus.ACTIVE.getCode(), new Date());
+		Customer customer = customerRepository.findById(customerId)
+				.orElseThrow(() -> new CustomerNotFoundException("Customer not found with id " + customerId));
 
-        Cart cart;
-        if (existingCart.isEmpty()) {
-            cart = new Cart();
-            cart.setCustomer(customer);
-            cart.setItem(item);
-            cart.setCreatedTime(new Date());
-        } else {
-            cart = existingCart.get();
-            cart.setUpdatedTime(new Date());
-        }
+		Shop shop = CommonValidators.validLong(request.getShopId())
+				? shopRepository.findById(request.getShopId()).orElse(null)
+				: shopRepository.findDefaultShop().orElse(null);
 
-        int existingQty = cart.getQuantity() != null ? cart.getQuantity() : 0;
-        int totalQuantity = existingQty + request.getQuantity();
+		Optional<Cart> existingCart = cartRepository.findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId,
+				item.getId(), ActiveStatus.ACTIVE.getCode(), new Date());
 
-        BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(totalQuantity));
+		Cart cart;
+		if (existingCart.isEmpty()) {
+			cart = new Cart();
+			cart.setCustomer(customer);
+			cart.setItem(item);
+			cart.setCreatedTime(new Date());
+		} else {
+			cart = existingCart.get();
+			cart.setUpdatedTime(new Date());
+		}
 
-        long expirationDurationMs = getCartExpirationDuration();
+		int existingQty = cart.getQuantity() != null ? cart.getQuantity() : 0;
+		int totalQuantity = existingQty + request.getQuantity();
 
-        Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
+		BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(totalQuantity));
 
-        cart.setQuantity(totalQuantity);
-        cart.setTotalPrice(totalPrice);
-        cart.setExpiration(expiration);
-        cart.setStatus(ActiveStatus.ACTIVE.getCode());
-        cart.setShop(shop);
-        cart = cartRepository.save(cart);
+		long expirationDurationMs = getCartExpirationDuration();
 
-        return new CartDTO(cart);
-    }
+		Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
 
-    @Override
-    @Transactional
-    public CartDTO updateCartItem(Long customerId, Long itemId, Integer newQuantity)
-            throws ItemNotFoundException, CartItemNotFoundException {
+		cart.setQuantity(totalQuantity);
+		cart.setTotalPrice(totalPrice);
+		cart.setExpiration(expiration);
+		cart.setStatus(ActiveStatus.ACTIVE.getCode());
+		cart.setShop(shop);
+		cart = cartRepository.save(cart);
 
-        Item item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new ItemNotFoundException("Item not found with id " + itemId));
+		return new CartDTO(cart);
+	}
 
-        Cart cart = cartRepository
-                .findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId, itemId,
-                        ActiveStatus.ACTIVE.getCode(), new Date())
-                .orElseThrow(() -> new CartItemNotFoundException("Cart item not found for customer " + customerId + " and item " + itemId));
+	@Override
+	@Transactional
+	public CartDTO updateCartItem(Long customerId, Long itemId, Integer newQuantity)
+			throws ItemNotFoundException, CartItemNotFoundException {
 
-        BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(newQuantity));
-        long expirationDurationMs = getCartExpirationDuration();
-        Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
+		Item item = itemRepository.findById(itemId)
+				.orElseThrow(() -> new ItemNotFoundException("Item not found with id " + itemId));
 
-        cart.setQuantity(newQuantity);
-        cart.setTotalPrice(totalPrice);
-        cart.setExpiration(expiration);
-        cart.setUpdatedTime(new Date());
+		Cart cart = cartRepository
+				.findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId, itemId,
+						ActiveStatus.ACTIVE.getCode(), new Date())
+				.orElseThrow(() -> new CartItemNotFoundException(
+						"Cart item not found for customer " + customerId + " and item " + itemId));
 
-        cart = cartRepository.save(cart);
+		BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(newQuantity));
+		long expirationDurationMs = getCartExpirationDuration();
+		Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
 
-        CartDTO dto = new CartDTO(cart);
-        dto.setItemDTO(resolveItemImagePath(item));
-        return dto;
-    }
+		cart.setQuantity(newQuantity);
+		cart.setTotalPrice(totalPrice);
+		cart.setExpiration(expiration);
+		cart.setUpdatedTime(new Date());
 
-    @Override
-    @Transactional
-    public void removeCartItem(Long customerId, Long itemId) throws CartItemNotFoundException {
-        Cart cart = cartRepository
-                .findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId, itemId,
-                        ActiveStatus.ACTIVE.getCode(), new Date())
-                .orElseThrow(() -> new CartItemNotFoundException("Cart item not found for customer " + customerId + " and item " + itemId));
+		cart = cartRepository.save(cart);
 
-        cart.setStatus(ActiveStatus.INACTIVE.getCode());
-        cart.setUpdatedTime(new Date());
-        cartRepository.save(cart);
-    }
+		CartDTO dto = new CartDTO(cart);
+		dto.setItemDTO(resolveItemImagePath(item));
+		return dto;
+	}
 
-    @Override
-    public BigDecimal getCartTotal(Long customerId) {
-        List<Cart> activeCarts = cartRepository
-                .findByCustomer_IdAndStatusAndExpirationAfter(customerId, ActiveStatus.ACTIVE.getCode(), new Date());
-        return activeCarts.stream()
-                .map(Cart::getTotalPrice)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+	@Override
+	@Transactional
+	public void removeCartItem(Long customerId, Long itemId) throws CartItemNotFoundException {
+		Cart cart = cartRepository
+				.findByCustomer_IdAndItem_IdAndStatusAndExpirationAfter(customerId, itemId,
+						ActiveStatus.ACTIVE.getCode(), new Date())
+				.orElseThrow(() -> new CartItemNotFoundException(
+						"Cart item not found for customer " + customerId + " and item " + itemId));
 
-    @Override
-    public Integer countCartByCustomer(Long customerId) {
-        return this.cartRepository.countActiveCartsByCustomerId(customerId, new Date());
-    }
+		cart.setStatus(ActiveStatus.INACTIVE.getCode());
+		cart.setUpdatedTime(new Date());
+		cartRepository.save(cart);
+	}
 
-    private long getCartExpirationDuration() {
-        long defaultDurationMs = 30 * 60 * 1000;
+	@Override
+	public BigDecimal getCartTotal(Long customerId) {
+		List<Cart> activeCarts = cartRepository.findByCustomer_IdAndStatusAndExpirationAfter(customerId,
+				ActiveStatus.ACTIVE.getCode(), new Date());
+		return activeCarts.stream().map(Cart::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
 
-        try {
-            SystemSettingDTO setting = systemSettingService.getByCode(SystemSettingConstants.CART_EXPIRATION_MINUTE);
-            String value = setting.getValue();
-            if (value != null && !value.trim().isEmpty()) {
-                int minutes = Integer.parseInt(value.trim());
-                if (minutes > 0) {
-                    return minutes * 60 * 1000L;
-                } else {
-                    log.warn(
-                            "Cart expiration minutes from system setting is not positive ({}). Using default 30 minutes.",
-                            minutes);
-                }
-            } else {
-                log.warn("Cart expiration minutes system setting has empty value. Using default 30 minutes.");
-            }
-        } catch (SystemSettingNotFoundException e) {
-            log.warn("Cart expiration minutes system setting not found. Using default 30 minutes.");
-        } catch (NumberFormatException e) {
-            log.error("Invalid number format for cart expiration minutes system setting. Using default 30 minutes.", e);
-        }
+	@Override
+	public Integer countCartByCustomer(Long customerId) {
+		return this.cartRepository.countActiveCartsByCustomerId(customerId, new Date());
+	}
 
-        return defaultDurationMs;
-    }
+	private long getCartExpirationDuration() {
+		long defaultDurationMs = 30 * 60 * 1000;
 
-    private ItemDTO resolveItemImagePath(Item it) {
-        ItemDTO i = new ItemDTO(it);
-        i.setDefaultImage(imageUtils.getImageUrl(i.getDefaultImage()));
-        i.setImage1(imageUtils.getImageUrl(i.getImage1()));
-        i.setImage2(imageUtils.getImageUrl(i.getImage2()));
-        i.setImage3(imageUtils.getImageUrl(i.getImage3()));
-        i.setImage4(imageUtils.getImageUrl(i.getImage4()));
-        return i;
-    }
+		try {
+			SystemSettingDTO setting = systemSettingService.getByCode(SystemSettingConstants.CART_EXPIRATION_MINUTE);
+			String value = setting.getValue();
+			if (value != null && !value.trim().isEmpty()) {
+				int minutes = Integer.parseInt(value.trim());
+				if (minutes > 0) {
+					return minutes * 60 * 1000L;
+				} else {
+					log.warn(
+							"Cart expiration minutes from system setting is not positive ({}). Using default 30 minutes.",
+							minutes);
+				}
+			} else {
+				log.warn("Cart expiration minutes system setting has empty value. Using default 30 minutes.");
+			}
+		} catch (SystemSettingNotFoundException e) {
+			log.warn("Cart expiration minutes system setting not found. Using default 30 minutes.");
+		} catch (NumberFormatException e) {
+			log.error("Invalid number format for cart expiration minutes system setting. Using default 30 minutes.", e);
+		}
+
+		return defaultDurationMs;
+	}
+
+	private ItemDTO resolveItemImagePath(Item it) {
+		ItemDTO i = new ItemDTO(it);
+		i.setDefaultImage(imageUtils.getImageUrl(i.getDefaultImage()));
+		i.setImage1(imageUtils.getImageUrl(i.getImage1()));
+		i.setImage2(imageUtils.getImageUrl(i.getImage2()));
+		i.setImage3(imageUtils.getImageUrl(i.getImage3()));
+		i.setImage4(imageUtils.getImageUrl(i.getImage4()));
+		return i;
+	}
+
+	@Override
+	public boolean isCartContainMultipleStore(List<Long> ids, Long customerId) {
+		if (ids == null || ids.isEmpty() || customerId == null) {
+			return false;
+		}
+
+		List<Cart> activeCarts = cartRepository.findActiveCartsByCustomerIdAndCartIds(customerId, ids);
+
+		if (activeCarts.isEmpty()) {
+			return false;
+		}
+
+		long distinctShopCount = activeCarts.stream().map(cart -> cart.getShop().getId()).distinct().count();
+
+		return distinctShopCount > 1;
+	}
 }

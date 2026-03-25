@@ -2,6 +2,8 @@ package org.flexitech.projects.ecommerce.website.controllers.order;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
@@ -11,12 +13,15 @@ import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
 import org.flexitech.projects.ecommerce.dto.cart.CartDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.customer_address.CustomerAddressDTO;
+import org.flexitech.projects.ecommerce.dto.discount.CouponDTO;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.flexitech.projects.ecommerce.services.cart.CartService;
 import org.flexitech.projects.ecommerce.services.customer.CustomerService;
 import org.flexitech.projects.ecommerce.services.customer_address.CustomerAddressService;
 import org.flexitech.projects.ecommerce.services.delivery_method.DeliveryMethodService;
+import org.flexitech.projects.ecommerce.services.discount.CouponService;
 import org.flexitech.projects.ecommerce.services.payment.PaymentTypeService;
+import org.flexitech.projects.ecommerce.services.shop_item.ShopItemService;
 import org.flexitech.projects.ecommerce.services.state.StateService;
 import org.flexitech.projects.ecommerce.services.zone.ZoneCitiesService;
 import org.springframework.context.MessageSource;
@@ -47,6 +52,8 @@ public class OrderController {
 	private final ZoneCitiesService zoneCitiesService;
 	private final StateService stateService;
 	private final PaymentTypeService paymentTypeService;
+	private final ShopItemService shopItemService;
+	private final CouponService couponService;
 
 	@GetMapping("/checkout")
 	public String checkout(Model model, @RequestParam(required = false) List<Long> cartIds) throws Exception {
@@ -64,8 +71,16 @@ public class OrderController {
 		model.addAttribute("defaultAddress", defaultAddress);
 		model.addAttribute("addressTypeList", AddressType.getAll());
 		model.addAttribute("stateList", stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode()));
-        model.addAttribute("paymentTypes", paymentTypeService.getActivePaymentTypes());   // NEW
+		model.addAttribute("paymentTypes", paymentTypeService.getActivePaymentTypes());
+		model.addAttribute("isCartContainMultipleStore",
+				cartService.isCartContainMultipleStore(cartIds, authenticationService.getCurrentCustomerId()));
 
+		Map<Long, Integer> itemQuantityMap = cartList.stream()
+				.filter(c -> c.getItemDTO() != null && c.getQuantity() != null)
+				.collect(Collectors.toMap(c -> c.getItemDTO().getId(), CartDTO::getQuantity, Integer::sum));
+
+		model.addAttribute("shopList", this.shopItemService.getAvailableShopByItems(itemQuantityMap));
+		
 		return "pages/customer/order/checkout";
 	}
 
@@ -75,4 +90,10 @@ public class OrderController {
 		return BaseResponse.success(zoneCitiesService.getDeliveryFeeByCityId(cityId), "", HttpStatus.OK.value());
 	}
 
+	@GetMapping("/get-coupon-by-code")
+	@ResponseBody
+	public BaseResponse<CouponDTO> getCouponByCode(@RequestParam String code){
+		return BaseResponse.success(couponService.getCouponByCode(code), "", HttpStatus.OK.value());
+	}
+	
 }

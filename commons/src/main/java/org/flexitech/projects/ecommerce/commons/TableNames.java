@@ -39,4 +39,10 @@ public class TableNames {
     public static final String SHOP_ITEM_TBL = "shop_items";
     
     public static final String PAYMENT_TYPE_TBL = "payment_types";
+    
+    public static final String ORDER_TBL = "orders";
+    
+    public static final String ORDER_ITEM_TBL = "order_items";
+    
+    public static final String COUPON_TBL = "coupons";
 }

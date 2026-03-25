@@ -35,6 +35,14 @@
 	background-color: #fff;
 }
 
+.delivery-method.in-active {
+	background-color: #e9ecef;
+	border-color: #dee2e6;
+	cursor: not-allowed;
+	opacity: 0.7;
+	pointer-events: none;
+}
+
 .address-card {
 	border: 1px solid #e9ecef;
 	border-radius: 0.5rem;
@@ -76,6 +84,27 @@
 	width: 24px;
 	height: 24px;
 	margin-right: 8px;
+}
+
+.shop-card {
+	border: 1px solid #e9ecef;
+	border-radius: 0.5rem;
+	padding: 0.75rem;
+	background: #fff;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.shop-card.active {
+	border-color: #0d6efd;
+	background-color: #f8f9ff;
+}
+
+.shop-card .shop-logo {
+	width: 40px;
+	height: 40px;
+	object-fit: cover;
+	border-radius: 0.5rem;
 }
 </style>
 </th:block>
@@ -162,10 +191,72 @@
 						</div>
 					</div>
 
-					<!-- Delivery Method -->
+<div class="checkout-card glass p-4 mb-3">
+						<div class="mb-3">
+							<i class="fas fa-truck me-2"></i><span
+								th:text="#{checkout.delivery_method}">Delivery Method</span>
+						</div>
+						<div class="">
+							<div th:each="method : ${deliveryMethods}"
+								class="delivery-method d-flex justify-content-between align-items-center"
+								th:classappend="${!method.orderFee && isCartContainMultipleStore ? 'in-active' : ''}"
+								th:data-code="${method.code}" th:data-id="${method.id}"
+								th:data-fee="${method.orderFee ? 'paid' : 'free'}">
+								<div>
+									<img th:if="${method.iconImage}" th:src="${method.iconImage}"
+										class="delivery-icon" alt=""> <span
+										th:text="${method.name}"></span> <span
+										class="badge bg-light text-muted ms-2"
+										th:if="${method.orderFee}" th:text="#{checkout.paid_delivery}">Paid</span>
+									<span class="badge bg-success ms-2"
+										th:unless="${method.orderFee}"
+										th:text="#{checkout.free_delivery}">Free</span>
+								</div>
+								<div class="form-check">
+									<input class="form-check-input" type="radio"
+										th:data-fee="${method.orderFee ? 'paid' : 'free'}"
+										name="deliveryMethod" th:value="${method.id}"
+										th:checked="${methodStat.first}">
+								</div>
+							</div>
+						</div>
+					</div>
 
+					<div id="shopSelectionContainer"
+						class="checkout-card glass p-4 mb-3" style="display: none;">
+						<div class="mb-3">
+							<i class="fas fa-store me-2"></i><span
+								th:text="#{checkout.select_shop}">Select Pickup Shop</span>
+						</div>
+						<div id="shopListContainer" class="row g-2">
+							<div th:if="${shopList != null and !shopList.isEmpty()}">
+								<div th:each="shop : ${shopList}" class="col-md-12 mb-2">
+									<div class="shop-card d-flex align-items-center gap-2"
+										data-shop-id="${shop.id}">
+										<img th:if="${shop.logo}" th:src="${shop.logo}"
+											class="shop-logo" alt=""
+											onerror="this.src='/images/default-shop.png'">
+										<div class="flex-grow-1">
+											<div class="fw-semibold"
+												th:text="${shop.displayName != null ? shop.displayName : shop.name}"></div>
+											<div class="small text-muted" th:text="${shop.address}"></div>
+											<div class="small text-muted" th:text="${shop.contactPhone}"></div>
+										</div>
+										<div class="form-check">
+											<input class="form-check-input shop-radio" type="radio"
+												name="selectedShop" th:value="${shop.id}">
+										</div>
+									</div>
+								</div>
+							</div>
+							<div th:if="${shopList == null or shopList.isEmpty()}"
+								class="col-12">
+								<div class="text-muted" th:text="#{checkout.no_available_shop}">No
+									shops available for pickup</div>
+							</div>
+						</div>
+					</div>
 
-					<!-- Cart Items -->
 					<div class="checkout-card glass p-4">
 						<div class="">
 							<i class="fas fa-shopping-bag me-2"></i><span
@@ -206,35 +297,7 @@
 				<!-- Right column: Order Summary -->
 				<div class="col-lg-5">
 
-					<div class="checkout-card glass p-4 mb-3">
-						<div class="mb-3">
-							<i class="fas fa-truck me-2"></i><span
-								th:text="#{checkout.delivery_method}">Delivery Method</span>
-						</div>
-						<div class="">
-							<div th:each="method : ${deliveryMethods}"
-								class="delivery-method d-flex justify-content-between align-items-center"
-								th:data-code="${method.code}"
-								th:data-fee="${method.orderFee ? 'paid' : 'free'}">
-								<div>
-									<!-- Icon: show image if exists, otherwise fallback icon -->
-									<img th:if="${method.iconImage}" th:src="${method.iconImage}"
-										class="delivery-icon" alt=""> <span
-										th:text="${method.name}">Standard Delivery</span> <span
-										class="badge bg-light text-muted ms-2"
-										th:if="${method.orderFee}" th:text="#{checkout.paid_delivery}">Paid</span>
-									<span class="badge bg-success ms-2"
-										th:unless="${method.orderFee}"
-										th:text="#{checkout.free_delivery}">Free</span>
-								</div>
-								<div class="form-check">
-									<input class="form-check-input" type="radio"
-										name="deliveryMethod" th:value="${method.code}"
-										th:checked="${methodStat.first}">
-								</div>
-							</div>
-						</div>
-					</div>
+					
 
 					<div class="checkout-card glass p-4 mb-3">
 						<div class="mb-3">
@@ -283,6 +346,23 @@
 								<span class="text-muted" th:text="#{checkout.delivery_fee}">Delivery
 									Fee</span> <span class="fw-semibold" id="deliveryFee">$0.00</span>
 							</div>
+							<!-- Coupon Code -->
+							<div class="d-flex justify-content-between mb-2">
+								<span class="text-muted" th:text="#{checkout.coupon}">Coupon</span>
+								<div class="input-group input-group-sm w-50">
+									<input type="text" id="couponCode" class="form-control"
+										th:placeholder="#{checkout.enter_coupon}"
+										aria-label="Coupon code">
+									<button class="btn btn-outline-primary" type="button"
+										id="applyCouponBtn" th:text="#{checkout.apply}">Apply</button>
+								</div>
+							</div>
+							<div id="discountRow" class="d-flex justify-content-between mb-2"
+								style="display: none;">
+								<span class="text-muted" th:text="#{checkout.discount}">Discount</span>
+								<span class="fw-semibold text-success" id="discountAmount">$0.00</span>
+							</div>
+
 							<!-- Total -->
 							<hr class="my-2">
 							<div class="d-flex justify-content-between mb-3">
@@ -292,11 +372,14 @@
 
 							<!-- Place Order Button -->
 							<form id="checkoutForm" method="post" th:action="@{/order/place}">
-								<input type="hidden" name="deliveryMethodCode"
+								<input type="hidden" name="couponCode" id="appliedCouponCode">
+								<input type="hidden" name="deliveryMethodId"
 									id="selectedDeliveryMethod"> <input type="hidden"
 									name="addressId" th:value="${defaultAddress?.id}"> <input
 									type="hidden" name="cartIds"
-									th:value="${#strings.listJoin(cartList.![id], ',')}">
+									th:value="${#strings.listJoin(cartList.![id], ',')}"> <input
+									type="hidden" name="shopId" id="selectedShopId">
+								<input type="hidden" name="paymentTypeId" id="selectedPaymentTypeId">
 								<button type="button" id="placeOrderBtn"
 									class="btn btn-primary w-100 btn-checkout"
 									th:text="#{checkout.place_order}">Place Order</button>
@@ -311,6 +394,20 @@
 				</div>
 			</div>
 		</div>
+		<span id="selectShopError" th:text="#{checkout.error.select_shop}"
+			style="display: none;"></span>
+		<!-- Hidden fields for coupon messages (used by JS) -->
+		<span id="couponNotFoundMsg" th:text="#{checkout.coupon_not_found}"
+			style="display: none;"></span> <span id="couponExpiredMsg"
+			th:text="#{checkout.coupon_expired}" style="display: none;"></span> <span
+			id="couponNotStartedMsg" th:text="#{checkout.coupon_not_started}"
+			style="display: none;"></span> <span id="couponAppliedMsg"
+			th:text="#{checkout.coupon_applied}" style="display: none;"></span> <span
+			id="couponCheckErrorMsg" th:text="#{checkout.coupon_check_error}"
+			style="display: none;"></span> <span id="couponRequiredMsg"
+			th:text="#{checkout.coupon_required}" style="display: none;"></span>
+		<span id="applyText" th:text="#{checkout.apply}"
+			style="display: none;"></span>
 	</div>
 
 	<div layout:fragment="modals">

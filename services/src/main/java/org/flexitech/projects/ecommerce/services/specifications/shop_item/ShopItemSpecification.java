@@ -45,4 +45,12 @@ public class ShopItemSpecification {
 			return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
 		};
 	}
+	
+	public static Specification<ShopItem> hasItemWithMinQuantity(Long itemId, Integer requiredQty) {
+        return (root, query, cb) -> cb.and(
+            cb.equal(root.get("item").get("id"), itemId),
+            cb.greaterThanOrEqualTo(root.get("quantity"), requiredQty),
+            cb.equal(root.get("status"), 1)
+        );
+    }
 }

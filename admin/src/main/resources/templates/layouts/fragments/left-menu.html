@@ -12,13 +12,12 @@
 			<nav class="nav flex-column p-3" id="leftMenu">
 				<a class="nav-link" href="/" th:href="@{/}"> <i
 					class="fas fa-tachometer-alt"></i> Dashboard
-				</a> 
-				
+				</a>
+
 				<div class="shop-menu">
 					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
 						href="#shopSubmenu" role="button" aria-expanded="false"
-						aria-controls="userSubmenu"> <i
-					class="fas fa-store"></i> Shop
+						aria-controls="userSubmenu"> <i class="fas fa-store"></i> Shop
 					</a>
 					<div class="collapse sub-menu" id="shopSubmenu">
 						<a class="nav-link" th:href="@{/shop}"> <i
@@ -73,6 +72,19 @@
 					</div>
 				</div>
 
+				<div class="discount-menu">
+					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+						href="#discountSubmenu" role="button" aria-expanded="false"
+						aria-controls="discountSubmenu"> <i class="fas fa-percent"></i>
+						Discount
+					</a>
+					<div class="collapse sub-menu" id="discountSubmenu">
+						<a class="nav-link" th:href="@{/coupons}"> <i
+							class="fas fa-tag"></i> Coupons
+						</a>
+					</div>
+				</div>
+
 				<!-- Customer -->
 				<div class="customer-menu">
 					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
@@ -89,7 +101,7 @@
 				</div>
 
 				<!-- Location -->
-				<div class="master-data-menu">
+				<div class="location-menu">
 
 					<!-- Location Toggle -->
 					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
@@ -107,7 +119,7 @@
 						</a>
 
 						<!-- City -->
-						<div class="master-data-menu">
+						<div class="location-menu">
 
 							<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
 								href="#citySubmenu" role="button" aria-expanded="false"
@@ -128,7 +140,7 @@
 						</div>
 
 						<!-- Zone -->
-						<div class="master-data-menu">
+						<div class="location-menu">
 
 							<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
 								href="#zoneSubmenu" role="button" aria-expanded="false"
@@ -171,8 +183,7 @@
 							class="fas fa-ruler-combined"></i> Size Template
 						</a> <a class="nav-link" th:href="@{/delivery-methods}"> <i
 							class="fas fa-truck"></i> Delivery Method
-						</a>
-						<a class="nav-link" th:href="@{/payment-types}"> <i
+						</a> <a class="nav-link" th:href="@{/payment-types}"> <i
 							class="fas fa-credit-card"></i> Payment Types
 						</a>
 					</div>

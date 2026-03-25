@@ -5,7 +5,11 @@ $(document).ready(function() {
 	let selectedPaymentQR = null;
 	let selectedPaymentPhone = null;
 	let selectedPaymentAccount = null;
-	let selectedPaymentName = null;
+	/*let selectedPaymentName = null;*/
+	let selectedShopId = null;
+	let appliedCoupon = null;
+	let discountAmount = 0;
+	let deliveryFee = 0;
 
 	var localizationLabel = {
 		phone: $("#payment-phone-label").text() || "Phone Number",
@@ -21,59 +25,69 @@ $(document).ready(function() {
 	$('#subtotal').text(formatMoney(subtotal));
 
 	function updateTotal() {
-		let selectedMethod = $('input[name="deliveryMethod"]:checked').val();
-		let deliveryFee = 0;
-		let total = subtotal;
+	    let selectedMethod = $('input[name="deliveryMethod"]:checked').val();
+	    
+	    let total = subtotal;
 
-		if (selectedMethod) {
-			let $method = $('.delivery-method').filter(function() {
-				return $(this).data('code') == selectedMethod;
-			});
-			let feeType = $method.data('fee');
+	    if (selectedMethod) {
+	        let $method = $('.delivery-method').filter(function() {
+	            return $(this).data('id') == selectedMethod;
+	        });
+	        let feeType = $method.data('fee');
 
-			if (feeType === 'paid') {
-				let cityId = $("#selectedCityId").val();
-				if (cityId) {
-					if (window.currentDeliveryFeeRequest) {
-						window.currentDeliveryFeeRequest.abort();
-					}
-					$('#deliveryFee').text('Loading...');
-					$('#total').text('Loading...');
+	        if (feeType === 'paid') {
+	            let cityId = $("#selectedCityId").val();
+	            if (cityId) {
+	                if (window.currentDeliveryFeeRequest) {
+	                    window.currentDeliveryFeeRequest.abort();
+	                }
+	                $('#deliveryFee').text('Loading...');
+	                $('#total').text('Loading...');
 
-					window.currentDeliveryFeeRequest = $.get(CONTEXT_PATH + 'customer/orders/get-delivery-fee?cityId=' + cityId)
-						.done(function(response) {
-							if (response.success) {
-								deliveryFee = parseFloat(response.data);
-							} else {
-								console.error('Failed to get delivery fee:', response.message);
-							}
-							updateUI(deliveryFee);
-						})
-						.fail(function(jqXHR, textStatus) {
-							if (textStatus !== 'abort') {
-								console.error('Error fetching delivery fee:', textStatus);
-								updateUI(0);
-							}
-						})
-						.always(function() {
-							window.currentDeliveryFeeRequest = null;
-						});
-					return;
-				} else {
-					deliveryFee = 0;
-				}
-			} else {
-				deliveryFee = 0;
-			}
-		}
+	                window.currentDeliveryFeeRequest = $.get(CONTEXT_PATH + 'customer/orders/get-delivery-fee?cityId=' + cityId)
+	                    .done(function(response) {
+	                        if (response.success) {
+	                            deliveryFee = parseFloat(response.data);
+	                        } else {
+	                            console.error('Failed to get delivery fee:', response.message);
+	                        }
+	                        finalizeUI(deliveryFee);
+	                    })
+	                    .fail(function(jqXHR, textStatus) {
+	                        if (textStatus !== 'abort') {
+	                            console.error('Error fetching delivery fee:', textStatus);
+	                            finalizeUI(0);
+	                        }
+	                    })
+	                    .always(function() {
+	                        window.currentDeliveryFeeRequest = null;
+	                    });
+	                return;
+	            } else {
+	                deliveryFee = 0;
+	            }
+	        } else {
+	            deliveryFee = 0;
+	        }
+	    }
 
-		updateUI(deliveryFee);
+	    finalizeUI(deliveryFee);
 
-		function updateUI(fee) {
-			let totalAmount = subtotal + fee;
-			$('#deliveryFee').text(formatMoney(fee));
-			$('#total').text(formatMoney(totalAmount));
-		}
+	    function finalizeUI(fee) {
+	        deliveryFee = fee;
+	        if (appliedCoupon) {
+	            if (appliedCoupon.discountType === 2) {
+	                discountAmount = (subtotal * appliedCoupon.discountValue) / 100;
+	                discountAmount = Math.min(discountAmount, subtotal);
+	                $('#discountAmount').text(formatMoney(discountAmount));
+	            } else {
+	                discountAmount = appliedCoupon.discountValue;
+	            }
+	        }
+	        let totalAmount = subtotal + deliveryFee - discountAmount;
+	        $('#deliveryFee').text(formatMoney(fee));
+	        $('#total').text(formatMoney(totalAmount));
+	    }
 	}
 
 	$('input[name="deliveryMethod"]').on('change', function() {
@@ -81,6 +95,13 @@ $(document).ready(function() {
 		updateTotal();
 		$('.delivery-method').removeClass('active');
 		$(this).closest('.delivery-method').addClass('active');
+
+		if ($(this).data("fee") == 'free') {
+			fetchActiveShop();
+		} else {
+			hideActiveShop();
+		}
+
 	});
 
 	$('input[name="deliveryMethod"]:checked').trigger('change');
@@ -287,6 +308,19 @@ $(document).ready(function() {
 			showError($("#payment-error").text() || 'Please select a payment method');
 			return;
 		}
+		const selectedMethod = $('input[name="deliveryMethod"]:checked').val();
+		const $method = $('.delivery-method').filter(function() {
+			return $(this).data('code') == selectedMethod;
+		});
+		const feeType = $method.data('fee');
+
+		if (feeType === 'free') {
+			if (!selectedShopId) {
+				showError($('#selectShopError').text() || 'Please select a pickup shop.');
+				return;
+			}
+		}
+
 		// Check if payment method is CASH (code = 1)
 		if (selectedPaymentTypeCode == 1) {
 			submitOrder();
@@ -413,6 +447,111 @@ $(document).ready(function() {
 				showError('An error occurred while placing order');
 			}
 		});
+	}
+
+
+
+	function fetchActiveShop() {
+		$('#shopSelectionContainer').show();
+		const hasShops = $('#shopListContainer .shop-card').length > 0;
+		if (!hasShops) {
+			$('#shopListContainer').html('<div class="col-12 text-muted">' +
+				($('#noShopMessage').text() || 'No shops available for pickup') +
+				'</div>');
+		}
+	}
+
+	function hideActiveShop() {
+		$('#shopSelectionContainer').hide();
+		selectedShopId = null;
+		$('#selectedShopId').val('');
+		$('.shop-card').removeClass('active');
+		$('.shop-radio').prop('checked', false);
+	}
+
+	$(document).on('click', '.shop-card', function() {
+		if ($('#shopSelectionContainer').is(':visible')) {
+			$(this).find('.shop-radio').prop('checked', true).trigger('change');
+		}
+	});
+
+	$(document).on('change', '.shop-radio', function() {
+		selectedShopId = $(this).val();
+		$('#selectedShopId').val(selectedShopId);
+		$('.shop-card').removeClass('active');
+		$(this).closest('.shop-card').addClass('active');
+	});
+
+	function updateTotalWithDiscount() {
+		console.log(subtotal, deliveryFee)
+	    let total = subtotal + deliveryFee - discountAmount;
+	    $('#total').text(formatMoney(total));
+	}
+
+	$('#applyCouponBtn').on('click', function() {
+	    const code = $('#couponCode').val().trim();
+	    if (!code) {
+	        showError($('#couponRequiredMsg').text());
+	        return;
+	    }
+
+	    const btn = $(this);
+	    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> ' + $('#applyText').text());
+
+	    $.get(CONTEXT_PATH + 'customer/orders/get-coupon-by-code', { code: code })
+	        .done(function(response) {
+	            if (response.success && response.data) {
+	                const coupon = response.data;
+	                const now = new Date();
+	                const startDate = new Date(coupon.startDate);
+	                const endDate = new Date(coupon.endDate);
+	                if (now < startDate) {
+	                    showError($('#couponNotStartedMsg').text());
+	                    resetCoupon();
+	                    return;
+	                }
+	                if (now > endDate) {
+	                    showError($('#couponExpiredMsg').text());
+	                    resetCoupon();
+	                    return;
+	                }
+
+	                let discount = 0;
+	                if (coupon.discountType === 1) { // fixed
+	                    discount = coupon.discountValue;
+	                } else if (coupon.discountType === 2) { // percentage
+	                    discount = (subtotal * coupon.discountValue) / 100;
+	                }
+	                discount = Math.min(discount, subtotal);
+	                discountAmount = discount;
+
+	                $('#discountRow').show();
+	                $('#discountAmount').text(formatMoney(discountAmount));
+	                $('#appliedCouponCode').val(coupon.code);
+	                appliedCoupon = coupon;
+	                updateTotalWithDiscount();
+	                showSuccess($('#couponAppliedMsg').text());
+	            } else {
+	                showError(response.message || $('#couponNotFoundMsg').text());
+	                resetCoupon();
+	            }
+	        })
+	        .fail(function() {
+	            showError($('#couponCheckErrorMsg').text());
+	            resetCoupon();
+	        })
+	        .always(function() {
+	            btn.prop('disabled', false).text($('#applyText').text());
+	        });
+	});
+
+	function resetCoupon() {
+	    appliedCoupon = null;
+	    discountAmount = 0;
+	    $('#discountRow').hide();
+	    $('#discountAmount').text('$0.00');
+	    $('#appliedCouponCode').val('');
+	    updateTotalWithDiscount();
 	}
 });
 
