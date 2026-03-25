@@ -18,6 +18,9 @@ public class DateUtils {
 	}
 
 	public static String dateToString(Date dateTime, String standardDateInputFormat) {
+		
+		if(dateTime == null) return "";
+		
 		SimpleDateFormat sdf = new SimpleDateFormat(standardDateInputFormat);
 		String retDate = sdf.format(dateTime);
 		return retDate;

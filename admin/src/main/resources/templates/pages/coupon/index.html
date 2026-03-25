@@ -142,6 +142,33 @@
 							</div>
 
 							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="type" class="form-label fw-bold small text-dark">
+										Coupon Type <span class="text-danger">*</span>
+									</label> <select th:field="*{type}" class="form-select" id="type" required>
+										<option value="">Select type</option>
+										<option th:each="s : ${couponTypeList}" th:value="${s.code}"
+											th:text="${s.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+								</div>
+								
+								<div id="customerSelect" class="col-md-6 d-none">
+									<label for="customerId" class="form-label fw-bold small text-dark">
+										Customers <span class="text-danger">*</span>
+									</label> <select th:field="*{customerId}" class="form-select search-select2" id="customerId">
+										<option value="">Select Customer</option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('customerId')}" th:errors="*{customerId}"></div>
+									<input type="hidden" id="customerHelperId" th:value="${couponDTO.customer != null ? couponDTO.customer.id:''}">
+									<input type="hidden" id="customerHelperName" th:value="${couponDTO.customer != null ? couponDTO.customer.name:''}">
+								</div>
+								
+							</div>
+
+							<div class="row mb-3">
 								<div class="col-md-12">
 									<label for="description" class="form-label fw-bold small text-dark">
 										Description
@@ -274,6 +301,7 @@
 									<tr>
 										<th>Name</th>
 										<th>Code</th>
+										<th>Type</th>
 										<th>Discount Type</th>
 										<th>Discount Value</th>
 										<th>Start Date</th>

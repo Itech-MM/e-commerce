@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.Date;
 import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
+import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
+
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -22,6 +24,9 @@ public class Coupon extends BasedEntity {
 
     @Column(name = "qr_image")
     private String qrImage;
+    
+    //enum: 1 = NORMAL, 2 = REFERRAL, 3 = NEW_CUSTOMER
+    private Integer type;
 
     //enum: 1 = FIXED_AMOUNT, 2 = PERCENTAGE
     @Column(name = "discount_type", nullable = false)
@@ -53,5 +58,9 @@ public class Coupon extends BasedEntity {
 
     @Column(name = "description", length = 500)
     private String description;
+    
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private Customer customer; // target audience
 
 }

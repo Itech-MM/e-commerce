@@ -8,13 +8,20 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
+import org.flexitech.projects.ecommerce.commons.enums.CouponType;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.CouponExpiryException;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.CouponNotStartException;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.InvalidCouponException;
 import org.flexitech.projects.ecommerce.commons.utils.DateUtils;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.commons.utils.QRCodeGenerator;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.discount.CouponDTO;
 import org.flexitech.projects.ecommerce.dto.discount.CouponSearchDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.flexitech.projects.ecommerce.persistence.entities.discount.Coupon;
+import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.discount.CouponRepository;
 import org.flexitech.projects.ecommerce.services.specifications.discount.CouponSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +47,9 @@ public class CouponServiceImpl implements CouponService {
 
 	@Autowired
 	private QRCodeGenerator qrCodeGenerator;
+
+	@Autowired
+	private CustomerRepository customerRepository;
 
 	@Override
 	public CouponDTO createCoupon(CouponDTO couponDTO) {
@@ -79,12 +89,40 @@ public class CouponServiceImpl implements CouponService {
 		existing.setQrImage(couponDTO.getQrImage());
 		existing.setDiscountType(couponDTO.getDiscountType());
 		existing.setDiscountValue(couponDTO.getDiscountValue());
-		existing.setStartDate(couponDTO.getStartDate());
-		existing.setEndDate(couponDTO.getEndDate());
+		if (CommonValidators.validString(couponDTO.getStartDateDesc()))
+			existing.setStartDate(
+					DateUtils.stringToDate(couponDTO.getStartDateDesc(), CommonConstants.STANDARD_DB_DATE_FORMAT));
+		if (CommonValidators.validString(couponDTO.getEndDateDesc()))
+			existing.setEndDate(
+					DateUtils.stringToDate(couponDTO.getEndDateDesc(), CommonConstants.STANDARD_DB_DATE_FORMAT));
+
 		existing.setStatus(couponDTO.getStatus());
 		existing.setMaxUses(couponDTO.getMaxUses());
 		existing.setMaxUsesByCustomer(couponDTO.getMaxUsesByCustomer());
 		existing.setDescription(couponDTO.getDescription());
+
+		CouponType type = CouponType.getByCode(couponDTO.getType());
+		switch (type) {
+		case NORMAL: {
+			existing.setType(couponDTO.getType());
+			existing.setCustomer(null);
+		}
+			break;
+		case WELCOME, REFERRAL: {
+			existing.setType(couponDTO.getType());
+			if (!CommonValidators.validLong(couponDTO.getCustomerId())) {
+				throw new RuntimeException("Customer cannot be empty!");
+			}
+			Customer customer = customerRepository.findById(couponDTO.getCustomerId()).orElseThrow(
+					() -> new RuntimeException("Customer not found with id : " + couponDTO.getCustomerId()));
+			existing.setCustomer(customer);
+		}
+			break;
+		default: {
+			existing.setType(CouponType.NORMAL.getCode());
+			existing.setCustomer(null);
+		}
+		}
 
 		if (!existing.getCode().equals(couponDTO.getCode())) {
 			generateAndSetQRImage(existing);
@@ -174,16 +212,41 @@ public class CouponServiceImpl implements CouponService {
 		coupon.setQrImage(dto.getQrImage());
 		coupon.setDiscountType(dto.getDiscountType());
 		coupon.setDiscountValue(dto.getDiscountValue());
-		if(CommonValidators.validString(dto.getStartDateDesc()))
-			coupon.setStartDate(DateUtils.stringToDate(dto.getStartDateDesc(), CommonConstants.STANDARD_DB_DATE_FORMAT));
-		if(CommonValidators.validString(dto.getEndDateDesc()))
+		if (CommonValidators.validString(dto.getStartDateDesc()))
+			coupon.setStartDate(
+					DateUtils.stringToDate(dto.getStartDateDesc(), CommonConstants.STANDARD_DB_DATE_FORMAT));
+		if (CommonValidators.validString(dto.getEndDateDesc()))
 			coupon.setEndDate(DateUtils.stringToDate(dto.getEndDateDesc(), CommonConstants.STANDARD_DB_DATE_FORMAT));
-		
+
 		coupon.setStatus(dto.getStatus());
 		coupon.setMaxUses(dto.getMaxUses());
 		coupon.setUsedCount(dto.getUsedCount() != null ? dto.getUsedCount() : 0);
 		coupon.setMaxUsesByCustomer(dto.getMaxUsesByCustomer());
 		coupon.setDescription(dto.getDescription());
+
+		CouponType type = CouponType.getByCode(dto.getType());
+		switch (type) {
+		case NORMAL: {
+			coupon.setType(dto.getType());
+			coupon.setCustomer(null);
+		}
+			break;
+		case WELCOME, REFERRAL: {
+			coupon.setType(dto.getType());
+			if (!CommonValidators.validLong(dto.getCustomerId())) {
+				throw new RuntimeException("Customer cannot be empty!");
+			}
+			Customer customer = customerRepository.findById(dto.getCustomerId())
+					.orElseThrow(() -> new RuntimeException("Customer not found with id : " + dto.getCustomerId()));
+			coupon.setCustomer(customer);
+		}
+			break;
+		default: {
+			coupon.setType(CouponType.NORMAL.getCode());
+			coupon.setCustomer(null);
+		}
+		}
+
 		return coupon;
 	}
 
@@ -204,20 +267,53 @@ public class CouponServiceImpl implements CouponService {
 	}
 
 	private SearchResultDTO<CouponDTO> convertToCommonSearchDTO(Page<Coupon> typePage) {
-        SearchResultDTO<CouponDTO> result = new SearchResultDTO<>();
+		SearchResultDTO<CouponDTO> result = new SearchResultDTO<>();
 
-        result.setPageNo(typePage.getNumber());
-        result.setLimit(typePage.getSize());
-        result.setTotalPage(typePage.getTotalPages());
-        result.setTotalRecords((int) typePage.getTotalElements());
-        result.setPageCount(typePage.getNumberOfElements());
-        result.setHasNextPage(typePage.hasNext());
+		result.setPageNo(typePage.getNumber());
+		result.setLimit(typePage.getSize());
+		result.setTotalPage(typePage.getTotalPages());
+		result.setTotalRecords((int) typePage.getTotalElements());
+		result.setPageCount(typePage.getNumberOfElements());
+		result.setHasNextPage(typePage.hasNext());
 
-        List<CouponDTO> dtos = typePage.getContent().stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
+		List<CouponDTO> dtos = typePage.getContent().stream().map(this::mapToDTO).collect(Collectors.toList());
 
-        result.setResults(dtos);
-        return result;
-    }
+		result.setResults(dtos);
+		return result;
+	}
+
+	@Override
+	public void validateCoupon(String code, Long customerId) throws Exception {
+	    Coupon coupon = couponRepository.findByCode(code)
+	            .orElseThrow(() -> new InvalidCouponException("Invalid coupon code."));
+
+	    Date now = new Date();
+
+	    if (!ActiveStatus.ACTIVE.getCode().equals(coupon.getStatus())) {
+	        throw new CouponExpiryException("Coupon is not active.");
+	    }
+	    if (now.before(coupon.getStartDate())) {
+	        throw new CouponNotStartException("Coupon not started yet.");
+	    }
+	    if (now.after(coupon.getEndDate())) {
+	        throw new CouponExpiryException("Coupon has expired.");
+	    }
+
+	    Integer typeCode = coupon.getType();
+	    if (CouponType.WELCOME.getCode().equals(typeCode)) {
+	        if (coupon.getCustomer() == null) {
+	            throw new InvalidCouponException("Invalid coupon (missing customer assignment).");
+	        }
+	        if (!coupon.getCustomer().getId().equals(customerId)) {
+	            throw new InvalidCouponException("This welcome coupon is not for the current user.");
+	        }
+	    } else if (CouponType.REFERRAL.getCode().equals(typeCode)) {
+	        if (coupon.getCustomer() == null) {
+	            throw new InvalidCouponException("Invalid coupon (missing referrer assignment).");
+	        }
+	        if (coupon.getCustomer().getId().equals(customerId)) {
+	            throw new InvalidCouponException("Referral coupon cannot be used by the referrer.");
+	        }
+	    }
+	}
 }

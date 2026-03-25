@@ -33,6 +33,62 @@ $(document).ready(function() {
 			regenerateQR(id);
 		}
 	});
+	
+	$("#type").on('change', function(){
+		let code = $(this).val();
+		if(code && code != 1){
+			$("#customerSelect").removeClass("d-none");
+			$("#customerId").attr("required", "required")
+		}
+	})
+	
+	
+	
+	$(".search-select2").select2({
+			ajax: {
+				url: CONTEXT_PATH + 'customers/search',
+				type: 'POST',
+				contentType: 'application/json',
+				delay: 250,
+				data: function(params) {
+					// Prepare the search data
+					var searchData = {
+						name: params.term,
+						pageNo: params.page || 1
+					};
+					return JSON.stringify(searchData);
+				},
+				processResults: function(response, params) {
+					params.page = params.page || 1;
+
+					return {
+						results: response.results.map(function(product) {
+							return {
+								id: product.id,
+								text: product.name
+							};
+						}),
+						pagination: {
+							more: (params.page * response.pageCount) < response.totalRecords
+						}
+					};
+				},
+				cache: true
+			},
+			minimumInputLength: 1,
+			placeholder: 'Search for products...',
+			allowClear: true
+		});
+	
+	$("#type").trigger('change');
+	
+	// preselect customer
+	var cusId = $("#customerHelperId").val();
+	var cusName = $("#customerHelperName").val();
+	if(cusId && cusName){
+		var newOption = new Option(cusName, cusId, true, true);
+		$('#customerId').append(newOption).trigger('change');
+	}
 });
 
 function initPagination(currentPage, totalPages) {
@@ -100,6 +156,7 @@ function updateTable(coupons) {
 
 	if (coupons && coupons.length > 0) {
 		coupons.forEach(function(c) {
+			const typeDesc = c.typeDesc || (c.type === 1 ? 'Normal' : c.type === 2 ? 'Referral' : c.type == 3 ? 'Welcome': '-');
 			const discountTypeDesc = c.discountTypeDesc || (c.discountType === 1 ? 'Fixed' : (c.discountType === 2 ? 'Percentage' : '-'));
 			const discountValue = c.discountValue !== undefined ? (c.discountType === 2 ? c.discountValue + '%' : formatNumber(c.discountValue)) : '-';
 			const startDate = c.startDateDesc || c.startDate || '-';
@@ -111,6 +168,7 @@ function updateTable(coupons) {
 				<tr>
 					<td class="align-middle">${escapeHtml(c.name || '-')}</td>
 					<td class="align-middle">${escapeHtml(c.code || '-')}</td>
+					<td class="align-middle">${escapeHtml(typeDesc)}</td>
 					<td class="align-middle">${escapeHtml(discountTypeDesc)}</td>
 					<td class="align-middle">${escapeHtml(discountValue)}</td>
 					<td class="align-middle">${escapeHtml(startDate)}</td>

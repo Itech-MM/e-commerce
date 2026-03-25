@@ -9,6 +9,9 @@ import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.AddressType;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.CouponExpiryException;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.CouponNotStartException;
+import org.flexitech.projects.ecommerce.commons.exceptions.coupon.InvalidCouponException;
 import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
 import org.flexitech.projects.ecommerce.dto.cart.CartDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
@@ -80,7 +83,7 @@ public class OrderController {
 				.collect(Collectors.toMap(c -> c.getItemDTO().getId(), CartDTO::getQuantity, Integer::sum));
 
 		model.addAttribute("shopList", this.shopItemService.getAvailableShopByItems(itemQuantityMap));
-		
+
 		return "pages/customer/order/checkout";
 	}
 
@@ -92,8 +95,28 @@ public class OrderController {
 
 	@GetMapping("/get-coupon-by-code")
 	@ResponseBody
-	public BaseResponse<CouponDTO> getCouponByCode(@RequestParam String code){
+	public BaseResponse<CouponDTO> getCouponByCode(@RequestParam String code) {
+
+		try {
+			couponService.validateCoupon(code, authenticationService.getCurrentCustomerId());
+		} catch (Exception e) {
+			String messageKey;
+
+			if (e instanceof InvalidCouponException) {
+				messageKey = "coupon.error.invalid_coupon";
+			} else if (e instanceof CouponExpiryException) {
+				messageKey = "coupon.error.expired";
+			} else if (e instanceof CouponNotStartException) {
+				messageKey = "coupon.error.not_started";
+			} else {
+				messageKey = "error.general";
+			}
+
+			String message = messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
+			return BaseResponse.fail(message, HttpStatus.BAD_REQUEST.value(), null);
+		}
+
 		return BaseResponse.success(couponService.getCouponByCode(code), "", HttpStatus.OK.value());
 	}
-	
+
 }

@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.controllers.discount;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.CouponType;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountStatus;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountType;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -113,5 +114,6 @@ public class CouponController {
         model.addAttribute("searchDTO", searchDTO);
         model.addAttribute("statusList", DiscountStatus.getAll());
         model.addAttribute("discountTypeList", DiscountType.getAll());
+        model.addAttribute("couponTypeList", CouponType.getAll());
     }
 }

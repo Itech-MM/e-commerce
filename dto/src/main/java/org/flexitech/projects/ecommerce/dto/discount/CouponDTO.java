@@ -4,11 +4,13 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.commons.enums.CouponType;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountStatus;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountType;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.commons.utils.DateUtils;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
+import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.discount.Coupon;
 
 import lombok.Getter;
@@ -36,6 +38,12 @@ public class CouponDTO extends CommonDTO {
 	private Integer usedCount;
 	private Integer maxUsesByCustomer;
 	private String description;
+	
+	private Integer type;
+	private String typeDesc;
+	
+	private CustomerDTO customer;
+	private Long customerId;
 
 	public CouponDTO(Coupon c) {
 		super(c);
@@ -51,10 +59,10 @@ public class CouponDTO extends CommonDTO {
 		this.discountValueDesc = CommonUtils.formatNumber(discountValue);
 
 		this.startDate = c.getStartDate();
-		this.startDateDesc = DateUtils.dateToString(startDate, CommonConstants.STANDARD_12_HOUR_DATE_MINUTE_FORMAT);
+		this.startDateDesc = DateUtils.dateToString(startDate, CommonConstants.STANDARD_DB_DATE_FORMAT);
 
 		this.endDate = c.getEndDate();
-		this.endDateDesc = DateUtils.dateToString(endDate, CommonConstants.STANDARD_12_HOUR_DATE_MINUTE_FORMAT);
+		this.endDateDesc = DateUtils.dateToString(endDate, CommonConstants.STANDARD_DB_DATE_FORMAT);
 
 		this.status = c.getStatus();
 		this.statusDesc = DiscountStatus.getDescByCode(status);
@@ -63,5 +71,13 @@ public class CouponDTO extends CommonDTO {
 		this.usedCount = c.getUsedCount();
 		this.maxUsesByCustomer = c.getMaxUsesByCustomer();
 		this.description = c.getDescription();
+		
+		this.type = c.getType();
+		this.typeDesc = CouponType.getDescByCode(type);
+		
+		if(c.getCustomer() != null) {
+			this.customer = new CustomerDTO(c.getCustomer());
+			this.customerId = c.getCustomer().getId();
+		}
 	}
 }

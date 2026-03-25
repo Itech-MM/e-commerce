@@ -17,6 +17,7 @@ public interface CouponService {
     boolean isCouponValid(String code, Date currentDate);
     void incrementUsage(Long couponId);
     void regenerateQRCode(Long couponId);
+    void validateCoupon(String code, Long customerId) throws Exception;
     
     SearchResultDTO<CouponDTO> searchCoupon(CouponSearchDTO searchDTO);
 }

@@ -651,9 +651,6 @@ function renderEmptyState() {
         <div class="text-center py-4">
             <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
             <p class="mb-2">${escapeHtml(noAddressMsg)}</p>
-            <button type="button" class="btn btn-outline-primary mt-2 mb-1 emptyAddNewBtn">
-                <i class="fas fa-plus me-1"></i> ${escapeHtml(addNewBtnText)}
-            </button>
             <p class="text-muted small">${escapeHtml(addNewPromptMsg)}</p>
         </div>
     `);
