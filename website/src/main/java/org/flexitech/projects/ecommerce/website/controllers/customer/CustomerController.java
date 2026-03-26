@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.website.controllers.customer;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
+import org.flexitech.projects.ecommerce.services.order.OrderService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,10 +21,13 @@ public class CustomerController {
 
 	private final CustomerAuthenticationService authenticationService;
 	private final FavouriteService favouriteService;
+	private final OrderService orderService;
 
 
 	@GetMapping("/profile")
-	public String profile() {
+	public String profile(Model model) {
+		model.addAttribute("totalOrders", orderService.countCustomerOrders(authenticationService.getCurrentCustomerId()));
+		model.addAttribute("recentOrderList", orderService.getRecentOrderByCustomer(authenticationService.getCurrentCustomerId()));
 		return "pages/customer/profile";
 	}
 

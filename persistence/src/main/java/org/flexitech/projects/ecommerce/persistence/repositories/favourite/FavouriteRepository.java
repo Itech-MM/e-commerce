@@ -1,4 +1,4 @@
-package org.flexitech.projects.ecommerce.persistence.repositories;
+package org.flexitech.projects.ecommerce.persistence.repositories.favourite;
 
 import java.util.List;
 import java.util.Optional;

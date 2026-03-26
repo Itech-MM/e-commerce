@@ -64,6 +64,9 @@ public class ShopServiceImpl implements ShopService {
 		s.setContactPerson(dto.getContactPerson());
 		s.setContactPhone(dto.getContactPhone());
 		s.setMapUrl(dto.getMapUrl());
+		
+		s.setServiceChargePercent(dto.getServiceChargePercent());
+		s.setTaxAmountPercent(dto.getTaxAmountPercent());
 
 		if (dto.getDefaultShop()) {
 			if (s.getId() == null) {

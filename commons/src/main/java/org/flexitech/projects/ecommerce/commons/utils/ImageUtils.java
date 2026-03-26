@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.Comparator;
 import java.util.Set;
 import java.util.UUID;
@@ -213,6 +214,102 @@ public class ImageUtils {
 	    return Paths.get(imageContextPath, entityDirectory, targetEntityId.toString(), newFileName)
 	            .toString()
 	            .replace("\\", "/");
+	}
+	
+	public String uploadImageFromBase64(String base64Image, String entityType, Long entityId) throws IOException {
+	    if (base64Image == null || base64Image.trim().isEmpty()) {
+	        throw new IllegalArgumentException("Base64 image string cannot be null or empty");
+	    }
+
+	    // Parse base64 data (remove data URL prefix if present)
+	    String[] parts = base64Image.split(",");
+	    String imageData;
+	    String contentType = null;
+
+	    if (parts.length == 2) {
+	        // Format: data:image/png;base64,<data>
+	        String header = parts[0];
+	        imageData = parts[1];
+	        // Extract content type from header
+	        if (header.contains("image/")) {
+	            contentType = header.substring(header.indexOf("image/"), header.indexOf(";"));
+	        }
+	    } else {
+	        // Assume raw base64 string
+	        imageData = base64Image;
+	    }
+
+	    // Decode base64 to byte array
+	    byte[] imageBytes;
+	    try {
+	        imageBytes = Base64.getDecoder().decode(imageData);
+	    } catch (IllegalArgumentException e) {
+	        throw new IllegalArgumentException("Invalid base64 encoding", e);
+	    }
+
+	    // Validate file size
+	    if (imageBytes.length > MAX_FILE_SIZE) {
+	        throw new IllegalArgumentException("File size exceeds maximum limit of 5MB");
+	    }
+
+	    // Determine file extension
+	    String fileExtension;
+	    if (contentType != null) {
+	        switch (contentType) {
+	            case "image/jpeg":
+	                fileExtension = ".jpg";
+	                break;
+	            case "image/png":
+	                fileExtension = ".png";
+	                break;
+	            case "image/gif":
+	                fileExtension = ".gif";
+	                break;
+	            case "image/webp":
+	                fileExtension = ".webp";
+	                break;
+	            default:
+	                fileExtension = ".jpg"; // fallback
+	        }
+	    } else {
+	        // Try to detect from magic bytes
+	        fileExtension = detectExtensionFromBytes(imageBytes);
+	    }
+
+	    String uniqueFileName = generateUniqueFileName(fileExtension);
+
+	    String entityDirectory = entityType.toLowerCase() + "s";
+	    String uploadPath = Paths.get(imagePath, entityDirectory, entityId.toString()).toString();
+
+	    File directory = new File(uploadPath);
+	    if (!directory.exists()) {
+	        directory.mkdirs();
+	    }
+
+	    Path filePath = Paths.get(uploadPath, uniqueFileName);
+	    Files.write(filePath, imageBytes);
+
+	    return Paths.get(imageContextPath, entityDirectory, entityId.toString(), uniqueFileName).toString()
+	            .replace("\\", "/");
+	}
+
+	private String detectExtensionFromBytes(byte[] bytes) {
+	    // Simple magic number detection for common image formats
+	    if (bytes.length >= 2) {
+	        if (bytes[0] == (byte) 0xFF && bytes[1] == (byte) 0xD8) {
+	            return ".jpg"; // JPEG
+	        }
+	        if (bytes.length >= 4 && bytes[0] == (byte) 0x89 && bytes[1] == (byte) 0x50 && bytes[2] == (byte) 0x4E && bytes[3] == (byte) 0x47) {
+	            return ".png"; // PNG
+	        }
+	        if (bytes[0] == (byte) 0x47 && bytes[1] == (byte) 0x49 && bytes[2] == (byte) 0x46) {
+	            return ".gif"; // GIF
+	        }
+	        if (bytes.length >= 4 && bytes[0] == (byte) 0x52 && bytes[1] == (byte) 0x49 && bytes[2] == (byte) 0x46 && bytes[3] == (byte) 0x46) {
+	            return ".webp"; // WebP (RIFF header)
+	        }
+	    }
+	    return ".jpg"; // default
 	}
 
 }

@@ -38,6 +38,10 @@ public class ShopDTO extends CommonDTO {
 	private String tiktokLink;
 
 	private String viberPhoneNumber;
+	
+	private Integer serviceChargePercent;
+	
+	private Integer taxAmountPercent;
 
 	public ShopDTO(Shop s) {
 		super(s);
@@ -57,7 +61,8 @@ public class ShopDTO extends CommonDTO {
 		this.instagramLink = s.getInstagramLink();
 		this.tiktokLink = s.getTiktokLink();
 		this.viberPhoneNumber = s.getViberPhoneNumber();
-
+		this.serviceChargePercent = s.getServiceChargePercent();
+		this.taxAmountPercent = s.getTaxAmountPercent();
 		if (CommonValidators.isValidObject(s.getCurrency())) {
 			currencyDTO = new CurrencyDTO(s.getCurrency());
 			currencyId = s.getCurrency().getId();

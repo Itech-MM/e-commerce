@@ -45,6 +45,12 @@ public class Shop extends BasedEntity{
 	@Column(name = "viber_phone_number")
 	private String viberPhoneNumber;
 	
+	@Column(name = "service_charge_percent")
+	private Integer serviceChargePercent;
+	
+	@Column(name = "tax_amount_percent")
+	private Integer taxAmountPercent;
+	
 	@ManyToOne
 	@JoinColumn(name = "currency_id")
 	private Currency currency;

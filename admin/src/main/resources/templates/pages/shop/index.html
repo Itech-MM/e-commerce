@@ -178,6 +178,28 @@
 										th:errors="*{viberPhoneNumber}"></div>
 								</div>
 							</div>
+							
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="serviceChargePercent"
+										class="form-label fw-bold small text-dark"> Service Charge (%)
+									</label> <input type="number" th:field="*{serviceChargePercent}"
+										class="form-control" id="serviceChargePercent" min="0"
+										placeholder="Service Charge (%)">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('serviceChargePercent')}"
+										th:errors="*{serviceChargePercent}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="taxAmountPercent"
+										class="form-label fw-bold small text-dark"> Tax (%) </label> <input
+										type="number" th:field="*{taxAmountPercent}" class="form-control"
+										id="taxAmountPercent" min="0" placeholder="Tax (%)">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('taxAmountPercent')}"
+										th:errors="*{taxAmountPercent}"></div>
+								</div>
+							</div>
 
 							<!-- Row 7: Logo & Currency -->
 							<div class="row mb-3">
@@ -266,6 +288,8 @@
 								<th>Contact Person</th>
 								<th>Phone</th>
 								<th>Default</th>
+								<th>Service Charge (%)</th>
+								<th>Tax (%)</th>
 								<th>Actions</th>
 							</tr>
 						</thead>
@@ -277,7 +301,9 @@
 								<td><span th:if="*{defaultShop}" class="badge bg-success">
 										<i class="fas fa-check-circle me-1"></i>Default
 								</span> <span th:unless="*{defaultShop}" class="badge bg-secondary">
-										Non‑default </span></td>
+										Non-default </span></td>
+								<td><span th:text="*{serviceChargePercent}"></span>&nbsp; (%)</td>
+								<td><span th:text="*{taxAmountPercent}"></span>&nbsp; (%)</td>
 								<td>
 
 									<div class="btn-group btn-group-sm">

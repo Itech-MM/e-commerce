@@ -1,0 +1,39 @@
+package org.flexitech.projects.ecommerce.commons.enums;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.flexitech.projects.ecommerce.commons.CommonEnumObject;
+
+import lombok.Getter;
+
+@Getter
+public enum OrderStatus {
+	FINISHED(1, "Finished"), PENDING(2, "Pending"), DELIVERY(3, "Delivery"), SHIP(4, "Shipped"), CANCEL(5, "Cancel");
+	// 1=finished,2=Pending,3=Delivery,4=Ship,5=Cancel
+	private final Integer code;
+	private final String desc;
+
+	OrderStatus(int i, String string) {
+		this.code = i;
+		this.desc = string;
+	}
+
+	public static List<CommonEnumObject> getAll() {
+		List<CommonEnumObject> result = new ArrayList<CommonEnumObject>();
+		for (OrderStatus s : values()) {
+			result.add(new CommonEnumObject(s.code, s.desc));
+		}
+		return result;
+	}
+
+	public static String getDescByCode(Integer code) {
+
+		for (OrderStatus s : values()) {
+			if (s.code.equals(code))
+				return s.desc;
+		}
+
+		return null;
+	}
+}

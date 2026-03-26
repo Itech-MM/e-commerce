@@ -191,7 +191,7 @@
 						</div>
 					</div>
 
-<div class="checkout-card glass p-4 mb-3">
+					<div class="checkout-card glass p-4 mb-3">
 						<div class="mb-3">
 							<i class="fas fa-truck me-2"></i><span
 								th:text="#{checkout.delivery_method}">Delivery Method</span>
@@ -232,7 +232,9 @@
 							<div th:if="${shopList != null and !shopList.isEmpty()}">
 								<div th:each="shop : ${shopList}" class="col-md-12 mb-2">
 									<div class="shop-card d-flex align-items-center gap-2"
-										data-shop-id="${shop.id}">
+										data-shop-id="${shop.id}"
+										data-service-charge-percent="${shop.serviceChargePercent}"
+										data-tax-percent="${shop.taxAmountPercent}">
 										<img th:if="${shop.logo}" th:src="${shop.logo}"
 											class="shop-logo" alt=""
 											onerror="this.src='/images/default-shop.png'">
@@ -256,6 +258,11 @@
 							</div>
 						</div>
 					</div>
+
+					<input type="hidden" id="defaultServiceChargePercent"
+						th:value="${shop?.serviceChargePercent ?: 0}"> <input
+						type="hidden" id="defaultTaxPercent"
+						th:value="${shop?.taxAmountPercent ?: 0}">
 
 					<div class="checkout-card glass p-4">
 						<div class="">
@@ -297,7 +304,7 @@
 				<!-- Right column: Order Summary -->
 				<div class="col-lg-5">
 
-					
+
 
 					<div class="checkout-card glass p-4 mb-3">
 						<div class="mb-3">
@@ -346,10 +353,22 @@
 								<span class="text-muted" th:text="#{checkout.delivery_fee}">Delivery
 									Fee</span> <span class="fw-semibold" id="deliveryFee">$0.00</span>
 							</div>
+							<!-- Service Charge -->
+							<div class="d-flex justify-content-between mb-2"
+								id="serviceChargeRow" style="display: none;">
+								<span class="text-muted" th:text="#{order.service_charge}">Service
+									Charge</span> <span class="fw-semibold" id="serviceChargeAmount">$0.00</span>
+							</div>
+							<!-- Tax -->
+							<div class="d-flex justify-content-between mb-2" id="taxRow"
+								style="display: none;">
+								<span class="text-muted" th:text="#{order.tax}">Tax</span> <span
+									class="fw-semibold" id="taxAmount">$0.00</span>
+							</div>
 							<!-- Coupon Code -->
-							<div class="d-flex justify-content-between mb-2">
-								<span class="text-muted" th:text="#{checkout.coupon}">Coupon</span>
-								<div class="input-group input-group-sm w-50">
+							<div class="d-flex flex-column justify-content-between mb-2">
+								<span class="text-muted pb-2" th:text="#{checkout.coupon}">Coupon</span>
+								<div class="input-group input-group-sm">
 									<input type="text" id="couponCode" class="form-control"
 										th:placeholder="#{checkout.enter_coupon}"
 										aria-label="Coupon code">
@@ -371,15 +390,16 @@
 							</div>
 
 							<!-- Place Order Button -->
-							<form id="checkoutForm" method="post" th:action="@{/order/place}">
+							<form id="checkoutForm" method="post"
+								th:action="@{/customer/orders/confirm}">
 								<input type="hidden" name="couponCode" id="appliedCouponCode">
 								<input type="hidden" name="deliveryMethodId"
 									id="selectedDeliveryMethod"> <input type="hidden"
 									name="addressId" th:value="${defaultAddress?.id}"> <input
 									type="hidden" name="cartIds"
 									th:value="${#strings.listJoin(cartList.![id], ',')}"> <input
-									type="hidden" name="shopId" id="selectedShopId">
-								<input type="hidden" name="paymentTypeId" id="selectedPaymentTypeId">
+									type="hidden" name="shopId" id="selectedShopId"> <input
+									type="hidden" name="paymentTypeId" id="selectedPaymentTypeId">
 								<button type="button" id="placeOrderBtn"
 									class="btn btn-primary w-100 btn-checkout"
 									th:text="#{checkout.place_order}">Place Order</button>

@@ -126,6 +126,7 @@
 
 	<input type="hidden" id="context-path" th:value="@{/}">
 	<input type="hidden" id="lang" th:value="${#locale.language}">
+	<input type="hidden" id="currency-suffix" th:value="${shop.currencyDTO?.suffix}">
 
 	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -135,6 +136,7 @@
 
 	<script th:inline="javascript">
     var CONTEXT_PATH = $("#context-path").val();
+    const CURRENCY_CODE = $("#currency-suffix").val();
     const LANGUAGE = $("#lang").val();
     $(document).ready(function() {
         var currentPath = window.location.pathname;
