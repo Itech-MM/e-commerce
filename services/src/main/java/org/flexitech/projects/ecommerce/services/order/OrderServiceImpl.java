@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
@@ -30,15 +31,18 @@ import org.flexitech.projects.ecommerce.persistence.entities.order.Order;
 import org.flexitech.projects.ecommerce.persistence.entities.order.OrderItem;
 import org.flexitech.projects.ecommerce.persistence.entities.payment.PaymentType;
 import org.flexitech.projects.ecommerce.persistence.entities.shop.Shop;
+import org.flexitech.projects.ecommerce.persistence.entities.shop_item.ShopItem;
 import org.flexitech.projects.ecommerce.persistence.repositories.cart.CartRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.customer_address.CustomerAddressRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.delivery_method.DeliveryMethodRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.discount.CouponRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.order.OrderItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.order.OrderRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.payment.PaymentTypeRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.shop.shop_item.ShopItemRepository;
 import org.flexitech.projects.ecommerce.services.discount.CouponService;
 import org.flexitech.projects.ecommerce.services.specifications.order.OrderSpecification;
 import org.flexitech.projects.ecommerce.services.zone.ZoneCitiesService;
@@ -66,6 +70,8 @@ public class OrderServiceImpl implements OrderService {
 	private final CouponRepository couponRepository;
 	private final CartRepository cartRepository;
 	private final ShopRepository shopRepository;
+	private final ShopItemRepository shopItemRepository;
+	private final ItemRepository itemRepository;
 	private final ImageUtils imageUtils;
 	private final QRCodeGenerator qrCodeGenerator;
 	private final OrderItemRepository orderItemRepository;
@@ -119,15 +125,35 @@ public class OrderServiceImpl implements OrderService {
 
 		for (Cart cart : carts) {
 			Item cartItem = cart.getItem();
-			BigDecimal itemSubtotal = cartItem.getSellPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity()));
+			BigDecimal itemSubtotal = cartItem.getSellPrice().multiply(BigDecimal.valueOf(cart.getQuantity()));
 			subtotal = subtotal.add(itemSubtotal);
 
 			OrderItem orderItem = new OrderItem();
 			orderItem.setItem(cartItem);
-			orderItem.setQuantity(cartItem.getQuantity());
+			orderItem.setQuantity(cart.getQuantity());
 			orderItem.setPrice(cartItem.getSellPrice());
 			orderItem.setSubtotal(itemSubtotal);
 			orderItems.add(orderItem);
+			
+			// Inside the cart loop
+			if (shop != null) {
+				ShopItem shopItem = shopItemRepository.findByItem_IdAndShop_Id(cartItem.getId(), shop.getId())
+				        .orElseThrow(() -> new EntityNotFoundException("Shop item not found for item: " + cartItem.getId()));
+
+				if (shopItem.getQuantity() < cart.getQuantity()) {
+				    throw new Exception("Insufficient stock for item: " + cartItem.getName());
+				}
+
+				shopItem.setQuantity(shopItem.getQuantity() - cart.getQuantity());
+				shopItemRepository.save(shopItem);
+			} else {
+			    Item globalItem = cartItem;
+			    if (globalItem.getQuantity() < cart.getQuantity()) {
+			        throw new Exception("Insufficient stock for item: " + globalItem.getName());
+			    }
+			    globalItem.setQuantity(globalItem.getQuantity() - cart.getQuantity());
+			    itemRepository.save(globalItem);
+			}
 		}
 
 		BigDecimal couponDiscount = BigDecimal.ZERO;
@@ -213,7 +239,7 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public SearchResultDTO<OrderDTO> searchCustomerOrder(OrderSearchDTO searchDTO) {
-		Pageable pageable = PageRequest.of(searchDTO.getPageNo(), searchDTO.getLimit());
+		Pageable pageable = PageRequest.of(searchDTO.getPageNo(), searchDTO.getLimit(), Sort.by(Sort.Direction.DESC, "orderDate"));
 		Specification<Order> spec = OrderSpecification.withSearchCriteria(searchDTO);
 
 		Page<Order> userPage = orderRepository.findAll(spec, pageable);
