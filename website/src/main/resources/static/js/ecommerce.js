@@ -34,12 +34,19 @@ $(document).ready(function() {
 		if (val > maxQty) val = maxQty;
 		$input.val(val);
 
-		var $addToCart = $(this).closest('.product-actions')
+		var $buyNow = $(this).closest('.product-actions')
 			.next().next('.action-buttons')
 			.find('.btn-add-to-cart');
-		if ($addToCart.length) {
-			$addToCart.attr('data-quantity', val);
+		if ($buyNow.length) {
+			$buyNow.attr('data-quantity', val);
 		}
+		
+		var $buyNow = $(this).closest('.product-actions')
+					.next().next('.action-buttons')
+					.find('.btn-buy-now');
+				if ($buyNow.length) {
+					$buyNow.attr('data-quantity', val);
+				}
 	});
 
 	$(document).on('click', '.fav-btn', function() {
@@ -124,6 +131,46 @@ $(document).ready(function() {
 			}
 		});
 	});
+	
+	$(document).on('click', '.btn-buy-now', function(e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var itemId = $btn.attr('data-itemid');
+
+			var quantity = $btn.attr('data-quantity');
+			
+			var shopId = $("#currentShopId").val();
+
+			$btn.prop('disabled', true);
+
+			$.ajax({
+				url: CONTEXT_PATH + 'cart/buy-now',
+				method: 'POST',
+				contentType: 'application/json; charset=utf-8',
+				data: JSON.stringify({
+					itemId: parseInt(itemId),
+					quantity: parseInt(quantity),
+					shopId: shopId
+				}),
+				success: function(response) {
+					if(response.data)
+						window.location.href = CONTEXT_PATH + 'customer/orders/checkout?cartIds=' + response.data.id;
+					else
+						showError(response.message || response);
+				},
+				error: function(xhr) {
+					var errorMsg = xhr.responseText || 'An error occurred';
+					try {
+						var err = JSON.parse(xhr.responseText);
+						errorMsg = err.message || errorMsg;
+					} catch (e) { }
+					showError(errorMsg);
+				},
+				complete: function() {
+					$btn.prop('disabled', false);
+				}
+			});
+		});
 	
 	$(document).on('click', "#closeSuggestion", function(){
 		sessionStorage.setItem(SUGGESTION_CLOSED_KEY, true);

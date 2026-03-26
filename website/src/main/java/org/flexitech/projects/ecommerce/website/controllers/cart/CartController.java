@@ -55,6 +55,27 @@ public class CartController {
             return CommonUtils.buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, getMessage("error.cart.failed"));
         }
     }
+    
+    @PostMapping("/buy-now")
+    public ResponseEntity<?> buyNow(@Valid @RequestBody CartRequestDTO request, BindingResult result) {
+        CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
+        if (customer == null) {
+            return CommonUtils.buildErrorResponse(HttpStatus.UNAUTHORIZED, getMessage("error.cart.unauthorized"));
+        }
+
+        if (result.hasErrors()) {
+            return CommonUtils.buildErrorResponse(HttpStatus.BAD_REQUEST, getMessage("error.cart.failed"),
+                    CommonUtils.getErrors(result));
+        }
+
+        try {
+            CartDTO cart = cartService.manageCart(request, customer.getId());
+            return CommonUtils.buildSuccessResponse(getMessage("success.cart.add"), cart);
+        } catch (Exception e) {
+            log.error("Error on add to cart", e);
+            return CommonUtils.buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, getMessage("error.cart.failed"));
+        }
+    }
 
     @GetMapping("/count")
     public ResponseEntity<?> getCartCount() {

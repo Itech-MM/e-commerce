@@ -246,6 +246,7 @@
 										th:text="#{label.product.add_to_cart}">Add to Cart</span>
 								</button>
 								<button class="btn btn-outline-primary btn-buy-now"
+									th:data-itemid="${selectedItem.id}" data-quantity="1"
 									th:disabled="${selectedItem.quantity == null || selectedItem.quantity < 1}">
 									<i class="fas fa-bolt me-2"></i><span
 										th:text="#{label.product.buy_now}">Buy Now</span>
