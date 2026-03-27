@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
@@ -15,6 +14,7 @@ import org.flexitech.projects.ecommerce.commons.enums.OrderStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PaymentStatus;
 import org.flexitech.projects.ecommerce.commons.exceptions.EntityNotFoundException;
 import org.flexitech.projects.ecommerce.commons.exceptions.coupon.InvalidCouponException;
+import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.commons.utils.QRCodeGenerator;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -134,10 +134,11 @@ public class OrderServiceImpl implements OrderService {
 			orderItem.setPrice(cartItem.getSellPrice());
 			orderItem.setSubtotal(itemSubtotal);
 			orderItems.add(orderItem);
+			orderItem.setSelectedShop(cart.getShop());
 			
 			// Inside the cart loop
-			if (shop != null) {
-				ShopItem shopItem = shopItemRepository.findByItem_IdAndShop_Id(cartItem.getId(), shop.getId())
+			if (cart.getShop() != null) {
+				ShopItem shopItem = shopItemRepository.findByItem_IdAndShop_Id(cartItem.getId(), cart.getShop().getId())
 				        .orElseThrow(() -> new EntityNotFoundException("Shop item not found for item: " + cartItem.getId()));
 
 				if (shopItem.getQuantity() < cart.getQuantity()) {
@@ -186,6 +187,8 @@ public class OrderServiceImpl implements OrderService {
 				: BigDecimal.ZERO;
 
 		BigDecimal totalAmount = netAmount.add(serviceCharge).add(tax).add(deliveryFee);
+		BigDecimal roundedTotal = CommonUtils.roundToNearest50(totalAmount);
+		BigDecimal roundingAdjustment = roundedTotal.subtract(totalAmount);
 
 		Order order = new Order();
 		order.setOrderCodeNumber(generateUniqueOrderCode());
@@ -207,9 +210,10 @@ public class OrderServiceImpl implements OrderService {
 		order.setServiceChargePercent(shop.getServiceChargePercent());
 		order.setTaxAmount(tax);
 		order.setTaxPercent(shop.getTaxAmountPercent());
-		order.setTotalAmount(totalAmount);
+		order.setTotalAmount(roundedTotal);
 		order.setTotalQuantity(orderItems.stream().mapToInt(OrderItem::getQuantity).sum());
 		order.setDeliveryFee(deliveryFee);
+		order.setRoundingAdjustment(roundingAdjustment);
 		if (CommonValidators.validString(requestDTO.getCouponCode())) {
 			order.setCouponCode(requestDTO.getCouponCode());
 			order.setTotalCouponDiscount(couponDiscount);

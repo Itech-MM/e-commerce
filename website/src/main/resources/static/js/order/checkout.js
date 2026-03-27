@@ -93,6 +93,10 @@ $(document).ready(function() {
 			let serviceCharge = netAmount * (currentServiceChargePercent / 100);
 			let tax = netAmount * (currentTaxPercent / 100);
 			let totalAmount = netAmount + serviceCharge + tax + deliveryFee;
+			let roundedTotal = roundToNearest50(totalAmount);
+			let roundingAdjustment = roundedTotal - totalAmount;
+			
+			console.log(roundingAdjustment)
 
 			$('#deliveryFee').text(formatMoney(deliveryFee));
 			if (serviceCharge > 0) {
@@ -107,7 +111,7 @@ $(document).ready(function() {
 			} else {
 				$('#taxRow').hide();
 			}
-			$('#total').text(formatMoney(totalAmount));
+			$('#total').text(formatMoney(roundedTotal));
 		}
 	}
 

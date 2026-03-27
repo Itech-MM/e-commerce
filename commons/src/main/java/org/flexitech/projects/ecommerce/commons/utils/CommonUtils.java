@@ -1,5 +1,6 @@
 package org.flexitech.projects.ecommerce.commons.utils;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.ParseException;
@@ -126,5 +127,11 @@ public class CommonUtils {
 		if (error != null)
 			response.put("error", error);
 		return ResponseEntity.status(status).body(response);
+	}
+	
+	public static BigDecimal roundToNearest50(BigDecimal amount) {
+	    BigDecimal fifty = new BigDecimal("50");
+	    BigDecimal divided = amount.divide(fifty, 0, RoundingMode.HALF_UP);
+	    return divided.multiply(fifty);
 	}
 }

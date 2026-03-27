@@ -3,6 +3,43 @@
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
 	layout:decorate="~{layouts/customer-layout}">
+<th:block layout:fragment="page-css">
+	<style>
+@media ( max-width : 767.98px) {
+	.table-responsive .table {
+		display: block;
+		width: 100%;
+	}
+	.table-responsive .table thead {
+		display: none;
+	}
+	.table-responsive .table tbody tr {
+		display: block;
+		border: 1px solid #dee2e6;
+		margin-bottom: 1rem;
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+	.table-responsive .table tbody tr td {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.75rem;
+		border: none;
+		border-bottom: 1px solid #e9ecef;
+	}
+	.table-responsive .table tbody tr td:last-child {
+		border-bottom: none;
+	}
+	.table-responsive .table tbody tr td:before {
+		content: attr(data-label);
+		font-weight: 600;
+		margin-right: 1rem;
+		color: #495057;
+	}
+}
+</style>
+</th:block>
 <head>
 <title>My Dashboard</title>
 </head>
@@ -125,8 +162,9 @@
 				class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
 				<h5 class="mb-0" th:text="#{profile.recent_orders}">Recent
 					Orders</h5>
-				<a th:href="@{/customer/orders/list}" class="text-decoration-none small"
-					th:text="#{profile.view_all}">View all</a>
+				<a th:href="@{/customer/orders/list}"
+					class="text-decoration-none small" th:text="#{profile.view_all}">View
+					all</a>
 			</div>
 			<div class="card-body p-4">
 				<div
@@ -145,23 +183,27 @@
 							</thead>
 							<tbody>
 								<tr th:each="order : ${recentOrderList}">
-									<td><span class="fw-semibold"
-										th:text="${order.orderCodeNumber}"></span></td>
-									<td th:text="${order.orderDateDesc}"></td>
-									<td th:text="${order.totalAmountDesc} + ' ' + ${shop.currencyDTO?.suffix}"></td>
-									<td><span class="badge"
+									<td th:data-label="#{order.list.order_no}"><span
+										class="fw-semibold" th:text="${order.orderCodeNumber}"></span>
+									</td>
+									<td th:data-label="#{order.list.date}"
+										th:text="${order.orderDateDesc}"></td>
+									<td th:data-label="#{order.list.total}"
+										th:text="${order.totalAmountDesc} + ' ' + ${shop.currencyDTO?.suffix}"></td>
+									<td th:data-label="#{order.list.status}"><span class="badge"
 										th:classappend="${order.orderStatus == 1 ? 'bg-success' : 
-                                                                 order.orderStatus == 2 ? 'bg-warning' : 
-                                                                 order.orderStatus == 3 ? 'bg-info' : 
-                                                                 order.orderStatus == 4 ? 'bg-secondary' : 
-                                                                 order.orderStatus == 5 ? 'bg-danger' : 'bg-secondary'}"
+                 order.orderStatus == 2 ? 'bg-warning' : 
+                 order.orderStatus == 3 ? 'bg-info' : 
+                 order.orderStatus == 4 ? 'bg-secondary' : 
+                 order.orderStatus == 5 ? 'bg-danger' : 'bg-secondary'}"
 										th:text="${order.orderStatusDesc}"></span></td>
-									<td><span class="badge"
+									<td th:data-label="#{order.list.payment}"><span class="badge"
 										th:classappend="${order.paymentStatus == 1 ? 'bg-success' : 'bg-danger'}"
 										th:text="${order.paymentStatusDesc}"></span></td>
-									<td><a th:href="@{/customer/orders/{code}(code=${order.orderCodeNumber})}"
+									<td data-label=""><a
+										th:href="@{/customer/orders/{code}(code=${order.orderCodeNumber})}"
 										class="btn btn-sm btn-outline-primary rounded-pill"> <i
-											class="fas fa-eye"></i> <span th:text="#{common.view}">View</span>
+											class="fas fa-eye"></i>
 									</a></td>
 								</tr>
 							</tbody>

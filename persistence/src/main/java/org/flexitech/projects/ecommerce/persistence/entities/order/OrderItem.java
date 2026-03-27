@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import org.flexitech.projects.ecommerce.commons.TableNames;
 import org.flexitech.projects.ecommerce.persistence.BasedEntity;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
-import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
+import org.flexitech.projects.ecommerce.persistence.entities.shop.Shop;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,6 +28,10 @@ public class OrderItem extends BasedEntity {
     @ManyToOne
     @JoinColumn(name = "item_id", nullable = false)
     private Item item;
+    
+    @ManyToOne
+    @JoinColumn(name = "selected_shop_id")
+    private Shop selectedShop;
 
     @Column(name = "quantity", nullable = false)
     private Integer quantity;

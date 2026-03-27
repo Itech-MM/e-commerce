@@ -195,3 +195,8 @@ function updateSuggestionVisibility(count) {
         $suggestion.addClass('d-none');
     }
 }
+
+function roundToNearest50(amount) {
+    // Round to nearest 50
+    return Math.round(amount / 50) * 50;
+}

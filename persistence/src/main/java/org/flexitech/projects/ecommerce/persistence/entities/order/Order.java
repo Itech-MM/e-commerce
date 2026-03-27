@@ -112,6 +112,9 @@ public class Order extends BasedEntity {
 
 	@Column(name = "total_coupon_discount")
 	private BigDecimal totalCouponDiscount;
+	
+	@Column(name = "rounded_adjustment")
+	private BigDecimal roundingAdjustment;
 
 	@ManyToOne
 
