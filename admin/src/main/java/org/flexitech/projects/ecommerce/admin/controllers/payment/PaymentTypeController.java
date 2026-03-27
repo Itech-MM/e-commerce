@@ -63,7 +63,7 @@ public class PaymentTypeController {
         }
 
         try {
-            PaymentTypeDTO saved = paymentTypeService.managePaymentType(paymentTypeDTO);
+            paymentTypeService.managePaymentType(paymentTypeDTO);
             attr.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE,
                     "Payment type " + (paymentTypeDTO.getId() != null ? "updated" : "created") + " successfully.");
             return "redirect:/payment-types";

@@ -9,7 +9,7 @@ import lombok.Getter;
 
 @Getter
 public enum OrderStatus {
-	FINISHED(1, "Finished"), PENDING(2, "Pending"), DELIVERY(3, "Delivery"), SHIP(4, "Shipped"), CANCEL(5, "Cancel");
+	FINISHED(1, "Finished"), PENDING(2, "Pending"), CONFIRMED(3, "Confirmed"), DELIVERY(4, "Delivery"), SHIP(5, "Shipped"), CANCEL(6, "Cancel");
 	// 1=finished,2=Pending,3=Delivery,4=Ship,5=Cancel
 	private final Integer code;
 	private final String desc;

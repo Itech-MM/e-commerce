@@ -19,7 +19,9 @@ import org.flexitech.projects.ecommerce.dto.payment.PaymentTypeDTO;
 import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.order.Order;
+import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -74,6 +76,7 @@ public class OrderDTO extends CommonDTO {
 	private String refundAtDesc;
 
 	private Long customerId;
+	@NotNull
 	private Long shopId;
 	private Long currencyId;
 	private Long stateId;
@@ -99,6 +102,8 @@ public class OrderDTO extends CommonDTO {
 	private String orderStatusPlaceHolder;
 	private String orderStatusClass;
 	private String orderStatusIconClass;
+	
+	private MultipartFile paymentScreenShootFile;
 
 	public OrderDTO(Order order) {
 		super(order);
@@ -192,12 +197,17 @@ public class OrderDTO extends CommonDTO {
 		            this.orderStatusIconClass = stepIcons[0];
 		            this.orderStatusClass = "bg-warning";
 		            break;
-		        case 3: // Delivery
-		            this.orderStatusPlaceHolder = stepKeys[2];
-		            this.orderStatusIconClass = stepIcons[2];
+		        case 3: // Confirm
+		            this.orderStatusPlaceHolder = stepKeys[1];
+		            this.orderStatusIconClass = stepIcons[1];
 		            this.orderStatusClass = "bg-info";
 		            break;
-		        case 4: // Ship
+		        case 4: // Delivery
+		            this.orderStatusPlaceHolder = stepKeys[2];
+		            this.orderStatusIconClass = stepIcons[2];
+		            this.orderStatusClass = "bg-secondary";
+		            break;
+		        case 5: // Ship
 		            this.orderStatusPlaceHolder = stepKeys[3];
 		            this.orderStatusIconClass = stepIcons[3];
 		            this.orderStatusClass = "bg-secondary";
@@ -207,7 +217,7 @@ public class OrderDTO extends CommonDTO {
 		            this.orderStatusIconClass = stepIcons[4];
 		            this.orderStatusClass = "bg-success";
 		            break;
-		        case 5: // Cancel
+		        case 6: // Cancel
 		            this.orderStatusPlaceHolder = "order.step.cancelled";
 		            this.orderStatusIconClass = "fas fa-ban";
 		            this.orderStatusClass = "bg-danger";

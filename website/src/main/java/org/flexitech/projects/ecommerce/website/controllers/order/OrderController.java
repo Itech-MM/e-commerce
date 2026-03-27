@@ -104,7 +104,9 @@ public class OrderController {
 		    } else if (currentStatus == 1) {
 		        completedSteps = 5;
 		    } else if (currentStatus == 5) {
-		        completedSteps = -1;
+		        completedSteps = 4;
+		    }else if (currentStatus == 6) {
+		    	completedSteps = -1;
 		    }
 		    
 		    for (int i = 0; i < stepKeys.length; i++) {
@@ -231,7 +233,7 @@ public class OrderController {
 	@ResponseBody
 	public BaseResponse<SearchResultDTO<OrderDTO>> searchCustomerOrder(@RequestBody OrderSearchDTO searchDTO){
 		searchDTO.setCustomerId(authenticationService.getCurrentCustomerId());
-		return BaseResponse.success(orderService.searchCustomerOrder(searchDTO), "", HttpStatus.OK.value());
+		return BaseResponse.success(orderService.searchOrder(searchDTO), "", HttpStatus.OK.value());
 	}
 	
 }

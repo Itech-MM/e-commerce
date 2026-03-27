@@ -106,6 +106,8 @@ $(document).ready(function() {
 		    const totalAmountFormatted = order.totalAmountDesc ? `${order.totalAmountDesc} ${currencyCode}` : formatMoney(order.totalAmount);
 		    const orderDateFormatted = order.orderDateDesc || formatDate(order.orderDate);
 
+			const detailUrl = CONTEXT_PATH + "customer/orders/"+ escapeHtml(order.orderCodeNumber);
+			
 		    const card = $(`
 		        <div class="order-card mb-3">
 		            <div class="order-header" data-order-id="${order.id}">
@@ -119,7 +121,11 @@ $(document).ready(function() {
 		                    </div>
 		                    <div class="col-md-4 col-12 text-md-end mt-2 mt-md-0">
 		                        <div class="d-flex flex-wrap justify-content-md-end gap-2">
-		                            <span class="status-badge ${orderStatusClass}">
+		                        	<a href="${detailUrl}" class="status-badge bg-primary">
+										<i class="fas fa-eye text-white"></i>
+									</a>    
+								
+									<span class="status-badge ${orderStatusClass}">
 		                                <i class="${orderStatusIcon}"></i>
 		                            </span>
 		                            <span class="status-badge ${paymentStatusClass}">

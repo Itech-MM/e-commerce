@@ -14,4 +14,9 @@ public class OrderSearchDTO extends CommonSearchDTO{
 	private String endDate;
 	private String code;
 	private Long customerId;
+	private String customerName; // name or phone
+	private String itemName; // name or code
+	
+	private Integer orderStatus;
+	private Integer paymentStatus;
 }

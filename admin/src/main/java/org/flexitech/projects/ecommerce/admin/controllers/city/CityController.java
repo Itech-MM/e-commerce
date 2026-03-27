@@ -150,7 +150,7 @@ public class CityController {
 		} catch (Exception e) {
 			log.error("Error deleting city: {}", ExceptionUtils.getStackTrace(e));
 			String message = e.getMessage();
-			if (e instanceof DataIntegrityViolationException d) {
+			if (e instanceof DataIntegrityViolationException) {
 				message = "City has been used! To delete city the related data of city should clear first!";
 			}
 			redirectAttributes.addFlashAttribute(CommonConstants.FORM_ERROR_MESSAGE, message);

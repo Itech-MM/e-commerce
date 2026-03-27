@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
+<head>
+    <title>Orders Management</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800">Orders</h1>
+        <p class="text-muted mb-0">Search realtime customer orders</p>
+    </div>
+
+    <!-- Search Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="card-title mb-0">
+                <i class="fas fa-search me-2 text-primary"></i>Search Orders
+            </h6>
+        </div>
+        <div class="card-body">
+            <form id="searchForm" th:object="${searchDTO}">
+                <div class="row g-3">
+
+                    <!-- Order Code -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Order Code</label>
+                        <input type="text" th:field="*{code}" class="form-control"
+                               placeholder="Enter order code">
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Start Date</label>
+                        <input type="date" th:field="*{startDate}" class="form-control datepicker"
+                               placeholder="yyyy-mm-dd">
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">End Date</label>
+                        <input type="date" th:field="*{endDate}" class="form-control datepicker"
+                               placeholder="yyyy-mm-dd">
+                    </div>
+
+                    <!-- Customer (Select2) -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Customer</label>
+                        <select id="customerSelect" class="form-select search-select2"
+                                data-placeholder="Search by name, email or phone">
+                            <option value="">All Customers</option>
+                            <option th:each="customer : ${customerList}"
+                                    th:value="${customer.id}"
+                                    th:text="${customer.name + ' (' + customer.email + ')'}"
+                                    th:selected="${customer.id == searchDTO.customerId}"></option>
+                        </select>
+                        <input type="hidden" th:field="*{customerId}" id="customerIdField">
+                    </div>
+
+                    <!-- Item Name -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Item Name / Code</label>
+                        <input type="text" th:field="*{itemName}" class="form-control"
+                               placeholder="Enter item name or code">
+                    </div>
+
+                    <!-- Order Status -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Order Status</label>
+                        <select th:field="*{orderStatus}" class="form-select">
+                            <option value="">All</option>
+                            <option th:each="status : ${orderStatusList}"
+                                    th:value="${status.code}" th:text="${status.desc}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Payment Status</label>
+                        <select th:field="*{paymentStatus}" class="form-select">
+                            <option value="">All</option>
+                            <option th:each="status : ${paymentStatusList}"
+                                    th:value="${status.code}" th:text="${status.desc}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Limit -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Orders Per Page</label>
+                        <select th:field="*{limit}" class="form-select">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12">
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="button" id="searchBtn" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                            <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-1"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-header bg-white py-3">
+            <h6 class="card-title mb-0">
+                <i class="fas fa-shopping-bag me-2 text-primary"></i>Order List
+            </h6>
+            <div class="text-muted small" id="resultCount">Showing 0 of 0 orders</div>
+        </div>
+
+        <div class="card-body">
+            <div id="loadingSpinner" class="text-center d-none">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Loading orders...</p>
+            </div>
+
+            <div class="table-responsive" id="tableContainer">
+                <table class="table table-hover table-striped" id="ordersTable">
+                    <thead class="table-light">
+                    <tr>
+                        <th>No.</th>
+                        <th>Order Code</th>
+                        <th>Order Date</th>
+                        <th>Customer</th>
+                        <th>Total Amount</th>
+                        <th>Order Status</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="text-muted small" id="pageInfo">Page 1 of 1</div>
+                <nav>
+                    <ul id="pagination" class="pagination pagination-sm"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="modals">
+</div>
+
+<div layout:fragment="scripts">
+    <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+    <script th:inline="javascript">
+        /* global variables */
+        let currentPage = 0;
+        let totalPages = 1;
+        let isLoading = false;
+        let currentRequest = null;
+        let paginationInitialized = false;
+    </script>
+    <script th:src="@{/js/orders/orders-index.js}"></script>
+</div>
+</body>
+</html>

@@ -53,6 +53,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -85,8 +87,17 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public OrderDTO getOrderByCode(String code) throws Exception {
 		Order order = this.orderRepository.findByOrderCodeNumber(code)
-				.orElseThrow(()-> new EntityNotFoundException("Order not found!"));
-		
+				.orElseThrow(() -> new EntityNotFoundException("Order not found!"));
+
+		OrderDTO dto = resolveImagePath(order);
+		return dto;
+	}
+
+	@Override
+	public OrderDTO getOrderById(Long id) throws Exception {
+		Order order = this.orderRepository.findById(id)
+				.orElseThrow(() -> new EntityNotFoundException("Order not found!"));
+
 		OrderDTO dto = resolveImagePath(order);
 		return dto;
 	}
@@ -135,25 +146,26 @@ public class OrderServiceImpl implements OrderService {
 			orderItem.setSubtotal(itemSubtotal);
 			orderItems.add(orderItem);
 			orderItem.setSelectedShop(cart.getShop());
-			
+
 			// Inside the cart loop
 			if (cart.getShop() != null) {
 				ShopItem shopItem = shopItemRepository.findByItem_IdAndShop_Id(cartItem.getId(), cart.getShop().getId())
-				        .orElseThrow(() -> new EntityNotFoundException("Shop item not found for item: " + cartItem.getId()));
+						.orElseThrow(
+								() -> new EntityNotFoundException("Shop item not found for item: " + cartItem.getId()));
 
 				if (shopItem.getQuantity() < cart.getQuantity()) {
-				    throw new Exception("Insufficient stock for item: " + cartItem.getName());
+					throw new Exception("Insufficient stock for item: " + cartItem.getName());
 				}
 
 				shopItem.setQuantity(shopItem.getQuantity() - cart.getQuantity());
 				shopItemRepository.save(shopItem);
 			} else {
-			    Item globalItem = cartItem;
-			    if (globalItem.getQuantity() < cart.getQuantity()) {
-			        throw new Exception("Insufficient stock for item: " + globalItem.getName());
-			    }
-			    globalItem.setQuantity(globalItem.getQuantity() - cart.getQuantity());
-			    itemRepository.save(globalItem);
+				Item globalItem = cartItem;
+				if (globalItem.getQuantity() < cart.getQuantity()) {
+					throw new Exception("Insufficient stock for item: " + globalItem.getName());
+				}
+				globalItem.setQuantity(globalItem.getQuantity() - cart.getQuantity());
+				itemRepository.save(globalItem);
 			}
 		}
 
@@ -175,9 +187,10 @@ public class OrderServiceImpl implements OrderService {
 
 		BigDecimal netAmount = subtotal.subtract(couponDiscount);
 
-		BigDecimal deliveryFee = address.getCity() != null && deliveryMethod.getOrderFeeStatus() != null && ActiveStatus.ACTIVE.getCode().equals(deliveryMethod.getOrderFeeStatus())
-				? zoneCitiesService.getDeliveryFeeByCityId(address.getCity().getId())
-				: BigDecimal.ZERO;
+		BigDecimal deliveryFee = address.getCity() != null && deliveryMethod.getOrderFeeStatus() != null
+				&& ActiveStatus.ACTIVE.getCode().equals(deliveryMethod.getOrderFeeStatus())
+						? zoneCitiesService.getDeliveryFeeByCityId(address.getCity().getId())
+						: BigDecimal.ZERO;
 
 		BigDecimal serviceCharge = shop.getServiceChargePercent() != null
 				? netAmount.multiply(BigDecimal.valueOf(shop.getServiceChargePercent())).divide(BigDecimal.valueOf(100))
@@ -219,8 +232,6 @@ public class OrderServiceImpl implements OrderService {
 			order.setTotalCouponDiscount(couponDiscount);
 		}
 
-		
-
 		Order savedOrder = orderRepository.save(order);
 		generateAndSetQRImage(savedOrder);
 
@@ -240,10 +251,82 @@ public class OrderServiceImpl implements OrderService {
 
 		return resolveImagePath(savedOrder);
 	}
+	
+	@Override
+	public void validateOrderBeforeUpdate(OrderDTO dto, BindingResult result) {
+	    Order existingOrder = orderRepository.findById(dto.getId()).orElse(null);
+	    if (existingOrder == null) {
+	        result.reject("order.notfound", "Order not found");
+	        return;
+	    }
+
+	    final int PAYMENT_PAID = PaymentStatus.PAID.getCode();
+	    final int ORDER_PENDING = OrderStatus.PENDING.getCode();
+
+	    Integer currentPaymentStatus = existingOrder.getPaymentStatus();
+	    Integer newPaymentStatus = dto.getPaymentStatus();
+	    Integer newOrderStatus = dto.getOrderStatus();
+	    Integer currentOrderStatus = existingOrder.getOrderStatus();
+
+	    if (currentPaymentStatus != null && currentPaymentStatus != PAYMENT_PAID) {
+	        if (newOrderStatus != null && !newOrderStatus.equals(ORDER_PENDING) && !newOrderStatus.equals(currentOrderStatus)) {
+	            result.rejectValue("orderStatus", "order.status.invalid.payment.not.paid",
+	                    "Order status cannot be changed because payment is not yet paid.");
+	        }
+	    }
+
+	    if (newPaymentStatus != null && newPaymentStatus == PAYMENT_PAID && currentPaymentStatus != PAYMENT_PAID) {
+	        boolean hasScreenshot = CommonValidators.validString(dto.getPaymentScreenShotPath())
+	                || (dto.getPaymentScreenShootFile() != null && !dto.getPaymentScreenShootFile().isEmpty());
+	        if (!hasScreenshot) {
+	            result.rejectValue("paymentStatus", "order.payment.status.invalid.no.screenshot",
+	                    "Payment screenshot is required when marking order as paid.");
+	        }
+	    }
+	}
 
 	@Override
-	public SearchResultDTO<OrderDTO> searchCustomerOrder(OrderSearchDTO searchDTO) {
-		Pageable pageable = PageRequest.of(searchDTO.getPageNo(), searchDTO.getLimit(), Sort.by(Sort.Direction.DESC, "orderDate"));
+	public OrderDTO updateOrder(OrderDTO orderDTO) throws Exception {
+	    Order order = orderRepository.findById(orderDTO.getId())
+	            .orElseThrow(() -> new EntityNotFoundException("Order not found with id: " + orderDTO.getId()));
+
+	    if (orderDTO.getOrderStatus() != null) {
+	        order.setOrderStatus(orderDTO.getOrderStatus());
+	    }
+	    if (orderDTO.getPaymentStatus() != null) {
+	        order.setPaymentStatus(orderDTO.getPaymentStatus());
+	    }
+	    if (CommonValidators.validString(orderDTO.getAdminRemark())) {
+	        order.setAdminRemark(orderDTO.getAdminRemark());
+	    }
+
+	    if (orderDTO.getShopId() != null) {
+	        Shop shop = shopRepository.findById(orderDTO.getShopId())
+	                .orElseThrow(() -> new EntityNotFoundException("Shop not found with id: " + orderDTO.getShopId()));
+	        order.setShop(shop);
+	    }
+
+	    MultipartFile screenshotFile = orderDTO.getPaymentScreenShootFile();
+	    if (screenshotFile != null && !screenshotFile.isEmpty()) {
+	        if (CommonValidators.validString(order.getPaymentScreenShotPath())) {
+	            imageUtils.deleteImage(order.getPaymentScreenShotPath());
+	        }
+	        String uploadedPath = imageUtils.uploadImage(screenshotFile, "payment", order.getId());
+	        order.setPaymentScreenShotPath(uploadedPath);
+	    }
+
+	    Order updatedOrder = orderRepository.save(order);
+
+	    return resolveImagePath(updatedOrder);
+	}
+
+	@Override
+	public SearchResultDTO<OrderDTO> searchOrder(OrderSearchDTO searchDTO) {
+		int pageNumber = searchDTO.getPageNo() - 1;
+		if (pageNumber < 0)
+			pageNumber = 0;
+
+		Pageable pageable = PageRequest.of(pageNumber, searchDTO.getLimit(), Sort.by(Sort.Direction.DESC, "orderDate"));
 		Specification<Order> spec = OrderSpecification.withSearchCriteria(searchDTO);
 
 		Page<Order> userPage = orderRepository.findAll(spec, pageable);
@@ -253,14 +336,14 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public List<OrderDTO> getRecentOrderByCustomer(Long customerId) {
-	    Pageable pageable = PageRequest.of(0, 3, Sort.by(Sort.Direction.DESC, "orderDate"));
-	    List<Order> orders = orderRepository.findByCustomerId(customerId, pageable);
-	    return orders.stream().map(this::resolveImagePath).collect(Collectors.toList());
+		Pageable pageable = PageRequest.of(0, 3, Sort.by(Sort.Direction.DESC, "orderDate"));
+		List<Order> orders = orderRepository.findByCustomerId(customerId, pageable);
+		return orders.stream().map(this::resolveImagePath).collect(Collectors.toList());
 	}
 
 	@Override
 	public Integer countCustomerOrders(Long customerId) {
-	    return orderRepository.countByCustomerId(customerId);
+		return orderRepository.countByCustomerId(customerId);
 	}
 
 	private SearchResultDTO<OrderDTO> convertToCommonSearchDTO(Page<Order> typePage) {
@@ -308,17 +391,17 @@ public class OrderServiceImpl implements OrderService {
 			throw new RuntimeException("Failed to generate QR code for order: " + e.getMessage(), e);
 		}
 	}
-	
+
 	private OrderDTO resolveImagePath(Order order) {
 		OrderDTO dto = new OrderDTO(order);
 		dto.setOrderQRImagePath(imageUtils.getImageUrl(dto.getOrderQRImagePath()));
 		dto.setPaymentScreenShotPath(imageUtils.getImageUrl(dto.getPaymentScreenShotPath()));
-		if(CommonValidators.validList(dto.getOrderItems())) {
-			dto.getOrderItems().forEach(item->{
+		if (CommonValidators.validList(dto.getOrderItems())) {
+			dto.getOrderItems().forEach(item -> {
 				item.setItemImage(imageUtils.getImageUrl(item.getItemImage()));
 			});
 		}
 		return dto;
 	}
-	
+
 }

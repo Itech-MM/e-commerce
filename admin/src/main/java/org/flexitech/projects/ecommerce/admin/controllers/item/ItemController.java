@@ -7,8 +7,6 @@ import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
-import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
-import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

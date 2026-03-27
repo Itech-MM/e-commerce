@@ -35,12 +35,43 @@ public class OrderSpecification {
 				Date endDate = DateUtils.stringToDate(searchDTO.getEndDate(), CommonConstants.STANDARD_DB_DATE_FORMAT);
 				predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("orderDate"), endDate));
 			}
-			
-			if(CommonValidators.validLong(searchDTO.getCustomerId())) {
+
+			if (CommonValidators.validLong(searchDTO.getCustomerId())
+					|| CommonValidators.validString(searchDTO.getCustomerName())) {
 				Join<Object, Object> customerJoin = root.join("customer", JoinType.LEFT);
-				predicates.add(criteriaBuilder.equal(customerJoin.get("id"), searchDTO.getCustomerId()));
+
+				if (CommonValidators.validLong(searchDTO.getCustomerId()))
+					predicates.add(criteriaBuilder.equal(customerJoin.get("id"), searchDTO.getCustomerId()));
+
+				if (CommonValidators.validString(searchDTO.getCustomerName())) {
+					String search = "%" + searchDTO.getCustomerName() + "%";
+					Predicate name = criteriaBuilder.like(customerJoin.get("name"), search);
+					Predicate email = criteriaBuilder.like(customerJoin.get("email"), search);
+					Predicate phone = criteriaBuilder.like(customerJoin.get("phone"), search);
+					predicates.add(criteriaBuilder.or(name, email, phone));
+				}
 			}
 
+			if (CommonValidators.validString(searchDTO.getItemName())) {
+				Join<Object, Object> orderItemsJoin = root.join("orderItems", JoinType.INNER);
+				Join<Object, Object> itemJoin = orderItemsJoin.join("item", JoinType.INNER);
+
+				String searchPattern = "%" + searchDTO.getItemName().toLowerCase() + "%";
+
+				Predicate namePredicate = criteriaBuilder.like(criteriaBuilder.lower(itemJoin.get("name")),
+						searchPattern);
+				Predicate codePredicate = criteriaBuilder.like(criteriaBuilder.lower(itemJoin.get("code")),
+						searchPattern);
+
+				predicates.add(criteriaBuilder.or(namePredicate, codePredicate));
+			}
+
+			if (CommonValidators.validInteger(searchDTO.getOrderStatus())) {
+				predicates.add(criteriaBuilder.equal(root.get("orderStatus"), searchDTO.getOrderStatus()));
+			}
+			if (CommonValidators.validInteger(searchDTO.getPaymentStatus())) {
+				predicates.add(criteriaBuilder.equal(root.get("paymentStatus"), searchDTO.getPaymentStatus()));
+			}
 			return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
 		};
 	}
