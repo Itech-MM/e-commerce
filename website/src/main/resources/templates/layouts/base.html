@@ -126,7 +126,8 @@
 
 	<input type="hidden" id="context-path" th:value="@{/}">
 	<input type="hidden" id="lang" th:value="${#locale.language}">
-	<input type="hidden" id="currency-suffix" th:value="${shop.currencyDTO?.suffix}">
+	<input type="hidden" id="currency-suffix"
+		th:value="${shop.currencyDTO?.suffix}">
 
 	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -204,6 +205,13 @@
         }
     });
 </script>
+
+	<script th:src="@{/js/realtime/notification-sound.js}"></script>
+	<script th:src="@{/js/realtime/sock.min.js}"></script>
+	<script th:src="@{/js/realtime/stomp.min.js}"></script>
+	<script th:src="@{/js/realtime/realtime.js}"></script>
+	
+	<script th:src="@{/js/order/realtime-order.js}"></script>
 
 	<div layout:fragment="scripts"></div>
 

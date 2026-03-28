@@ -18,6 +18,13 @@
     --dark-color: #36454F;
 }
 
+#notificationList {
+    overflow-x: hidden;
+}
+.dropdown-item .flex-grow-1 {
+    word-break: break-word;
+}
+
 .bg-primary {
   background-color: var(--primary-color) !important;
 }

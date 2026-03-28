@@ -25,21 +25,12 @@ public class SecurityConfig {
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http
-		.csrf(CsrfConfigurer::disable)
-		.authorizeHttpRequests(
-				authorize -> authorize
-				.requestMatchers(
-		                "/login",
-		                "/error",
-		                "/plugins/**",
-		                "/css/**",
-		                "/js/**",
-		                "/images/**"
-		            ).permitAll()
-					.anyRequest().authenticated())
-				.formLogin(form -> form.loginPage("/login")
-						.usernameParameter("phoneNumber").defaultSuccessUrl("/").permitAll())
+		http.csrf(CsrfConfigurer::disable)
+				.authorizeHttpRequests(
+						authorize -> authorize.requestMatchers("/login", "/error", "/plugins/**", "/css/**", "/js/**",
+								"/images/**", "/ws/**", "/ws/info/**", "/realtime/**").permitAll().anyRequest().authenticated())
+				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber").defaultSuccessUrl("/")
+						.permitAll())
 				.logout(LogoutConfigurer::permitAll);
 
 		return http.build();

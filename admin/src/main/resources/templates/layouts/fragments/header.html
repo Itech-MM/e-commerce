@@ -1,26 +1,73 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
     <th:block th:fragment="header">
         <header class="sticky-top">
-            <nav class="navbar navbar-expand-lg navbar-light bg-white py-2">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white py-2 shadow-sm">
                 <div class="container-fluid">
                     <button class="btn btn-sm d-lg-none" id="sidebarToggle">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <a class="navbar-brand ms-2 ms-lg-0" href="#">
+                    <a class="navbar-brand ms-2 ms-lg-0" href="/">
                         <i class="fas fa-cube me-2"></i>E-commerce
                     </a>
                     <div class="d-flex align-items-center ms-auto">
-                        <span class="navbar-text me-3 d-none d-sm-block">
-                            <i class="fas fa-user-circle me-1"></i>
-                            <span sec:authentication="name">Admin User</span>
-                        </span>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="btn btn-outline-secondary btn-sm">
-                                <i class="fas fa-sign-out-alt me-1"></i> Logout
+                        <!-- Sound Toggle Button (new) -->
+                        <button id="soundToggleBtn" class="btn btn-sm btn-outline-secondary me-2" title="Notification Sound">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+
+                        <!-- Notification Bell -->
+                        <div class="dropdown me-3">
+                            <button class="btn btn-light position-relative dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    id="notificationDropdown">
+                                <i class="fas fa-bell"></i>
+                                <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">
+                                    0
+                                </span>
                             </button>
-                        </form>
+                            <ul class="dropdown-menu dropdown-menu-end p-0"
+                                id="notificationList"
+                                style="width: 350px; max-height: 450px; overflow-y: auto;">
+                                <li class="dropdown-header bg-light py-2 border-bottom">
+                                    <strong>Notifications</strong>
+                                </li>
+                                <li id="noNotificationsItem" class="dropdown-item text-center text-muted py-3">
+                                    No new notifications
+                                </li>
+                                <li class="dropdown-footer text-center p-2 border-top">
+                                    <a th:href="@{/notifications}" class="small text-primary">View all</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- User Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle d-flex align-items-center"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <i class="fas fa-user-circle fa-lg me-2"></i>
+                                <span sec:authentication="name">Admin User</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" th:href="@{/profile}">
+                                    <i class="fas fa-user me-2"></i> My Profile
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="dropdown-item p-0">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </nav>

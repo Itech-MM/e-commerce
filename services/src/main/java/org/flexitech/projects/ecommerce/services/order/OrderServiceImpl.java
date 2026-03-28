@@ -44,6 +44,7 @@ import org.flexitech.projects.ecommerce.persistence.repositories.payment.Payment
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.shop_item.ShopItemRepository;
 import org.flexitech.projects.ecommerce.services.discount.CouponService;
+import org.flexitech.projects.ecommerce.services.realtime.RealtimeService;
 import org.flexitech.projects.ecommerce.services.specifications.order.OrderSpecification;
 import org.flexitech.projects.ecommerce.services.zone.ZoneCitiesService;
 import org.springframework.beans.factory.annotation.Value;
@@ -80,6 +81,8 @@ public class OrderServiceImpl implements OrderService {
 
 	private final ZoneCitiesService zoneCitiesService;
 	private final CouponService couponService;
+
+	private final RealtimeService realtimeService;
 
 	@Value("${app.url}")
 	private String appUrl;
@@ -249,75 +252,89 @@ public class OrderServiceImpl implements OrderService {
 
 		cartRepository.deleteAll(carts);
 
-		return resolveImagePath(savedOrder);
+		OrderDTO finalOrder = resolveImagePath(savedOrder);
+
+		new Thread(() -> {
+			realtimeService.sendOrderConfirmNoti(finalOrder);
+		}).start();
+
+		return finalOrder;
 	}
-	
+
 	@Override
 	public void validateOrderBeforeUpdate(OrderDTO dto, BindingResult result) {
-	    Order existingOrder = orderRepository.findById(dto.getId()).orElse(null);
-	    if (existingOrder == null) {
-	        result.reject("order.notfound", "Order not found");
-	        return;
-	    }
+		Order existingOrder = orderRepository.findById(dto.getId()).orElse(null);
+		if (existingOrder == null) {
+			result.reject("order.notfound", "Order not found");
+			return;
+		}
 
-	    final int PAYMENT_PAID = PaymentStatus.PAID.getCode();
-	    final int ORDER_PENDING = OrderStatus.PENDING.getCode();
+		final int PAYMENT_PAID = PaymentStatus.PAID.getCode();
+		final int ORDER_PENDING = OrderStatus.PENDING.getCode();
 
-	    Integer currentPaymentStatus = existingOrder.getPaymentStatus();
-	    Integer newPaymentStatus = dto.getPaymentStatus();
-	    Integer newOrderStatus = dto.getOrderStatus();
-	    Integer currentOrderStatus = existingOrder.getOrderStatus();
+		Integer currentPaymentStatus = existingOrder.getPaymentStatus();
+		Integer newPaymentStatus = dto.getPaymentStatus();
+		Integer newOrderStatus = dto.getOrderStatus();
+		Integer currentOrderStatus = existingOrder.getOrderStatus();
 
-	    if (currentPaymentStatus != null && currentPaymentStatus != PAYMENT_PAID) {
-	        if (newOrderStatus != null && !newOrderStatus.equals(ORDER_PENDING) && !newOrderStatus.equals(currentOrderStatus)) {
-	            result.rejectValue("orderStatus", "order.status.invalid.payment.not.paid",
-	                    "Order status cannot be changed because payment is not yet paid.");
-	        }
-	    }
+		if (currentPaymentStatus != null && currentPaymentStatus != PAYMENT_PAID) {
+			if (newOrderStatus != null && !newOrderStatus.equals(ORDER_PENDING)
+					&& !newOrderStatus.equals(currentOrderStatus)) {
+				result.rejectValue("orderStatus", "order.status.invalid.payment.not.paid",
+						"Order status cannot be changed because payment is not yet paid.");
+			}
+		}
 
-	    if (newPaymentStatus != null && newPaymentStatus == PAYMENT_PAID && currentPaymentStatus != PAYMENT_PAID) {
-	        boolean hasScreenshot = CommonValidators.validString(dto.getPaymentScreenShotPath())
-	                || (dto.getPaymentScreenShootFile() != null && !dto.getPaymentScreenShootFile().isEmpty());
-	        if (!hasScreenshot) {
-	            result.rejectValue("paymentStatus", "order.payment.status.invalid.no.screenshot",
-	                    "Payment screenshot is required when marking order as paid.");
-	        }
-	    }
+		if (newPaymentStatus != null && newPaymentStatus == PAYMENT_PAID && currentPaymentStatus != PAYMENT_PAID) {
+			boolean hasScreenshot = CommonValidators.validString(dto.getPaymentScreenShotPath())
+					|| (dto.getPaymentScreenShootFile() != null && !dto.getPaymentScreenShootFile().isEmpty());
+			if (!hasScreenshot) {
+				result.rejectValue("paymentStatus", "order.payment.status.invalid.no.screenshot",
+						"Payment screenshot is required when marking order as paid.");
+			}
+		}
 	}
 
 	@Override
 	public OrderDTO updateOrder(OrderDTO orderDTO) throws Exception {
-	    Order order = orderRepository.findById(orderDTO.getId())
-	            .orElseThrow(() -> new EntityNotFoundException("Order not found with id: " + orderDTO.getId()));
+		Order order = orderRepository.findById(orderDTO.getId())
+				.orElseThrow(() -> new EntityNotFoundException("Order not found with id: " + orderDTO.getId()));
+		Integer oldStatus = order.getOrderStatus();
 
-	    if (orderDTO.getOrderStatus() != null) {
-	        order.setOrderStatus(orderDTO.getOrderStatus());
-	    }
-	    if (orderDTO.getPaymentStatus() != null) {
-	        order.setPaymentStatus(orderDTO.getPaymentStatus());
-	    }
-	    if (CommonValidators.validString(orderDTO.getAdminRemark())) {
-	        order.setAdminRemark(orderDTO.getAdminRemark());
-	    }
+		if (orderDTO.getOrderStatus() != null) {
+			order.setOrderStatus(orderDTO.getOrderStatus());
+		}
+		if (orderDTO.getPaymentStatus() != null) {
+			order.setPaymentStatus(orderDTO.getPaymentStatus());
+		}
+		if (CommonValidators.validString(orderDTO.getAdminRemark())) {
+			order.setAdminRemark(orderDTO.getAdminRemark());
+		}
 
-	    if (orderDTO.getShopId() != null) {
-	        Shop shop = shopRepository.findById(orderDTO.getShopId())
-	                .orElseThrow(() -> new EntityNotFoundException("Shop not found with id: " + orderDTO.getShopId()));
-	        order.setShop(shop);
-	    }
+		if (orderDTO.getShopId() != null) {
+			Shop shop = shopRepository.findById(orderDTO.getShopId())
+					.orElseThrow(() -> new EntityNotFoundException("Shop not found with id: " + orderDTO.getShopId()));
+			order.setShop(shop);
+		}
 
-	    MultipartFile screenshotFile = orderDTO.getPaymentScreenShootFile();
-	    if (screenshotFile != null && !screenshotFile.isEmpty()) {
-	        if (CommonValidators.validString(order.getPaymentScreenShotPath())) {
-	            imageUtils.deleteImage(order.getPaymentScreenShotPath());
-	        }
-	        String uploadedPath = imageUtils.uploadImage(screenshotFile, "payment", order.getId());
-	        order.setPaymentScreenShotPath(uploadedPath);
-	    }
+		MultipartFile screenshotFile = orderDTO.getPaymentScreenShootFile();
+		if (screenshotFile != null && !screenshotFile.isEmpty()) {
+			if (CommonValidators.validString(order.getPaymentScreenShotPath())) {
+				imageUtils.deleteImage(order.getPaymentScreenShotPath());
+			}
+			String uploadedPath = imageUtils.uploadImage(screenshotFile, "payment", order.getId());
+			order.setPaymentScreenShotPath(uploadedPath);
+		}
 
-	    Order updatedOrder = orderRepository.save(order);
+		Order updatedOrder = orderRepository.save(order);
 
-	    return resolveImagePath(updatedOrder);
+		OrderDTO finalOrder = resolveImagePath(updatedOrder);
+		if (oldStatus != null && !oldStatus.equals(finalOrder.getOrderStatus()))
+			new Thread(() -> {
+				realtimeService.sendOrderStatusUpdateNoti(finalOrder);
+			}).start();
+
+		return finalOrder;
 	}
 
 	@Override
