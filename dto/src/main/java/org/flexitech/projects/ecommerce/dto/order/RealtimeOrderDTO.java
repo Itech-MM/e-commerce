@@ -18,6 +18,8 @@ public class RealtimeOrderDTO {
     private String orderDateTime;
     private String timestamp;
     private Integer type; // 1 = new, 2 = update, 3 = delete
+    private Long customerId;
+    private Long notificationId;
     
     public RealtimeOrderDTO(OrderDTO order, Integer type) {
     	this.orderId = order.getId();
@@ -28,5 +30,6 @@ public class RealtimeOrderDTO {
     	}
     	this.timestamp = DateUtils.getRelativeTime(new Date(), CommonConstants.STANDARD_12_HOUR_DATE_MINUTE_FORMAT);
     	this.type = type;
+    	this.customerId = order.getCustomerId();
     }
 }

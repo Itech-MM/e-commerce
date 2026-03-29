@@ -1,5 +1,5 @@
 (function() {
-    let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+    let soundEnabled = false;
     let soundUnlocked = false;
     let audio = null;
 

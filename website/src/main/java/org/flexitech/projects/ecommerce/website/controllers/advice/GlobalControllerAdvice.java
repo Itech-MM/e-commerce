@@ -3,9 +3,11 @@ package org.flexitech.projects.ecommerce.website.controllers.advice;
 import java.util.Collections;
 import java.util.List;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
+import org.flexitech.projects.ecommerce.dto.notification.CustomerNotificationDTO;
 import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryDTO;
 import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
@@ -13,6 +15,7 @@ import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.cart.CartService;
 import org.flexitech.projects.ecommerce.services.customer_address.CustomerAddressService;
 import org.flexitech.projects.ecommerce.services.fav.FavouriteService;
+import org.flexitech.projects.ecommerce.services.notification.CustomerNotificationService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -33,6 +36,8 @@ public class GlobalControllerAdvice {
 	private final CartService cartService;
 	private final FavouriteService favouriteService;
 	private final CustomerAddressService customerAddressService;
+	
+	private final CustomerNotificationService customerNotificationService;
 	
 	@ModelAttribute("shop")
     public ShopDTO getCurrentShop() {
@@ -90,5 +95,23 @@ public class GlobalControllerAdvice {
 	        return 0L;
 	    }
 	    return customerAddressService.countCustomerAddressByCustomer(customer.getId());
+	}
+	
+	@ModelAttribute("notifications")
+	public List<CustomerNotificationDTO> getLatestNotifications(){
+		CustomerDTO customer = authenticationService.getLoggedCustomer();
+	    if (customer == null) {
+	        return Collections.emptyList();
+	    }
+		return customerNotificationService.getLatestNotification(CommonConstants.ROW_PER_PAGE, customer.getId());
+	}
+	
+	@ModelAttribute("unreadNotificationsCount")
+	public Integer getUnreadNotificationsCount() {
+		CustomerDTO customer = authenticationService.getLoggedCustomer();
+	    if (customer == null) {
+	        return 0;
+	    }
+	    return customerNotificationService.countUnread(customer.getId());
 	}
 }

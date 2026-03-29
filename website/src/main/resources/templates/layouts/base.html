@@ -126,8 +126,10 @@
 
 	<input type="hidden" id="context-path" th:value="@{/}">
 	<input type="hidden" id="lang" th:value="${#locale.language}">
+	<input type="hidden" id="unread-count" th:value="${unreadNotificationsCount}">
 	<input type="hidden" id="currency-suffix"
 		th:value="${shop.currencyDTO?.suffix}">
+	<input type="hidden" id="authId" th:value="${customer?.id}">
 
 	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -139,6 +141,9 @@
     var CONTEXT_PATH = $("#context-path").val();
     const CURRENCY_CODE = $("#currency-suffix").val();
     const LANGUAGE = $("#lang").val();
+    const AUTH_ID = $("#authId").val();
+    
+    var customerUnreadCount = $("#unread-count").val() || 0;
     $(document).ready(function() {
         var currentPath = window.location.pathname;
         $('.navbar-nav .nav-link').each(function() {

@@ -8,8 +8,9 @@
 <link rel="stylesheet"
 	th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
 <link rel="stylesheet" th:href="@{/plugins/fontawesome/css/all.min.css}">
- <link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
- <link rel="stylesheet" th:href="@{/plugins/select2/css/select2.min.css}">
+<link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}"
+	type="image/x-icon">
+<link rel="stylesheet" th:href="@{/plugins/select2/css/select2.min.css}">
 <link rel="stylesheet" th:href="@{/css/root.css}">
 </head>
 <body class="pastel-gradient">
@@ -44,7 +45,7 @@
 		<!-- Mobile Overlay -->
 		<div class="overlay" id="overlay"></div>
 	</div>
-	
+
 	<div layout:fragment="modals"></div>
 
 	<!-- Toast Notification -->
@@ -57,15 +58,20 @@
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
 	<script th:src="@{/plugins/select2/js/select2.min.js}"></script>
 	<input type="hidden" id="context-path" th:value="@{/}">
-	<input type="hidden" id="currency-code" th:value="${shop.currencyDTO?.suffix}"/>
+	<input type="hidden" id="unread-count" th:value="${unreadNotificationsCount}">
+	<input type="hidden" id="currency-code"
+		th:value="${shop.currencyDTO?.suffix}" />
 	<script>
+	
 	var CONTEXT_PATH = "";
 	var CURRENCY_CODE = "";
+	var unreadCount = 0;
 		$(document).ready(
 				function() {
 					// Application Context Path
 					CONTEXT_PATH = $("#context-path").val();
 					CURRENCY_CODE = $("#currency-code").val();
+					unreadCount = $("#unread-count").val();
 					// Content animation - slide up from bottom
 					setTimeout(function() {
 						$('.content-wrapper').addClass('animate-in');
@@ -127,24 +133,20 @@
 				});
 	</script>
 
-	
+
 
 	<script th:src="@{/js/script.js}"></script>
 	<script th:src="@{/js/validation.js}"></script>
-	
-	<script th:src="@{/js/realtime/notification-sound.js}"></script>
-	<script th:src="@{/js/realtime/sock.min.js}"></script>
-	<script th:src="@{/js/realtime/stomp.min.js}"></script>
-	<script th:src="@{/js/realtime/realtime.js}"></script>
-	<script th:src="@{/js/orders/realtime-order.js}"></script>
 
-	<div layout:fragment="scripts"></div>
-	
-	
+
+
+
+
 	<script th:inline="javascript">
    document.addEventListener('DOMContentLoaded', function() {
        var successMsg = [[${successMsg}]];
        var errorMsg = [[${errorMsg}]];
+       
 
        if (successMsg) {
            showSuccess(successMsg);
@@ -154,5 +156,13 @@
        }
    });
 </script>
+
+	<script th:src="@{/js/realtime/notification-sound.js}"></script>
+	<script th:src="@{/js/realtime/sock.min.js}"></script>
+	<script th:src="@{/js/realtime/stomp.min.js}"></script>
+	<script th:src="@{/js/realtime/realtime.js}"></script>
+	<script th:src="@{/js/orders/realtime-order.js}"></script>
+
+	<div layout:fragment="scripts"></div>
 </body>
 </html>

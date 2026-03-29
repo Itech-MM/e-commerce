@@ -33,7 +33,17 @@
 	opacity: 1;
 	transform: translateY(0);
 }
-
+.notification-item{
+	
+	cursor: pointer;
+}
+.unread-notification {
+    background-color: #f8f9ff;
+    font-weight: 500;
+}
+.unread-notification:hover {
+    background-color: #e9ecef;
+}
 /* Enhanced pastel gradient background */
 .pastel-gradient {
 	background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);

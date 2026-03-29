@@ -1,34 +1,84 @@
-/**
- * 
- */
 let notificationCount = 0;
 const maxNotifications = 20;
 
 $(document).ready(function(){
-	connectWebSocket(pushOrderNotification)
+    notificationCount = unreadCount;
+    updateNotificationBadge();
+    if (notificationCount > 0) {
+        removeNoNotificationsPlaceholder();
+    }
+    connectWebSocket(pushOrderNotification);
+    $(document).on('click', '.notification-item', function(e) {
+		console.log("click")
+        const $item = $(this);
+        const notifId = $item.data('notificationid');
+		const targetId = $item.data('targetid');
+		console.log(notifId, targetId)
+        if (targetId) {
+            markAsRead(notifId, targetId);
+            
+        }
+    });
 });
+
+function markAsRead(notificationId, targetId) {
+    if (!notificationId) return;
+    $.ajax({
+        url: CONTEXT_PATH + 'notifications/' + notificationId + '/read',
+        method: 'POST',
+        success: function() {
+            const $item = $('.notification-item[data-notification-id="' + notificationId + '"]');
+            if ($item.hasClass('unread-notification')) {
+                $item.removeClass('unread-notification');
+                notificationCount = Math.max(0, notificationCount - 1);
+                updateNotificationBadge();
+            }
+			window.location.href = CONTEXT_PATH + 'orders/' + targetId + '/details';
+        },
+        error: function() {
+            console.error('Failed to mark notification as read');
+        }
+    });
+}
+
+function updateNotificationBadge() {
+    const badge = document.getElementById('notificationBadge');
+    if (notificationCount > 0) {
+        badge.textContent = notificationCount;
+        badge.style.display = 'inline-block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function removeNoNotificationsPlaceholder() {
+    const noItem = document.getElementById('noNotificationsItem');
+    if (noItem) noItem.remove();
+}
 
 function pushOrderNotification(order) {
     const notificationList = document.getElementById('notificationList');
-    const noNotificationsItem = document.getElementById('noNotificationsItem');
-    const notificationBadge = document.getElementById('notificationBadge');
+    const noItem = document.getElementById('noNotificationsItem');
+    const badge = document.getElementById('notificationBadge');
 
-    let icon, colorClass, title;
-    if (order.type == 1) { // new order
+    if (noItem) noItem.remove();
+
+    let icon, title;
+    if (order.type == 1) {
         icon = '<i class="fas fa-shopping-cart text-success me-2"></i>';
-        colorClass = '';
         title = 'New Order';
-		
-    } else { // status update
+    } else {
         icon = '<i class="fas fa-exchange-alt text-info me-2"></i>';
-        colorClass = '';
         title = 'Order Updated';
     }
-	
-	window.playNewOrderSound();
+
+    window.playNewOrderSound();
 
     const notificationHtml = `
-        <li class="dropdown-item py-2 border-bottom ${colorClass}" data-order-id="${order.orderId}">
+        <li class="dropdown-item py-2 border-bottom notification-item unread-notification"
+            data-notificationid="${order.notificationId}"
+			data-targetid="${order.orderId}"
+            data-ordercode="${order.code}">
             <div class="d-flex align-items-start">
                 <div class="mt-1 flex-shrink-0">
                     ${icon}
@@ -48,12 +98,6 @@ function pushOrderNotification(order) {
         </li>
     `;
 
-    // Remove "No notifications" placeholder if present
-    if (noNotificationsItem) {
-        noNotificationsItem.remove();
-    }
-
-    // Insert new notification at the top
     const firstItem = notificationList.querySelector('li:first-child + li');
     if (firstItem) {
         firstItem.insertAdjacentHTML('beforebegin', notificationHtml);
@@ -61,23 +105,11 @@ function pushOrderNotification(order) {
         notificationList.insertAdjacentHTML('afterbegin', notificationHtml);
     }
 
-    // Limit the number of notifications
     const items = notificationList.querySelectorAll('li:not(.dropdown-header):not(.dropdown-footer)');
     if (items.length > maxNotifications) {
         items[items.length - 1].remove();
     }
 
-    // Increment count and update badge
     notificationCount++;
-    notificationBadge.textContent = notificationCount;
-    notificationBadge.style.display = 'inline-block';
-
-    // Make clickable
-    const newItem = notificationList.querySelector(`li[data-order-id="${order.orderId}"]`);
-    if (newItem) {
-        newItem.style.cursor = 'pointer';
-        newItem.addEventListener('click', function(e) {
-            window.location.href = `${CONTEXT_PATH}orders/${order.orderId}/details`;
-        });
-    }
+    updateNotificationBadge();
 }

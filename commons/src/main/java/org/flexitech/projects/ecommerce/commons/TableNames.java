@@ -45,4 +45,8 @@ public class TableNames {
     public static final String ORDER_ITEM_TBL = "order_items";
     
     public static final String COUPON_TBL = "coupons";
+    
+    public static final String ADMIN_NOTIFICATION_TBL = "admin_notifications";
+    
+    public static final String CUSTOMER_NOTIFICATION_TBL = "customer_notifications";
 }

@@ -1,5 +1,5 @@
 (function() {
-    let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+    let soundEnabled = false;
     let soundUnlocked = false;
     let audio = null;
 
@@ -31,6 +31,7 @@
         a.volume = 0;
         a.play().then(() => {
             soundUnlocked = true;
+			soundEnabled = true;
             console.log('Audio unlocked successfully');
             a.pause();
             a.currentTime = 0;

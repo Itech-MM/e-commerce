@@ -119,7 +119,7 @@ $(document).ready(function() {
 				window.history.replaceState({}, '', url);
 
 				$('.btn-add-to-cart').attr("data-itemid", item.id);
-
+				$('.btn-buy-now').attr("data-itemid", item.id)
 				//
 				if (selectedColorId) {
 					getAvailableSize(selectedColorId, selectedProductId)

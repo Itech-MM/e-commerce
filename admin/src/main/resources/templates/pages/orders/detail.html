@@ -26,6 +26,12 @@
 	padding: 15px;
 	margin-bottom: 20px;
 }
+
+.status-btn {
+	border-radius: 50px !important;
+	padding: 0.25rem 0.75rem;
+	transition: all 0.2s ease;
+}
 </style>
 </head>
 <body>
@@ -223,12 +229,19 @@
 						</div>
 						<div class="col-md-4">
 							<label class="form-label fw-bold small text-dark">Payment
-								Status</label> <select th:field="*{paymentStatus}" class="form-select"
-								th:classappend="${#fields.hasErrors('paymentStatus')} ? 'is-invalid' : ''">
-								<option value="">Select Status</option>
-								<option th:each="status : ${paymentStatusList}"
-									th:value="${status.code}" th:text="${status.desc}"></option>
-							</select>
+								Status</label>
+							<div class="d-flex flex-wrap gap-2 mb-2 payment-status-buttons">
+								<button type="button"
+									class="btn btn-sm btn-outline-secondary status-btn "
+									data-value="">None</button>
+								<th:block th:each="status : ${paymentStatusList}">
+									<button type="button"
+										class="btn btn-sm btn-outline-secondary status-btn"
+										th:data-value="${status.code}" th:text="${status.desc}"></button>
+								</th:block>
+							</div>
+							<input type="hidden" th:field="*{paymentStatus}"
+								id="paymentStatusHidden" />
 							<div th:if="${#fields.hasErrors('paymentStatus')}"
 								class="invalid-feedback d-block">
 								<span th:errors="*{paymentStatus}"></span>
@@ -271,20 +284,27 @@
 						<div class="section-divider"></div>
 					</div>
 					<div class="row g-3 mb-4">
-						<div class="col-md-6">
+						<div class="col-md-7">
 							<label class="form-label fw-bold small text-dark">Order
-								Status</label> <select th:field="*{orderStatus}" class="form-select"
-								th:classappend="${#fields.hasErrors('orderStatus')} ? 'is-invalid' : ''">
-								<option value="">Select Status</option>
-								<option th:each="status : ${orderStatusList}"
-									th:value="${status.code}" th:text="${status.desc}"></option>
-							</select>
+								Status</label>
+							<div class="d-flex flex-wrap gap-2 mb-2 order-status-buttons">
+								<button type="button"
+									class="btn btn-sm btn-outline-secondary status-btn"
+									data-value="">None</button>
+								<th:block th:each="status : ${orderStatusList}">
+									<button type="button"
+										class="btn btn-sm btn-outline-secondary status-btn"
+										th:data-value="${status.code}" th:text="${status.desc}"></button>
+								</th:block>
+							</div>
+							<input type="hidden" th:field="*{orderStatus}"
+								id="orderStatusHidden" />
 							<div th:if="${#fields.hasErrors('orderStatus')}"
 								class="invalid-feedback d-block">
 								<span th:errors="*{orderStatus}"></span>
 							</div>
 						</div>
-						<div class="col-md-6">
+						<div class="col-md-5">
 							<label class="form-label fw-bold small text-dark">Shop</label> <select
 								th:field="*{shopId}" class="form-select">
 								<option value="">Select Shop</option>
@@ -378,6 +398,40 @@
 	<div layout:fragment="scripts">
 		<script>
         $(document).ready(function() {
+        	
+        	function initStatusButtons(containerSelector, hiddenInputId) {
+                var $container = $(containerSelector);
+                var $hiddenInput = $(hiddenInputId);
+                
+                if (!$container.length || !$hiddenInput.length) return;
+
+                var $buttons = $container.find('.status-btn');
+                var currentValue = $hiddenInput.val();
+
+                $buttons.each(function() {
+                    var btnValue = $(this).data('value') || '';
+                    if (btnValue == currentValue) {
+                        $(this).removeClass('btn-outline-secondary').addClass('btn-success active');
+                    } else {
+                        $(this).removeClass('btn-success active').addClass('btn-outline-secondary');
+                    }
+                });
+
+                $buttons.on('click', function() {
+                    var selectedValue = $(this).data('value') || '';
+                    $hiddenInput.val(selectedValue).trigger('change');
+
+                    $buttons.each(function() {
+                        $(this).removeClass('btn-success active').addClass('btn-outline-secondary');
+                    });
+                    $(this).removeClass('btn-outline-secondary').addClass('btn-success active');
+                });
+            }
+
+            initStatusButtons('.payment-status-buttons', '#paymentStatusHidden');
+            initStatusButtons('.order-status-buttons', '#orderStatusHidden');
+        	
+        	
             $('input[type="file"][name="paymentScreenShootFile"]').on('change', function(e) {
                 const file = e.target.files[0];
                 const previewContainer = $('.current-payment-screenshot');
