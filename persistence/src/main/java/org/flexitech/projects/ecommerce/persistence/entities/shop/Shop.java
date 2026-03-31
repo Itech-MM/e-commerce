@@ -30,6 +30,13 @@ public class Shop extends BasedEntity{
 	private String mapUrl;
 	private String logo;
 	
+	@Column(name = "detail_image1")
+	private String detailImage1;
+	@Column(name = "detail_image2")
+	private String detailImage2;
+	@Column(name = "detail_image3")
+	private String detailImage3;
+	
 	@Column(name = "default_shop_status")
 	private Integer defaultShopStatus;
 	

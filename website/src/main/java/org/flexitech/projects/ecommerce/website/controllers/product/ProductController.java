@@ -136,6 +136,19 @@ public class ProductController {
 		return "pages/product/detail";
 	}
 
+	@GetMapping("/new-arrivals")
+	public String newArrivalPage(Model model) {
+		ItemSearchDTO searchDTO = new ItemSearchDTO();
+		searchDTO.setNewArrivalStatus(ActiveStatus.ACTIVE.getCode());
+		searchDTO.setPageNo(1);
+		
+		SearchResultDTO<ItemDTO> items = this.itemService.searchItems(searchDTO);
+		
+		model.addAttribute("itemList", items);
+		model.addAttribute("searchDTO", searchDTO);
+		return "pages/product/new-arrivals";
+	}
+	
 	@GetMapping("/get-item-detail")
 	@ResponseBody
 	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId, @RequestParam(required = false) Long shopId) {

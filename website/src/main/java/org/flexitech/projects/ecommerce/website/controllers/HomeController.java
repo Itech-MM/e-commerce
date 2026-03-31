@@ -13,10 +13,12 @@ import org.flexitech.projects.ecommerce.dto.brand.BrandDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryDTO;
+import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
 import org.flexitech.projects.ecommerce.services.banner.BannerService;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
+import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -36,6 +38,7 @@ public class HomeController {
 	private final BrandService brandService;
 	private final ItemService itemService;
 	private final ProductCategoryService productCategoryService;
+	private final ShopService shopService;
 	
 	@GetMapping("/")
 	public String home(Model model) {
@@ -66,12 +69,14 @@ public class HomeController {
 			bestSellerSearchDTO.setLimit(CommonConstants.ROW_PER_PAGE);
 			SearchResultDTO<ItemDTO> bestSellerItemList = this.itemService.searchItems(bestSellerSearchDTO);
 			
+			List<ShopDTO> shopList = this.shopService.getAllShops();
 			
 			model.addAttribute("brandList", brands);
 			model.addAttribute("bannerList", bannerList);
 			model.addAttribute("newArrivalItemList", newArrivalItemList.getResults());
 			model.addAttribute("popularCategoryList", popularCategoryList);
 			model.addAttribute("bestSellerItemList", bestSellerItemList.getResults());
+			model.addAttribute("shopList", shopList);
 		} catch (Exception e) {
 			log.error("Error on home page :: {}", ExceptionUtils.getStackTrace(e));
 		}

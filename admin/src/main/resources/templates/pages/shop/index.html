@@ -178,13 +178,14 @@
 										th:errors="*{viberPhoneNumber}"></div>
 								</div>
 							</div>
-							
+
 							<div class="row mb-3">
 								<div class="col-md-6">
 									<label for="serviceChargePercent"
-										class="form-label fw-bold small text-dark"> Service Charge (%)
-									</label> <input type="number" th:field="*{serviceChargePercent}"
-										class="form-control" id="serviceChargePercent" min="0"
+										class="form-label fw-bold small text-dark"> Service
+										Charge (%) </label> <input type="number"
+										th:field="*{serviceChargePercent}" class="form-control"
+										id="serviceChargePercent" min="0"
 										placeholder="Service Charge (%)">
 									<div class="form-text text-danger small"
 										th:if="${#fields.hasErrors('serviceChargePercent')}"
@@ -193,8 +194,9 @@
 								<div class="col-md-6">
 									<label for="taxAmountPercent"
 										class="form-label fw-bold small text-dark"> Tax (%) </label> <input
-										type="number" th:field="*{taxAmountPercent}" class="form-control"
-										id="taxAmountPercent" min="0" placeholder="Tax (%)">
+										type="number" th:field="*{taxAmountPercent}"
+										class="form-control" id="taxAmountPercent" min="0"
+										placeholder="Tax (%)">
 									<div class="form-text text-danger small"
 										th:if="${#fields.hasErrors('taxAmountPercent')}"
 										th:errors="*{taxAmountPercent}"></div>
@@ -254,6 +256,83 @@
 								</div>
 							</div>
 
+							<div class="row mb-3">
+								<div class="col-md-4">
+									<label for="detailImage1File"
+										class="form-label fw-bold small text-dark"> Detail
+										Image 1 </label> <input type="file" th:field="*{detailImage1File}"
+										class="form-control" id="detailImage1File" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('detailImage1File')}"
+										th:errors="*{detailImage1File}"></div>
+
+									<!-- Current Image Preview -->
+									<div th:if="${dto.detailImage1 != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Image 1:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.detailImage1}" alt="Detail Image 1"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+									<!-- Preview for newly selected file will appear here -->
+									<div class="image-preview-detail1 mt-2"></div>
+								</div>
+
+								<div class="col-md-4">
+									<label for="detailImage2File"
+										class="form-label fw-bold small text-dark"> Detail
+										Image 2 </label> <input type="file" th:field="*{detailImage2File}"
+										class="form-control" id="detailImage2File" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('detailImage2File')}"
+										th:errors="*{detailImage2File}"></div>
+
+									<div th:if="${dto.detailImage2 != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Image 2:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.detailImage2}" alt="Detail Image 2"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+									<div class="image-preview-detail2 mt-2"></div>
+								</div>
+
+								<div class="col-md-4">
+									<label for="detailImage3File"
+										class="form-label fw-bold small text-dark"> Detail
+										Image 3 </label> <input type="file" th:field="*{detailImage3File}"
+										class="form-control" id="detailImage3File" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('detailImage3File')}"
+										th:errors="*{detailImage3File}"></div>
+
+									<div th:if="${dto.detailImage3 != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Image 3:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.detailImage3}" alt="Detail Image 3"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+									<div class="image-preview-detail3 mt-2"></div>
+								</div>
+							</div>
+
+
 							<!-- Form Buttons -->
 							<div class="row mt-4">
 								<div class="col-12 d-flex justify-content-end gap-2">
@@ -302,17 +381,18 @@
 										<i class="fas fa-check-circle me-1"></i>Default
 								</span> <span th:unless="*{defaultShop}" class="badge bg-secondary">
 										Non-default </span></td>
-								<td><span th:text="*{serviceChargePercent}"></span>&nbsp; (%)</td>
+								<td><span th:text="*{serviceChargePercent}"></span>&nbsp;
+									(%)</td>
 								<td><span th:text="*{taxAmountPercent}"></span>&nbsp; (%)</td>
 								<td>
 
 									<div class="btn-group btn-group-sm">
 										<a th:href="@{/shop(id=*{id})}"
-											class="btn btn-sm btn-outline-primary" title="Edit">
-											<i class="fas fa-edit"></i>
+											class="btn btn-sm btn-outline-primary" title="Edit"> <i
+											class="fas fa-edit"></i>
 										</a> <a th:href="@{/shop/items(shopId=*{id})}"
-											class="btn btn-sm btn-outline-info" title="Shop Items">
-											<i class="fas fa-list"></i>
+											class="btn btn-sm btn-outline-info" title="Shop Items"> <i
+											class="fas fa-list"></i>
 										</a>
 									</div>
 								</td>
@@ -368,50 +448,74 @@
     </script>
 		<script th:src="@{/js/shop/shop-item-index.js}"></script>
 		<script>
-        $(document).ready(function () {
-            $('#logoFile').on('change', function (e) {
-                const file = e.target.files[0];
-                if (file) {
-                    if (!file.type.match('image.*')) {
-                        showToast('Please select a valid image file', 'error');
-                        $(this).val('');
-                        return;
-                    }
-                    const reader = new FileReader();
-                    reader.onload = function (e) {
-                        $('.image-preview').remove();
-                        const previewHtml = `
-                            <div class="image-preview mt-2">
-                                <label class="form-label fw-bold small text-dark">New Logo Preview:</label>
-                                <div class="border rounded p-2 bg-light" style="width: fit-content;">
-                                    <img src="${e.target.result}" alt="Preview" class="img-thumbnail"
-                                         style="max-height: 80px; max-width: 150px;">
-                                </div>
-                            </div>`;
-                        $('#logoFile').after(previewHtml);
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
+    $(document).ready(function () {
+        // Function to create preview HTML
+        function createPreviewHtml(src) {
+            return `
+                <div class="border rounded p-2 bg-light" style="width: fit-content;">
+                    <img src="${src}" alt="Preview" class="img-thumbnail"
+                         style="max-height: 80px; max-width: 150px;">
+                </div>`;
+        }
 
-            var triggerTabList = [].slice.call(document.querySelectorAll('#shopTabs button'));
-            triggerTabList.forEach(function (triggerEl) {
-                var tabTrigger = new bootstrap.Tab(triggerEl);
-                triggerEl.addEventListener('click', function (event) {
-                    event.preventDefault();
-                    tabTrigger.show();
-                });
-            });
-
+        $('#logoFile').on('change', function (e) {
+            handleFilePreview(e, '.image-preview', 'New Logo Preview:');
         });
 
-        function clearForm() {
-            $('#shopForm')[0].reset();
-            $('input, select, textarea').removeClass('is-invalid');
-            $('.image-preview').remove();
-            showToast('Form cleared', 'info');
+        // Detail image 1 preview
+        $('#detailImage1File').on('change', function (e) {
+            handleFilePreview(e, '.image-preview-detail1', 'New Detail Image 1 Preview:');
+        });
+
+        // Detail image 2 preview
+        $('#detailImage2File').on('change', function (e) {
+            handleFilePreview(e, '.image-preview-detail2', 'New Detail Image 2 Preview:');
+        });
+
+        // Detail image 3 preview
+        $('#detailImage3File').on('change', function (e) {
+            handleFilePreview(e, '.image-preview-detail3', 'New Detail Image 3 Preview:');
+        });
+
+        function handleFilePreview(e, containerClass, labelText) {
+            const file = e.target.files[0];
+            const $container = $(containerClass);
+            $container.empty();
+
+            if (file) {
+                if (!file.type.match('image.*')) {
+                    showToast('Please select a valid image file', 'error');
+                    $(this).val('');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $container.html(`
+                        <label class="form-label fw-bold small text-dark">${labelText}</label>
+                        ${createPreviewHtml(e.target.result)}
+                    `);
+                };
+                reader.readAsDataURL(file);
+            }
         }
-    </script>
+
+        var triggerTabList = [].slice.call(document.querySelectorAll('#shopTabs button'));
+        triggerTabList.forEach(function (triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+    });
+
+    function clearForm() {
+        $('#shopForm')[0].reset();
+        $('input, select, textarea').removeClass('is-invalid');
+        $('.image-preview, .image-preview-detail1, .image-preview-detail2, .image-preview-detail3').empty();
+        showToast('Form cleared', 'info');
+    }
+</script>
 	</div>
 </body>
 </html>

@@ -15,10 +15,13 @@
 
 		<div class="container my-4" sec:authorize="!isAuthenticated()">
 			<div class="glass p-5 text-center">
-				<h3 class="title-text fw-bold mb-3" th:text="#{home.welcomeGuestSection.header}"></h3>
-				<p class="title-description-text mb-4" th:text="#{home.welcomeGuestSection.description}"></p>
+				<h3 class="title-text fw-bold mb-3"
+					th:text="#{home.welcomeGuestSection.header}"></h3>
+				<p class="title-description-text mb-4"
+					th:text="#{home.welcomeGuestSection.description}"></p>
 				<div class="d-flex justify-content-center gap-3  flex-wrap">
-					<a th:href="@{/register}" class="btn btn-primary btn-lg" th:text="#{header.register}"></a> <a th:href="@{/login}"
+					<a th:href="@{/register}" class="btn btn-primary btn-lg"
+						th:text="#{header.register}"></a> <a th:href="@{/login}"
 						class="btn btn-outline-primary btn-lg" th:text="#{header.login}">Login</a>
 				</div>
 			</div>
@@ -28,18 +31,27 @@
 		<div class="container my-4" sec:authorize="isAuthenticated()">
 			<div class="glass p-5 text-center">
 				<h3 class="title-text fw-bold mb-3">
-					<span th:text="#{home.welcomeSection.header}"></span><span sec:authentication="principal.name">Customer</span>!
+					<span th:text="#{home.welcomeSection.header}"></span><span
+						sec:authentication="principal.name">Customer</span>!
 				</h3>
-				<p class="title-description-text mb-4" th:text="#{home.welcomeSection.description}"></p>
+				<p class="title-description-text mb-4"
+					th:text="#{home.welcomeSection.description}"></p>
 				<div class="d-flex justify-content-center gap-3 flex-wrap">
-					<a th:href="@{/customer/profile}" class="btn btn-primary btn-md d-flex align-items-center"> <i
-						class="fas fa-user-circle me-2"></i><span th:text="#{header.my_account}"></span>
-					</a> <a th:href="@{/customer/orders/list}" class="btn btn-outline-primary btn-md d-flex align-items-center">
+					<a th:href="@{/customer/profile}"
+						class="btn btn-primary btn-md d-flex align-items-center"> <i
+						class="fas fa-user-circle me-2"></i><span
+						th:text="#{header.my_account}"></span>
+					</a> <a th:href="@{/customer/orders/list}"
+						class="btn btn-outline-primary btn-md d-flex align-items-center">
 						<i class="fas fa-box me-2"></i><span th:text="#{header.my_orders}"></span>
-					</a> <a th:href="@{/customer/wishlist}" class="btn btn-outline-primary btn-md d-flex align-items-center">
-						<i class="fas fa-heart me-2"></i><span th:text="#{header.wishlist}"></span>
-					</a> <a th:href="@{/customer/carts}" class="btn btn-outline-primary btn-md d-flex align-items-center">
-						<i class="fas fa-shopping-bag me-2"></i><span th:text="#{header.cart}"></span>
+					</a> <a th:href="@{/customer/wishlist}"
+						class="btn btn-outline-primary btn-md d-flex align-items-center">
+						<i class="fas fa-heart me-2"></i><span
+						th:text="#{header.wishlist}"></span>
+					</a> <a th:href="@{/customer/carts}"
+						class="btn btn-outline-primary btn-md d-flex align-items-center">
+						<i class="fas fa-shopping-bag me-2"></i><span
+						th:text="#{header.cart}"></span>
 					</a>
 				</div>
 			</div>
@@ -63,8 +75,46 @@
 				th:replace="~{pages/home/best-seller-items :: best-seller-items}"></div>
 		</div>
 
+		<div class="container">
+			<div th:replace="~{pages/home/shop-list :: shop-list}"></div>
+		</div>
+
 	</div>
 	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/carousel/owl.carousel.min.js}"></script>
+		<script>
+			document.addEventListener('DOMContentLoaded', function() {
+				var owl = $('.shop-carousel').owlCarousel({
+					loop : true,
+					items : 1,
+					margin : 0,
+					nav : false,
+					dots : false,
+					autoplay : false,
+					responsive : {
+						0 : {
+							items : 1
+						}
+					}
+				});
+				$('#shopPrevBtn').on('click', function() {
+					owl.trigger('prev.owl.carousel');
+				});
+				$('#shopNextBtn').on('click', function() {
+					owl.trigger('next.owl.carousel');
+				});
+				/* var carousels = document
+						.querySelectorAll('.detail-images-carousel');
+				carousels.forEach(function(carousel) {
+					new bootstrap.Carousel(carousel, {
+						interval: 4000,
+						ride: 'carousel',
+				        wrap: true,
+				        pause: 'hover'
+					});
+				}); */
+			});
+		</script>
 		<script type="text/javascript" th:src="@{/js/home/home.js}"></script>
 	</div>
 </body>

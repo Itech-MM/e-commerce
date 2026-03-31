@@ -1,8 +1,10 @@
 package org.flexitech.projects.ecommerce.services.shop;
 
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
@@ -15,12 +17,15 @@ import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopReposi
 import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ShopServiceImpl implements ShopService {
 
 	private final ShopRepository shopRepository;
@@ -91,21 +96,39 @@ public class ShopServiceImpl implements ShopService {
 
 		s = shopRepository.save(s);
 
-		if (CommonValidators.isValidObject(dto.getLogoFile()) && !dto.getLogoFile().isEmpty()) {
-			if (s.getLogo() != null) {
-				imageUtils.deleteImage(s.getLogo());
-			}
-			String imagePath = imageUtils.uploadImage(dto.getLogoFile(), "shop", s.getId());
-			s.setLogo(imagePath);
-		}
-
+		processImage(dto.getLogoFile(), s.getLogo(), s.getId(), s::setLogo);
+		processImage(dto.getDetailImage1File(), s.getDetailImage1(), s.getId(), s::setDetailImage1);
+		processImage(dto.getDetailImage2File(), s.getDetailImage2(), s.getId(), s::setDetailImage2);
+		processImage(dto.getDetailImage3File(), s.getDetailImage3(), s.getId(), s::setDetailImage3);
+		
 		Shop saved = this.shopRepository.save(s);
 		return resolvedImagePath(saved);
+	}
+	
+	private void processImage(MultipartFile file, String existingPath, Long id, Consumer<String> callback) throws IOException {
+	    if (file == null || file.isEmpty()) {
+	        return;
+	    }
+
+	    String newPath = imageUtils.uploadImage(file, "shop", id);
+
+	    if (existingPath != null) {
+	        try {
+	            imageUtils.deleteImage(existingPath);
+	        } catch (Exception e) {
+	            log.warn("Failed to delete old image: {}", existingPath, e);
+	        }
+	    }
+
+	    callback.accept(newPath);
 	}
 
 	private ShopDTO resolvedImagePath(Shop b) {
 		ShopDTO bb = new ShopDTO(b);
 		bb.setLogo(imageUtils.getImageUrl(bb.getLogo()));
+		bb.setDetailImage1(imageUtils.getImageUrl(bb.getDetailImage1()));
+		bb.setDetailImage2(imageUtils.getImageUrl(bb.getDetailImage2()));
+		bb.setDetailImage3(imageUtils.getImageUrl(bb.getDetailImage3()));
 		return bb;
 	}
 

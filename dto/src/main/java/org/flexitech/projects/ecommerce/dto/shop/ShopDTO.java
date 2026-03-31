@@ -23,6 +23,10 @@ public class ShopDTO extends CommonDTO {
 	private String contactEmail;
 	private String mapUrl;
 	private String logo;
+	
+	private String detailImage1;
+	private String detailImage2;
+	private String detailImage3;
 
 	private Boolean defaultShop;
 
@@ -30,6 +34,10 @@ public class ShopDTO extends CommonDTO {
 	private Long currencyId;
 
 	private MultipartFile logoFile;
+	
+	private MultipartFile detailImage1File;
+	private MultipartFile detailImage2File;
+	private MultipartFile detailImage3File;
 
 	private String facebookLink;
 
@@ -53,6 +61,10 @@ public class ShopDTO extends CommonDTO {
 		this.contactEmail = s.getContactEmail();
 		this.mapUrl = s.getMapUrl();
 		this.logo = s.getLogo();
+		
+		this.detailImage1 = s.getDetailImage1();
+		this.detailImage2 = s.getDetailImage2();
+		this.detailImage3 = s.getDetailImage3();
 
 		this.defaultShop = CommonValidators.validInteger(s.getDefaultShopStatus())
 				&& ActiveStatus.ACTIVE.getCode().equals(s.getDefaultShopStatus());
