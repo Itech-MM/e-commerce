@@ -7,96 +7,81 @@
 </head>
 <body>
 	<th:block th:fragment="customer-header">
-		<!-- Top bar (social & language) – same as original -->
-		<div class="bg-primary p-1 block w-100">
-			<div
-				class="container d-flex align-items-center justify-content-between">
-				<div class="d-flex align-items-end gap-2">
+		
+		<div class="bg-gradient-ocean py-1 block w-100">
+			<div class="container d-flex align-items-center justify-content-between">
+				<div class="d-flex align-items-center gap-3">
 					<a th:if="${not #strings.isEmpty(shop.facebookLink)}"
 						th:href="${shop.facebookLink}"
-						class="text-decoration-none text-white"> <i
-						class="fab fa-facebook-f fa-sm"></i> <small
-						th:text="#{header.facebook}">Facebook</small>
-					</a> <a th:if="${not #strings.isEmpty(shop.tiktokLink)}"
+						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all"> 
+						<i class="fab fa-facebook-f fa-sm"></i> <small th:text="#{header.facebook}" class="ms-1 d-none d-sm-inline">Facebook</small>
+					</a> 
+					<a th:if="${not #strings.isEmpty(shop.tiktokLink)}"
 						th:href="${shop.tiktokLink}"
-						class="text-decoration-none text-white"> <i
-						class="fab fa-tiktok fa-sm"></i> <small th:text="#{header.tiktok}">Tiktok</small>
-					</a> <a th:if="${not #strings.isEmpty(shop.instagramLink)}"
+						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all"> 
+						<i class="fab fa-tiktok fa-sm"></i> <small th:text="#{header.tiktok}" class="ms-1 d-none d-sm-inline">Tiktok</small>
+					</a> 
+					<a th:if="${not #strings.isEmpty(shop.instagramLink)}"
 						th:href="${shop.instagramLink}"
-						class="text-decoration-none text-white"> <i
-						class="fab fa-instagram"></i> <small th:text="#{header.instagram}">Instagram</small>
+						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all"> 
+						<i class="fab fa-instagram"></i> <small th:text="#{header.instagram}" class="ms-1 d-none d-sm-inline">Instagram</small>
 					</a>
 				</div>
-				<div class="d-flex align-items-end gap-3">
+				<div class="d-flex align-items-center gap-3">
 					<a th:href="@{?lang=mm}"
-						class="text-decoration-none d-flex text-white align-items-end gap-2">
-						<img alt="myanmar" th:src="@{/images/flags/mm-flag.png}"
-						height="20"> <small th:text="#{header.myanmar}">Myanmar</small>
-					</a> <a th:href="@{?lang=en}"
-						class="text-decoration-none text-white d-flex align-items-end gap-2">
-						<img alt="english" th:src="@{/images/flags/en-flag.png}"
-						height="20"> <small th:text="#{header.english}">English</small>
+						class="text-decoration-none d-flex text-white opacity-75 hover-opacity-100 transition-all align-items-center gap-2">
+						<img alt="myanmar" th:src="@{/images/flags/mm-flag.png}" height="16" class="rounded-sm"> 
+						<small th:text="#{header.myanmar}" class="fw-medium">Myanmar</small>
+					</a> 
+					<a th:href="@{?lang=en}"
+						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all d-flex align-items-center gap-2">
+						<img alt="english" th:src="@{/images/flags/en-flag.png}" height="16" class="rounded-sm"> 
+						<small th:text="#{header.english}" class="fw-medium">English</small>
 					</a>
 				</div>
 			</div>
 		</div>
 
-		<!-- Main navbar for profile -->
-		<nav
-			class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column">
+		<nav class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column border-bottom-0" style="z-index: 1020;">
 			<div class="container py-2">
-				<!-- Brand / customer info -->
-				<div class="d-flex align-items-center">
-
-					<a class="btn btn-transparent" th:href="@{/}"> <i
-						class="fas fa-arrow-left"></i>
-					</a> <a class="navbar-brand title-text fw-bold d-flex"
-						th:href="@{/customer/profile}"> <span
-						th:text="${customer.name}">Customer</span>
+				<div class="d-flex align-items-center w-100 pe-2">
+					
+					<a class="btn btn-light rounded-circle p-0 flex-shrink-0 d-flex align-items-center justify-content-center shadow-sm me-3 transition-all hover-scale" style="width: 40px; height: 40px;" th:href="@{/}"> 
+						<i class="fas fa-arrow-left text-dark"></i>
+					</a> 
+					
+					<a class="navbar-brand title-text fw-bold d-flex align-items-center me-auto" th:href="@{/customer/profile}"> 
+						<span th:text="${customer.name}" class="fs-5">Customer</span>
 					</a>
-				</div>
 
-				<!-- Mobile toggler and search icon -->
-				<div>
-					<!-- <a href="#" class="btn btn-outline-primary border-0 d-lg-none px-2"
-						data-bs-toggle="modal" data-bs-target="#searchModal"
-						aria-label="Search"> <i class="fas fa-search"></i>
-					</a> -->
+					<div class="d-flex align-items-center gap-2 pe-1">
+						<div class="nav-item" sec:authorize="isAuthenticated()">
+							<a class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale" style="width: 40px; height: 40px;"
+								th:href="@{/customer/wishlist}"> 
+								<i class="fas fa-heart text-danger"></i> 
+								<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-wishlist" th:text="${totalWishlist}">0</span>
+							</a>
+						</div>
 
-				</div>
+						<div class="nav-item" sec:authorize="isAuthenticated()">
+							<a class="btn btn-primary rounded-circle position-relative shadow d-flex align-items-center justify-content-center transition-all hover-scale p-0 flex-shrink-0" style="width: 40px; height: 40px;"
+								th:href="@{/customer/carts}"> 
+								<i class="fas fa-shopping-bag text-white"></i> 
+								<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-cart" th:text="${totalCarts} ?: 0">0</span>
+							</a>
+						</div>
 
-				<div class="d-flex">
-					<div class="d-md-none">
-						<button class="btn btn-transparent" type="button"
-							data-bs-toggle="offcanvas" data-bs-target="#mobileMenuOffcanvas"
-							aria-controls="mobileMenuOffcanvas">
-							<i class="fas fa-bars"></i>
-						</button>
-					</div>
-					<div class="nav-item" sec:authorize="isAuthenticated()">
-						<a class="nav-link position-relative p-2" th:href="@{/customer/wishlist}">
-							<i class="fas fa-heart fa-lg"></i> <span
-							class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-wishlist"
-							th:text="${totalWishlist}">0</span>
-						</a>
-					</div>
-
-
-
-					<div class="nav-item" sec:authorize="isAuthenticated()">
-						<a class="nav-link position-relative py-2" th:href="@{/customer/carts}">
-							<i class="fas fa-shopping-bag fa-lg"></i> <span
-							class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger total-cart"
-							th:text="${totalCarts} ?: 0">0</span>
-						</a>
+						<div class="d-md-none ms-1">
+							<button class="navbar-toggler border-0 shadow-none p-0 flex-shrink-0 bg-light rounded-circle transition-all hover-scale" type="button"
+								data-bs-toggle="offcanvas" data-bs-target="#mobileMenuOffcanvas"
+								aria-controls="mobileMenuOffcanvas" style="width: 40px; height: 40px;">
+								<span class="d-flex align-items-center justify-content-center"><i class="fas fa-bars text-dark"></i></span>
+							</button>
+						</div>
 					</div>
 				</div>
-
 			</div>
 		</nav>
-
-		<!-- Include the same search modal from the original header -->
-		<!-- <div th:replace="~{fragments/header :: searchModal}"></div> -->
 	</th:block>
 </body>
 </html>

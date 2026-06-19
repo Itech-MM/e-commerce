@@ -147,8 +147,8 @@ public class OrderServiceImpl implements OrderService {
 			orderItem.setQuantity(cart.getQuantity());
 			orderItem.setPrice(cartItem.getSellPrice());
 			orderItem.setSubtotal(itemSubtotal);
-			orderItems.add(orderItem);
 			orderItem.setSelectedShop(cart.getShop());
+			orderItems.add(orderItem);
 
 			// Inside the cart loop
 			if (cart.getShop() != null) {
@@ -162,13 +162,6 @@ public class OrderServiceImpl implements OrderService {
 
 				shopItem.setQuantity(shopItem.getQuantity() - cart.getQuantity());
 				shopItemRepository.save(shopItem);
-			} else {
-				Item globalItem = cartItem;
-				if (globalItem.getQuantity() < cart.getQuantity()) {
-					throw new Exception("Insufficient stock for item: " + globalItem.getName());
-				}
-				globalItem.setQuantity(globalItem.getQuantity() - cart.getQuantity());
-				itemRepository.save(globalItem);
 			}
 		}
 
@@ -178,6 +171,7 @@ public class OrderServiceImpl implements OrderService {
 			Coupon coupon = couponRepository.findByCode(couponCode)
 					.orElseThrow(() -> new InvalidCouponException("Invalid coupon code."));
 			couponService.validateCoupon(couponCode, customerId);
+
 			if (coupon.getDiscountType() == 1) {
 				couponDiscount = coupon.getDiscountValue();
 			} else if (coupon.getDiscountType() == 2) {
@@ -186,6 +180,10 @@ public class OrderServiceImpl implements OrderService {
 			if (couponDiscount.compareTo(subtotal) > 0) {
 				couponDiscount = subtotal;
 			}
+
+			coupon.setUsedCount(CommonUtils.getDefaultValue(coupon.getUsedCount(), 0) + 1);
+
+			this.couponRepository.save(coupon);
 		}
 
 		BigDecimal netAmount = subtotal.subtract(couponDiscount);
@@ -286,7 +284,8 @@ public class OrderServiceImpl implements OrderService {
 		}
 
 		if (newPaymentStatus != null && newPaymentStatus == PAYMENT_PAID && currentPaymentStatus != PAYMENT_PAID) {
-			boolean hasScreenshot = CommonValidators.validString(dto.getPaymentScreenShotPath())
+			boolean hasScreenshot = CommonValidators.validString(existingOrder.getPaymentScreenShotPath())
+					|| CommonValidators.validString(dto.getPaymentScreenShotPath())
 					|| (dto.getPaymentScreenShootFile() != null && !dto.getPaymentScreenShootFile().isEmpty());
 			if (!hasScreenshot) {
 				result.rejectValue("paymentStatus", "order.payment.status.invalid.no.screenshot",

@@ -19,34 +19,44 @@ import org.flexitech.projects.ecommerce.services.notification.CustomerNotificati
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @ControllerAdvice
 @RequiredArgsConstructor
-@Slf4j
 public class GlobalControllerAdvice {
+
 	private final ShopService shopService;
 	private final ProductCategoryService productCategoryService;
 	private final BrandService brandService;
 	private final CustomerAuthenticationService authenticationService;
-	
 	private final CartService cartService;
 	private final FavouriteService favouriteService;
 	private final CustomerAddressService customerAddressService;
-	
 	private final CustomerNotificationService customerNotificationService;
-	
+
 	@ModelAttribute("shop")
-    public ShopDTO getCurrentShop() {
-        return shopService.getCurrentShop();
-    }
+	public ShopDTO getCurrentShop() {
+		try {
+			return shopService.getCurrentShop();
+		} catch (Exception e) {
+			return new ShopDTO();
+		}
+	}
 	
 	@ModelAttribute("categoryTree")
 	public List<ProductCategoryDTO> getCategoryTree(){
-		return productCategoryService.getCategoryTree(ActiveStatus.ACTIVE.getCode());
+		try {
+			return productCategoryService.getCategoryTree(ActiveStatus.ACTIVE.getCode());
+		} catch (Exception e) {
+			return Collections.emptyList();
+		}
 	}
 	
 	@ModelAttribute("brandList")
@@ -54,64 +64,112 @@ public class GlobalControllerAdvice {
 		try {
 			return brandService.getBrandsByStatus(ActiveStatus.ACTIVE.getCode());
 		} catch (Exception e) {
-			log.error("Error on getting brands.");
+			return Collections.emptyList();
 		}
-		return Collections.emptyList();
 	}
 	
 	@ModelAttribute("totalCarts")
 	public Integer getCustomerCarts() {
-	    CustomerDTO customer = authenticationService.getLoggedCustomer();
-	    if (customer == null) {
-	        log.debug("No logged customer, totalCarts = 0");
-	        return 0;
-	    }
-	    Integer count = cartService.countCartByCustomer(customer.getId());
-	    log.debug("Logged customer: {}, totalCarts = {}", customer.getId(), count);
-	    return count;
+		try {
+			CustomerDTO customer = authenticationService.getLoggedCustomer();
+			if (customer == null) {
+				return 0;
+			}
+			return cartService.countCartByCustomer(customer.getId());
+		} catch (Exception e) {
+			return 0;
+		}
 	}
 	
 	@ModelAttribute("totalWishlist")
 	public Integer getCustomerFavCount() {
-	    CustomerDTO customer = authenticationService.getLoggedCustomer();
-	    if (customer == null) {
-	        log.debug("No logged customer, totalWishlist = 0");
-	        return 0;
-	    }
-	    Integer count = favouriteService.countByCustomerId(customer.getId());
-	    log.debug("Logged customer: {}, totalWishlist = {}", customer.getId(), count);
-	    return count;
+		try {
+			CustomerDTO customer = authenticationService.getLoggedCustomer();
+			if (customer == null) {
+				return 0;
+			}
+			return favouriteService.countByCustomerId(customer.getId());
+		} catch (Exception e) {
+			return 0;
+		}
 	}
 	
 	@ModelAttribute("customer")
 	public CustomerDTO getCustomer() {
-		return authenticationService.getLoggedCustomer();
+		try {
+			return authenticationService.getLoggedCustomer();
+		} catch (Exception e) {
+			return null;
+		}
 	}
 
 	@ModelAttribute("addressCount")
 	public Long addressCount() {
-		CustomerDTO customer = authenticationService.getLoggedCustomer();
-	    if (customer == null) {
-	        return 0L;
-	    }
-	    return customerAddressService.countCustomerAddressByCustomer(customer.getId());
+		try {
+			CustomerDTO customer = authenticationService.getLoggedCustomer();
+			if (customer == null) {
+				return 0L;
+			}
+			return customerAddressService.countCustomerAddressByCustomer(customer.getId());
+		} catch (Exception e) {
+			return 0L;
+		}
 	}
 	
 	@ModelAttribute("notifications")
 	public List<CustomerNotificationDTO> getLatestNotifications(){
-		CustomerDTO customer = authenticationService.getLoggedCustomer();
-	    if (customer == null) {
-	        return Collections.emptyList();
-	    }
-		return customerNotificationService.getLatestNotification(CommonConstants.ROW_PER_PAGE, customer.getId());
+		try {
+			CustomerDTO customer = authenticationService.getLoggedCustomer();
+			if (customer == null) {
+				return Collections.emptyList();
+			}
+			return customerNotificationService.getLatestNotification(CommonConstants.ROW_PER_PAGE, customer.getId());
+		} catch (Exception e) {
+			return Collections.emptyList();
+		}
 	}
 	
 	@ModelAttribute("unreadNotificationsCount")
 	public Integer getUnreadNotificationsCount() {
-		CustomerDTO customer = authenticationService.getLoggedCustomer();
-	    if (customer == null) {
-	        return 0;
-	    }
-	    return customerNotificationService.countUnread(customer.getId());
+		try {
+			CustomerDTO customer = authenticationService.getLoggedCustomer();
+			if (customer == null) {
+				return 0;
+			}
+			return customerNotificationService.countUnread(customer.getId());
+		} catch (Exception e) {
+			return 0;
+		}
+	}
+
+	@ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+	public String handleNotFoundError(
+	        Exception ex,
+	        HttpServletRequest request) {
+
+	    request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, 404);
+	    request.setAttribute(RequestDispatcher.ERROR_MESSAGE,
+	            "The page you are looking for does not exist.");
+	    request.setAttribute(RequestDispatcher.ERROR_REQUEST_URI,
+	            request.getRequestURI());
+
+	    return "forward:/error";
+	}
+
+	@ExceptionHandler(Exception.class)
+	public String handleGenericException(
+	        Exception ex,
+	        HttpServletRequest request) {
+
+	    request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, 500);
+	    request.setAttribute(RequestDispatcher.ERROR_MESSAGE,
+	            ex.getMessage() != null
+	                    ? ex.getMessage()
+	                    : "An unexpected server error occurred.");
+	    request.setAttribute(RequestDispatcher.ERROR_REQUEST_URI,
+	            request.getRequestURI());
+	    
+
+	    return "forward:/error";
 	}
 }

@@ -43,19 +43,17 @@
 
 			<div class="glass p-3 product-detail-card">
 				<div class="row g-3">
-					<!-- LEFT COLUMN: Gallery -->
 					<div class="col-lg-6">
 						<div class="gallery-wrapper">
-							<!-- Main image -->
 							<div class="main-image-wrapper">
 								<div class="main-image">
 									<img
 										th:src="${selectedItem != null && selectedItem.defaultImage != null} ? ${selectedItem.defaultImage} : @{/images/product-default-img.png}"
 										id="mainProductImage" alt="Product image">
 									<div class="image-overlay">
-										<button class="overlay-btn" title="Quick view">
+										<!-- <button class="overlay-btn" title="Quick view">
 											<i class="fas fa-expand"></i>
-										</button>
+										</button> -->
 										<button class="overlay-btn fav-btn"
 											th:data-productid="${product.id}"
 											th:classappend="${product.fav ? 'active':''}"
@@ -78,10 +76,8 @@
 								</div>
 							</div>
 
-							<!-- Carousel for the selected item's multiple images (image1..4 + default) -->
 							<div class="product-images-carousel owl-carousel owl-theme"
 								id="productImagesCarousel">
-								<!-- default image (first) -->
 								<div
 									th:if="${selectedItem != null && selectedItem.defaultImage != null}"
 									class="product-thumb"
@@ -145,12 +141,11 @@
 								</span>
 							</div>
 
-
-
 							<div class="price-section" th:if="${selectedItem != null}">
-								<span class="old-price"
-									th:text="${selectedItem.originalPriceDesc}">0</span> <span
-									class="current-price" th:text="${selectedItem.sellPriceDesc}">0</span>
+								<span class="old-price text-decoration-line-through text-muted"
+									th:if="${selectedItem.originalPrice != selectedItem.sellPrice}"
+									th:text="${selectedItem.originalPriceDesc}">0</span> 
+								<span class="current-price" th:text="${selectedItem.sellPriceDesc}">0</span>
 								<strong class="currency-suffix"
 									th:text="${shop.currencyDTO.suffix}"></strong>
 							</div>
@@ -237,7 +232,6 @@
 
 							</div>
 
-							<!-- Action buttons -->
 							<div class="action-buttons">
 								<button class="btn btn-primary btn-add-to-cart"
 									th:data-itemid="${selectedItem.id}" data-quantity="1"
@@ -256,7 +250,6 @@
 					</div>
 				</div>
 
-				<!-- Tabs (desktop) -->
 				<div class="tabs-section mt-4 d-none d-md-block d-sm-none">
 					<ul class="nav nav-tabs modern-tabs" id="productTab" role="tablist">
 						<li class="nav-item" role="presentation"><button
@@ -288,7 +281,6 @@
 				</div>
 			</div>
 
-			<!-- Tabs (mobile) -->
 			<div
 				class="glass p-3 product-detail-card mt-4 d-block d-xl-none d-md-none d-sm-block">
 				<div class="tabs-section">

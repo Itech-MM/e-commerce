@@ -76,7 +76,7 @@
 			<div class="col-md-4">
 				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
 					<div class="d-flex align-items-center">
-						<div class="flex-shrink-0 bg-soft-primary rounded-3 p-3">
+						<div class="flex-shrink-0 bg-soft-primary rounded-4 p-3">
 							<i class="fas fa-shopping-bag fa-2x text-primary"></i>
 						</div>
 						<div class="flex-grow-1 ms-3" style="min-width: 0;">
@@ -91,7 +91,7 @@
 			<div class="col-md-4">
 				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
 					<div class="d-flex align-items-center">
-						<div class="flex-shrink-0 bg-soft-danger rounded-3 p-3">
+						<div class="flex-shrink-0 bg-soft-danger rounded-4 p-3">
 							<i class="fas fa-heart fa-2x text-danger"></i>
 						</div>
 						<div class="flex-grow-1 ms-3" style="min-width: 0;">
@@ -105,7 +105,7 @@
 			<div class="col-md-4">
 				<div class="card glass-card border-0 rounded-4 shadow-sm p-3">
 					<div class="d-flex align-items-center">
-						<div class="flex-shrink-0 bg-soft-success rounded-3 p-3">
+						<div class="flex-shrink-0 bg-soft-success rounded-4 p-3">
 							<i class="fas fa-map-marker-alt fa-2x text-success"></i>
 						</div>
 						<div class="flex-grow-1 ms-3" style="min-width: 0;">
@@ -156,6 +156,71 @@
 			</div>
 		</div>
 
+		<div class="card glass-card border-0 rounded-4 shadow-sm mb-4">
+			<div class="card-header bg-transparent border-0 pt-4 px-4">
+				<h5 class="mb-0"
+					th:text="#{profile.my_coupons} ?: 'My Available Coupons'">My
+					Available Coupons</h5>
+			</div>
+			<div class="card-body p-4">
+				<div
+					th:if="${couponList != null and not #lists.isEmpty(couponList)}">
+					<div class="row g-3 row-cols-1 row-cols-lg-2">
+						<div class="col" th:each="coupon : ${couponList}">
+							<div
+								class="p-3 border border-2 border-dashed rounded-4 bg-light h-100 d-flex justify-content-between align-items-center position-relative overflow-hidden">
+								<div class="flex-grow-1 pe-2">
+									<div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+										<span class="badge bg-success"
+											th:text="${coupon.discountValueDesc} + ' ' + ${coupon.discountTypeDesc}">10.00
+											Flat</span> <span
+											class="badge bg-white text-secondary border border-secondary-subtle">
+											<i class="fas fa-ticket-alt me-1 small"></i> <th:block
+												th:text="|${coupon.usedCount ?: 0} / ${coupon.maxUses != null ? coupon.maxUses : '∞'}|">0 / 1</th:block>
+										</span>
+									</div>
+
+									<h6 class="mb-1 fw-bold text-dark" th:text="${coupon.name}">Welcome
+										Offer</h6>
+									<p class="text-muted small mb-2 text-truncate-2"
+										th:text="${coupon.description}"
+										style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal;">Coupon
+										Description</p>
+
+									<div class="d-flex flex-wrap align-items-center gap-2">
+										<code
+											class="bg-white border border-secondary-subtle px-2 py-1 rounded fw-bold text-primary fs-6"
+											th:text="${coupon.code}">XYZ123</code>
+										<small class="text-muted ms-auto"> <i
+											class="far fa-clock me-1"></i>[[#{coupon.expires} ?:
+											'Expires']]: <span th:text="${coupon.endDateDesc}">31
+												Dec 2026</span>
+										</small>
+									</div>
+								</div>
+
+								<div
+									th:if="${coupon.qrImage != null and not #strings.isEmpty(coupon.qrImage)}"
+									class="flex-shrink-0 ms-2 text-center">
+									<img th:src="${coupon.qrImage}" alt="QR" width="75" height="75"
+										class="img-thumbnail bg-white p-1 rounded-2 shadow-sm"
+										style="object-fit: contain;">
+									<div class="text-muted"
+										style="font-size: 10px; margin-top: 2px;">Scan Code</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div
+					th:unless="${couponList != null and not #lists.isEmpty(couponList)}">
+					<p class="text-muted text-center py-3 mb-0"
+						th:text="#{profile.no_coupons} ?: 'You don\'t have any personal coupons available right now.'">You
+						don't have any personal coupons available right now.</p>
+				</div>
+			</div>
+		</div>
+
 		<!-- Recent orders placeholder -->
 		<div class="card glass-card border-0 rounded-4 shadow-sm">
 			<div
@@ -190,14 +255,16 @@
 										th:text="${order.orderDateDesc}"></td>
 									<td th:data-label="#{order.list.total}"
 										th:text="${order.totalAmountDesc} + ' ' + ${shop.currencyDTO?.suffix}"></td>
-									<td th:data-label="#{order.list.status}"><span class="badge"
+									<td th:data-label="#{order.list.status}"><span
+										class="badge"
 										th:classappend="${order.orderStatus == 1 ? 'bg-success' : 
                  order.orderStatus == 2 ? 'bg-warning' : 
                  order.orderStatus == 3 ? 'bg-info' : 
                  order.orderStatus == 4 ? 'bg-secondary' : 
                  order.orderStatus == 5 ? 'bg-danger' : 'bg-secondary'}"
 										th:text="${order.orderStatusDesc}"></span></td>
-									<td th:data-label="#{order.list.payment}"><span class="badge"
+									<td th:data-label="#{order.list.payment}"><span
+										class="badge"
 										th:classappend="${order.paymentStatus == 1 ? 'bg-success' : 'bg-danger'}"
 										th:text="${order.paymentStatusDesc}"></span></td>
 									<td data-label=""><a

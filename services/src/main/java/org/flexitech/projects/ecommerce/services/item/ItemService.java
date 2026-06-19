@@ -11,6 +11,7 @@ import org.springframework.validation.BindingResult;
 public interface ItemService {
 	ItemDTO manageItem(ItemDTO dto) throws Exception;
 	ItemDTO getItemById(Long id, Long shopId) throws Exception;
+	ItemDTO getItemDetail(Long id, Long shopId) throws Exception;
 	List<ItemDTO> getAllProductItem(Long productId);
 	SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO);
 	void deleteItem(Long id) throws Exception;
@@ -19,4 +20,6 @@ public interface ItemService {
 	void batchSave(List<Item> entities);
 	
 	Integer getAvailableItemQuantityInShop(Long itemId, Long shopId);
+	
+	boolean isItemQuantityAvailable(Integer totalQuantity, Long itemId, Long shopId);
 }

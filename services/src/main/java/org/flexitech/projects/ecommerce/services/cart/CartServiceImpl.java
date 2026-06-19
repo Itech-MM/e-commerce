@@ -10,6 +10,7 @@ import org.flexitech.projects.ecommerce.commons.SystemSettingConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.exceptions.CartItemNotFoundException;
 import org.flexitech.projects.ecommerce.commons.exceptions.CustomerNotFoundException;
+import org.flexitech.projects.ecommerce.commons.exceptions.ItemNotAvailableException;
 import org.flexitech.projects.ecommerce.commons.exceptions.ItemNotFoundException;
 import org.flexitech.projects.ecommerce.commons.exceptions.SystemSettingNotFoundException;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
@@ -25,6 +26,7 @@ import org.flexitech.projects.ecommerce.persistence.repositories.cart.CartReposi
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
+import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.system_setting.SystemSettingService;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +45,7 @@ public class CartServiceImpl implements CartService {
 	private final SystemSettingService systemSettingService;
 	private final ImageUtils imageUtils;
 	private final ShopRepository shopRepository;
+	private final ItemService itemService;
 
 	@Override
 	public List<CartDTO> getActiveCustomerCart(Long customerId) {
@@ -97,6 +100,10 @@ public class CartServiceImpl implements CartService {
 
 		int existingQty = cart.getQuantity() != null ? cart.getQuantity() : 0;
 		int totalQuantity = existingQty + request.getQuantity();
+		
+		if(!itemService.isItemQuantityAvailable(totalQuantity, item.getId(), shop.getId())) {
+			throw new ItemNotAvailableException("Item not available.");
+		}
 
 		BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(totalQuantity));
 

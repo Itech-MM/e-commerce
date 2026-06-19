@@ -15,7 +15,9 @@ public abstract class CommonDTO {
 	private String createdTime;
 	private String updatedTime;
 	private Long createdBy;
+	private String createdByName;
 	private Long updatedBy;
+	private String updatedByName;
 	
 	public CommonDTO(BasedEntity entity) {
 		this.id = entity.getId();
@@ -27,9 +29,11 @@ public abstract class CommonDTO {
 		}
 		if(CommonValidators.isValidObject(entity.getCreatedBy())) {
 			this.createdBy = entity.getCreatedBy().getId();
+			this.createdByName = entity.getCreatedBy().getName();
 		}
 		if(CommonValidators.isValidObject(entity.getUpdatedBy())) {
 			this.updatedBy = entity.getUpdatedBy().getId();
+			this.updatedByName = entity.getUpdatedBy().getName();
 		}
 	}
 	

@@ -149,11 +149,10 @@ public class CartController {
         }
 
         try {
-            BigDecimal subtotal = cartService.getCartTotal(customer.getId()); // or separate method if needed
-            // If you have shipping/tax logic, adjust accordingly
+            BigDecimal subtotal = cartService.getCartTotal(customer.getId());
             Map<String, BigDecimal> totals = new HashMap<>();
             totals.put("subtotal", subtotal);
-            totals.put("total", subtotal); // for now same as subtotal
+            totals.put("total", subtotal);
             return ResponseEntity.ok(totals);
         } catch (Exception e) {
             log.error("Error fetching cart totals", e);

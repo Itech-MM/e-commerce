@@ -1,5 +1,7 @@
 package org.flexitech.projects.ecommerce.services.system_setting;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -89,6 +91,34 @@ public class SystemSettingServiceImpl implements SystemSettingService {
 		SystemSetting setting = this.systemSettingRepository.findByCode(code)
 				.orElseThrow(() -> new SystemSettingNotFoundException("System setting not found with code " + code));
 		return new SystemSettingDTO(setting);
+	}
+
+	@Override
+	public List<SystemSettingDTO> batchUpdateSystemSettings(List<SystemSettingDTO> settings)
+			throws SystemSettingNotFoundException {
+		if(!CommonValidators.validList(settings)) return Collections.emptyList();
+		
+		List<SystemSetting> entities = new ArrayList<SystemSetting>();
+		
+		User logged = authenticationService.getLoggedInUser();
+		Date now = new Date();
+		
+		for(SystemSettingDTO setting: settings) {
+			if(CommonValidators.validLong(setting.getId())) {
+				SystemSetting entity = this.systemSettingRepository.findById(setting.getId())
+						.orElseThrow(()-> new SystemSettingNotFoundException("System setting not found!"));
+				if(!entity.getValue().equals(setting.getValue())) {
+					entity.setUpdatedBy(logged);
+					entity.setUpdatedTime(now);
+					entity.setValue(setting.getValue());
+					entities.add(entity);
+				}
+			}
+		}
+		
+		List<SystemSetting> saved = systemSettingRepository.saveAll(entities);
+		
+		return saved.stream().map(SystemSettingDTO::new).toList();
 	}
 
 }

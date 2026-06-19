@@ -9,14 +9,11 @@ $(document).ready(function(){
     }
     connectWebSocket(pushOrderNotification);
     $(document).on('click', '.notification-item', function(e) {
-		console.log("click")
         const $item = $(this);
         const notifId = $item.data('notificationid');
-		const targetId = $item.data('targetid');
-		console.log(notifId, targetId)
+        const targetId = $item.data('targetid');
         if (targetId) {
             markAsRead(notifId, targetId);
-            
         }
     });
 });
@@ -27,13 +24,13 @@ function markAsRead(notificationId, targetId) {
         url: CONTEXT_PATH + 'notifications/' + notificationId + '/read',
         method: 'POST',
         success: function() {
-            const $item = $('.notification-item[data-notification-id="' + notificationId + '"]');
+            const $item = $('.notification-item[data-notificationid="' + notificationId + '"]');
             if ($item.hasClass('unread-notification')) {
                 $item.removeClass('unread-notification');
                 notificationCount = Math.max(0, notificationCount - 1);
                 updateNotificationBadge();
             }
-			window.location.href = CONTEXT_PATH + 'orders/' + targetId + '/details';
+            window.location.href = CONTEXT_PATH + 'orders/' + targetId + '/details';
         },
         error: function() {
             console.error('Failed to mark notification as read');
@@ -44,7 +41,7 @@ function markAsRead(notificationId, targetId) {
 function updateNotificationBadge() {
     const badge = document.getElementById('notificationBadge');
     if (notificationCount > 0) {
-        badge.textContent = notificationCount;
+        /*badge.textContent = notificationCount;*/
         badge.style.display = 'inline-block';
     } else {
         badge.style.display = 'none';
@@ -59,40 +56,37 @@ function removeNoNotificationsPlaceholder() {
 function pushOrderNotification(order) {
     const notificationList = document.getElementById('notificationList');
     const noItem = document.getElementById('noNotificationsItem');
-    const badge = document.getElementById('notificationBadge');
 
     if (noItem) noItem.remove();
 
-    let icon, title;
+    let iconClass, title, description;
     if (order.type == 1) {
-        icon = '<i class="fas fa-shopping-cart text-success me-2"></i>';
+        iconClass = 'fas fa-shopping-cart text-success';
         title = 'New Order';
+        description = `Order #<strong>${order.code}</strong> has been placed.`;
     } else {
-        icon = '<i class="fas fa-exchange-alt text-info me-2"></i>';
+        iconClass = 'fas fa-exchange-alt text-info';
         title = 'Order Updated';
+        description = `Order #<strong>${order.code}</strong> status changed to <strong>${order.status}</strong>`;
     }
 
     window.playNewOrderSound();
 
     const notificationHtml = `
-        <li class="dropdown-item py-2 border-bottom notification-item unread-notification"
+        <li class="dropdown-item-modern notification-item unread-notification"
             data-notificationid="${order.notificationId}"
-			data-targetid="${order.orderId}"
+            data-targetid="${order.orderId}"
             data-ordercode="${order.code}">
-            <div class="d-flex align-items-start">
-                <div class="mt-1 flex-shrink-0">
-                    ${icon}
+            <div class="d-flex gap-3">
+                <div class="notification-icon-wrapper flex-shrink-0">
+                    <i class="${iconClass}"></i>
                 </div>
-                <div class="flex-grow-1 ms-2" style="min-width: 0;">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <strong>${title}</strong>
-                        <small class="text-muted flex-shrink-0 ms-2">${order.timestamp || 'Just now'}</small>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="d-flex justify-content-between align-items-baseline mb-1">
+                        <span class="notification-title">${title}</span>
+                        <span class="notification-time">${order.timestamp || 'Just now'}</span>
                     </div>
-                    <div class="small text-break">
-                        ${order.type == 1 ? 
-                            'Order #<strong>' + order.code + '</strong> has been placed.' : 
-                            'Order #<strong>' + order.code + '</strong> status changed to <strong>' + order.status + '</strong>'}
-                    </div>
+                    <p class="notification-desc mb-0 text-break">${description}</p>
                 </div>
             </div>
         </li>
@@ -105,7 +99,7 @@ function pushOrderNotification(order) {
         notificationList.insertAdjacentHTML('afterbegin', notificationHtml);
     }
 
-    const items = notificationList.querySelectorAll('li:not(.dropdown-header):not(.dropdown-footer)');
+    const items = notificationList.querySelectorAll('.notification-item');
     if (items.length > maxNotifications) {
         items[items.length - 1].remove();
     }

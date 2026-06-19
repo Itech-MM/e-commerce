@@ -280,6 +280,10 @@ a:hover {
 	transform: scale(1.05);
 	box-shadow: 0 6px 16px rgba(43, 108, 176, 0.3);
 }
+.btn-light:hover {
+	transform: scale(1.05);
+	box-shadow: 0 6px 16px rgb(255, 255, 255, 0.3);
+}
 
 .btn-secondary {
 	background: var(--secondary-color);
@@ -571,7 +575,7 @@ footer a:hover {
 
 .bg-gradient-ocean {
 	background: linear-gradient(135deg, var(--primary-color) 0%, #4a90e2 50%,
-		#b0d4ff 100%);
+		#1866c3 100%);
 }
 
 .bg-gradient-sunset {
@@ -730,10 +734,18 @@ footer a:hover {
 	font-family: 'Montserrat';
 }
 
+.dropdown-menu{
+	border-radius: 1rem!important;
+}
+
 .dropdown-menu.category-menu {
 	max-height: 90vh;
 	overflow-y: auto;
 	width: 400px;
+}
+
+.rounded-4{
+	border-radius: 1rem;
 }
 
 .category-item {
@@ -775,6 +787,53 @@ footer a:hover {
 	z-index: 1999;
 }
 
+.input-group-custom {
+    position: relative;
+    margin-top: 1rem; /* reduced from 1.25rem */
+}
+
+.input-group-custom i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color);
+    font-size: 0.95rem; /* reduced from 1.1rem */
+    z-index: 10;
+}
+.offcanvas{
+	z-index: 9999!important;
+}
+.input-group-custom .form-control,
+.input-group-custom .form-select {
+    padding-left: 38px;
+    height: 40px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(43,108,176,0.2);
+    background: rgba(255,255,255,0.9);
+    transition: all 0.3s;
+    font-size: 0.9rem;
+}
+
+.input-group-custom .form-control:focus,
+.input-group-custom .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(43,108,176,0.15);
+    background: white;
+}
+
+.form-control,
+.form-select {
+    height: 40px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(43,108,176,0.2);
+    background: rgba(255,255,255,0.9);
+    transition: all 0.3s;
+    font-size: 0.9rem;
+}
+.form-select.is-valid{
+	background-repeat: no-repeat!important;
+}
 @media ( max-width : 991.98px) {
 	.dropdown-menu.category-menu {
 		max-height: 90vh;

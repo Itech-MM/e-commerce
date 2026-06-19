@@ -157,7 +157,7 @@ public class ItemServiceImpl implements ItemService {
 		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
 		if (customer != null && !productIds.isEmpty()) {
 			try {
-				favMap = favouriteService.areFav(customer.getId(), productIds); // you need to implement this method
+				favMap = favouriteService.areFav(customer.getId(), productIds);
 			} catch (Exception e) {
 				log.error("Error fetching favourite status", e);
 			}
@@ -227,7 +227,6 @@ public class ItemServiceImpl implements ItemService {
 	public ItemDTO getItemById(Long id, Long shopId) throws Exception {
 		Item item = this.itemRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
-		item.setQuantity(getAvailableItemQuantityInShop(id, shopId));
 		return resolveImagePath(item);
 	}
 
@@ -255,7 +254,7 @@ public class ItemServiceImpl implements ItemService {
 			dto.getProductDTO().setFav(isFav != null && isFav);
 		}
 
-		dto.setQuantity(getAvailableItemQuantityInShop(dto.getId(), null));
+		/* dto.setQuantity(getAvailableItemQuantityInShop(dto.getId(), null)); */
 
 		return dto;
 	}
@@ -293,9 +292,24 @@ public class ItemServiceImpl implements ItemService {
 				return shopItem.get().getQuantity();
 			}
 		}
+		return 0;
+	}
 
-		Optional<Item> item = itemRepository.findById(itemId);
+	@Override
+	public ItemDTO getItemDetail(Long id, Long shopId) throws Exception {
+		Item item = this.itemRepository.findById(id)
+				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
+		
+		ItemDTO dto = resolveImagePath(item);
+		
+		dto.setQuantity(getAvailableItemQuantityInShop(id, shopId));
+		
+		return dto;
+	}
 
-		return item.isPresent() ? item.get().getQuantity() : 0;
+	@Override
+	public boolean isItemQuantityAvailable(Integer totalQuantity, Long itemId, Long shopId) {
+		
+		return getAvailableItemQuantityInShop(itemId, shopId) >= totalQuantity;
 	}
 }

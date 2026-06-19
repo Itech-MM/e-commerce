@@ -23,4 +23,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 	Optional<Product> findByCode(String code);
 
 	List<Product> findByCodeIn(Set<String> codes);
+	
+	long countByStatus(int status);
+
+    @Query(value = "SELECT pt.name FROM order_items oi JOIN items i ON oi.item_id = i.id JOIN products p ON i.product_id = p.id JOIN product_types pt ON p.product_type_id = pt.id GROUP BY pt.id, pt.name ORDER BY SUM(oi.quantity) DESC LIMIT 6", nativeQuery = true)
+    List<String> findTopSellingProductTypeLabels();
+
+    @Query(value = "SELECT SUM(oi.quantity) FROM order_items oi JOIN items i ON oi.item_id = i.id JOIN products p ON i.product_id = p.id JOIN product_types pt ON p.product_type_id = pt.id GROUP BY pt.id ORDER BY SUM(oi.quantity) DESC LIMIT 6", nativeQuery = true)
+    List<Long> findTopSellingProductTypeData();
 }

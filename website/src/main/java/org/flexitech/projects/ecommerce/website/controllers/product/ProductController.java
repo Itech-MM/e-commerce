@@ -90,7 +90,7 @@ public class ProductController {
 				ProductDTO product = this.productService.getProductById(id);
 				ItemDTO item = new ItemDTO();
 				if (CommonValidators.validLong(itemId)) {
-					item = this.itemService.getItemById(itemId, null);
+					item = this.itemService.getItemDetail(itemId, null);
 				}
 
 				List<ItemDTO> productItemList = this.itemService.getAllProductItem(id);
@@ -154,7 +154,7 @@ public class ProductController {
 	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId, @RequestParam(required = false) Long shopId) {
 
 		try {
-			ItemDTO item = this.itemService.getItemById(itemId, shopId);
+			ItemDTO item = this.itemService.getItemDetail(itemId, shopId);
 			if (!CommonValidators.isValidObject(item)) {
 				return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
 						null, "An error occurred", LocaleContextHolder.getLocale()));

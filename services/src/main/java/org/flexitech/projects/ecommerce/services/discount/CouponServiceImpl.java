@@ -284,36 +284,47 @@ public class CouponServiceImpl implements CouponService {
 
 	@Override
 	public void validateCoupon(String code, Long customerId) throws Exception {
-	    Coupon coupon = couponRepository.findByCode(code)
-	            .orElseThrow(() -> new InvalidCouponException("Invalid coupon code."));
+		Coupon coupon = couponRepository.findByCode(code)
+				.orElseThrow(() -> new InvalidCouponException("Invalid coupon code."));
 
-	    Date now = new Date();
+		Date now = new Date();
 
-	    if (!ActiveStatus.ACTIVE.getCode().equals(coupon.getStatus())) {
-	        throw new CouponExpiryException("Coupon is not active.");
-	    }
-	    if (now.before(coupon.getStartDate())) {
-	        throw new CouponNotStartException("Coupon not started yet.");
-	    }
-	    if (now.after(coupon.getEndDate())) {
-	        throw new CouponExpiryException("Coupon has expired.");
-	    }
+		if (!ActiveStatus.ACTIVE.getCode().equals(coupon.getStatus())) {
+			throw new CouponExpiryException("Coupon is not active.");
+		}
+		if (now.before(coupon.getStartDate())) {
+			throw new CouponNotStartException("Coupon not started yet.");
+		}
+		if (now.after(coupon.getEndDate())) {
+			throw new CouponExpiryException("Coupon has expired.");
+		}
 
-	    Integer typeCode = coupon.getType();
-	    if (CouponType.WELCOME.getCode().equals(typeCode)) {
-	        if (coupon.getCustomer() == null) {
-	            throw new InvalidCouponException("Invalid coupon (missing customer assignment).");
-	        }
-	        if (!coupon.getCustomer().getId().equals(customerId)) {
-	            throw new InvalidCouponException("This welcome coupon is not for the current user.");
-	        }
-	    } else if (CouponType.REFERRAL.getCode().equals(typeCode)) {
-	        if (coupon.getCustomer() == null) {
-	            throw new InvalidCouponException("Invalid coupon (missing referrer assignment).");
-	        }
-	        if (coupon.getCustomer().getId().equals(customerId)) {
-	            throw new InvalidCouponException("Referral coupon cannot be used by the referrer.");
-	        }
-	    }
+		Integer typeCode = coupon.getType();
+		if (CouponType.WELCOME.getCode().equals(typeCode)) {
+			if (coupon.getCustomer() == null) {
+				throw new InvalidCouponException("Invalid coupon (missing customer assignment).");
+			}
+			if (!coupon.getCustomer().getId().equals(customerId)) {
+				throw new InvalidCouponException("This welcome coupon is not for the current user.");
+			}
+		} else if (CouponType.REFERRAL.getCode().equals(typeCode)) {
+			if (coupon.getCustomer() == null) {
+				throw new InvalidCouponException("Invalid coupon (missing referrer assignment).");
+			}
+			if (coupon.getCustomer().getId().equals(customerId)) {
+				throw new InvalidCouponException("Referral coupon cannot be used by the referrer.");
+			}
+		}
+	}
+
+	@Override
+	public List<CouponDTO> getCouponsByCustomerId(Long customerId) {
+		if (!CommonValidators.validLong(customerId)) {
+			throw new RuntimeException("Invalid Customer ID provided.");
+		}
+
+		List<Coupon> coupons = couponRepository.findByCustomerId(customerId);
+
+		return coupons.stream().map(this::mapToDTO).collect(Collectors.toList());
 	}
 }

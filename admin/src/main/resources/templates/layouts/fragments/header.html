@@ -3,86 +3,80 @@
 	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 	<th:block th:fragment="header">
-		<header class="sticky-top">
-			<nav
-				class="navbar navbar-expand-lg navbar-light bg-white py-2 shadow-sm">
-				<div class="container-fluid">
-					<button class="btn btn-sm d-lg-none" id="sidebarToggle">
+		<header class="sticky-top main-header">
+			<nav class="navbar navbar-expand-lg py-0">
+				<div class="container-fluid px-3">
+					<button class="header-icon-btn d-lg-none me-2" id="sidebarToggle" type="button">
 						<i class="fas fa-bars"></i>
 					</button>
-					<a class="navbar-brand ms-2 ms-lg-0" href="/"> <i
-						class="fas fa-cube me-2"></i>E-commerce
+					
+					<a class="navbar-brand-modern d-lg-none" href="/">
+						<i class="fas fa-cube"></i>
+						<span>E-commerce</span>
 					</a>
-					<div class="d-flex align-items-center ms-auto">
-						<!-- Sound Toggle Button (new) -->
-						<button id="soundToggleBtn"
-							class="btn btn-sm btn-outline-secondary me-2"
-							title="Notification Sound">
+
+					<div class="d-flex align-items-center ms-auto gap-2">
+						<button id="soundToggleBtn" class="header-icon-btn" type="button" title="Notification Sound">
 							<i class="fas fa-volume-up"></i>
 						</button>
 
-						<!-- Notification Bell -->
-						<div class="dropdown me-3">
-							<button class="btn btn-light position-relative dropdown-toggle"
-								type="button" data-bs-toggle="dropdown" aria-expanded="false"
-								id="notificationDropdown">
-								<i class="fas fa-bell"></i> <span id="notificationBadge"
-									class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-									style="display: none;">0</span>
+						<div class="dropdown">
+							<button class="header-icon-btn position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+								<i class="fas fa-bell"></i>
+								<span id="notificationBadge" class="notification-badge-dot" style="display: none;"></span>
 							</button>
-							<ul class="dropdown-menu dropdown-menu-end p-0"
-								id="notificationList"
-								style="width: 350px; max-height: 450px; overflow-y: auto;">
-								<li class="dropdown-header bg-light py-2 border-bottom"><strong>Notifications</strong>
+							<ul class="dropdown-menu dropdown-menu-end modern-dropdown-menu p-0" id="notificationList" style="width: 360px; max-height: 480px; overflow-y: auto;">
+								<li class="dropdown-header-modern">
+									<span>Notifications</span>
 								</li>
 								<th:block th:if="${#lists.isEmpty(notifications)}">
-									<li id="noNotificationsItem"
-										class="dropdown-item text-center text-muted py-3">No new
-										notifications</li>
+									<li id="noNotificationsItem" class="dropdown-item-modern text-center text-muted py-4">
+										<i class="fas fa-inbox d-block mb-2 fs-4 text-neutral"></i>
+										No new notifications
+									</li>
 								</th:block>
 								<th:block th:each="n : ${notifications}">
-									<li class="dropdown-item py-2 border-bottom notification-item"
+									<li class="dropdown-item-modern notification-item"
 										th:classappend="${n.readStatus == 0 ? 'unread-notification' : ''}"
 										th:data-notificationid="${n.id}" th:data-targetid="${n.targetId}" th:data-ordercode="${n.refCode}">
-										<div class="d-flex align-items-start">
-											<div class="mt-1 flex-shrink-0">
-												<i th:class="${n.iconImage} + ' me-2'"></i>
+										<div class="d-flex gap-3">
+											<div class="notification-icon-wrapper flex-shrink-0">
+												<i th:class="${n.iconImage}"></i>
 											</div>
-											<div class="flex-grow-1 ms-2" style="min-width: 0;">
-												<div
-													class="d-flex justify-content-between align-items-center">
-													<strong th:text="${n.title}"></strong> <small
-														class="text-muted flex-shrink-0 ms-2"
-														th:text="${n.receivedDate}"></small>
+											<div class="flex-grow-1" style="min-width: 0;">
+												<div class="d-flex justify-content-between align-items-baseline mb-1">
+													<span class="notification-title" th:text="${n.title}"></span>
+													<span class="notification-time" th:text="${n.receivedDate}"></span>
 												</div>
-												<div class="small text-break" th:text="${n.description}"></div>
+												<p class="notification-desc mb-0 text-break" th:text="${n.description}"></p>
 											</div>
 										</div>
 									</li>
 								</th:block>
-								<li class="dropdown-footer text-center p-2 border-top"><a
-									th:href="@{/notifications}" class="small text-primary">View
-										all</a></li>
+								<!-- <li class="dropdown-footer-modern">
+									<a th:href="@{/notifications}">View all notifications</a>
+								</li> -->
 							</ul>
 						</div>
 
-						<!-- User Dropdown -->
 						<div class="dropdown">
-							<button
-								class="btn btn-light dropdown-toggle d-flex align-items-center"
-								type="button" data-bs-toggle="dropdown" aria-expanded="false">
-								<i class="fas fa-user-circle fa-lg me-2"></i> <span
-									sec:authentication="name">Admin User</span>
+							<button class="header-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+								<div class="user-avatar">
+									<i class="fas fa-user"></i>
+								</div>
+								<span class="user-name d-none d-sm-inline" sec:authentication="name">Admin User</span>
+								<i class="fas fa-chevron-down user-caret d-none d-sm-inline"></i>
 							</button>
-							<ul class="dropdown-menu dropdown-menu-end">
-								<li><a class="dropdown-item" th:href="@{/profile}"> <i
-										class="fas fa-user me-2"></i> My Profile
-								</a></li>
-								<li><hr class="dropdown-divider"></li>
+							<ul class="dropdown-menu dropdown-menu-end modern-dropdown-menu">
 								<li>
-									<form th:action="@{/logout}" method="post"
-										class="dropdown-item p-0">
-										<button type="submit" class="dropdown-item text-danger">
+									<a class="dropdown-item dropdown-item-modern py-2" th:href="@{/profile}">
+										<i class="fas fa-user-circle me-2 text-muted"></i> My Profile
+									</a>
+								</li>
+								<li><hr class="dropdown-divider my-1"></li>
+								<li>
+									<form th:action="@{/logout}" method="post" class="w-100">
+										<button type="submit" class="dropdown-item dropdown-item-modern text-danger py-2 w-100 border-0 bg-transparent text-start">
 											<i class="fas fa-sign-out-alt me-2"></i> Logout
 										</button>
 									</form>

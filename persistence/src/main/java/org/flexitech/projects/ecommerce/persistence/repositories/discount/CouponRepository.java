@@ -1,5 +1,9 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.discount;
 
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
 import org.flexitech.projects.ecommerce.persistence.entities.discount.Coupon;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -7,9 +11,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Date;
-import java.util.Optional;
 
 public interface CouponRepository extends JpaRepository<Coupon, Long>, JpaSpecificationExecutor<Coupon> {
 
@@ -30,4 +31,6 @@ public interface CouponRepository extends JpaRepository<Coupon, Long>, JpaSpecif
 			+ "AND c.startDate <= :currentDate " + "AND c.endDate >= :currentDate "
 			+ "AND (c.maxUses IS NULL OR c.usedCount < c.maxUses)")
 	boolean isCouponValid(@Param("code") String code, @Param("currentDate") Date currentDate);
+	
+	List<Coupon> findByCustomerId(Long customerId);
 }

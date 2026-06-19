@@ -23,4 +23,8 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
     boolean existsByCodeIgnoringId(@Param("code") String code, @Param("id") Long id);
 
 	Optional<Item> findByCode(String code);
+	
+	long countByQuantityLessThanEqual(int quantity);
+
+    List<Item> findTop5ByQuantityLessThanEqualOrderByQuantityAsc(int quantity);
 }

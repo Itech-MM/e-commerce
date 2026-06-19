@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
+<head>
+    <title>System Settings</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800">System Settings</h1>
+        <p class="text-muted mb-0">Manage application configuration parameters</p>
+    </div>
+
+    <!-- Settings Card -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sliders-h me-2 text-primary"></i> Configuration Parameters
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Code</th>
+                                <th>Description</th>
+                                <th width="40%">Value</th>
+                                <th>Updated By</th>
+                                <th>Updated Time</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="setting, stat : ${dto.settings}">
+                                <td>
+                                    <code th:text="${setting.code}"></code>
+                                    <input type="hidden" class="setting-id" th:value="${setting.id}" th:data-id="${setting.id}">
+                                </td>
+                                <td th:text="${setting.description}"></td>
+                                <td>
+                                    <!-- Editable: input field -->
+                                    <input type="text"
+                                           th:if="${setting.editableStatus == 1}"
+                                           class="form-control setting-value"
+                                           th:value="${setting.value}"
+                                           th:data-id="${setting.id}"
+                                           th:data-original="${setting.value}"
+                                           placeholder="Enter value">
+                                    <!-- Non-editable: plain text -->
+                                    <span th:if="${setting.editableStatus != 1}" th:text="${setting.value}" class="text-muted"></span>
+                                    <span th:if="${setting.editableStatus != 1}" class="ms-2 text-muted small">
+                                        <i class="fas fa-lock"></i> read-only
+                                    </span>
+                                </td>
+                                <td th:text="${setting.updatedByName}"></td>
+                                <td th:text="${setting.updatedTime}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-primary" id="saveSettingsBtn">
+                            <i class="fas fa-save me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            const batchUpdateUrl = /*[[@{settings/batch-update}]]*/ 'settings/batch-update';
+            const csrfToken = $('meta[name="_csrf"]').attr('content');
+            const csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+
+            $('#saveSettingsBtn').on('click', function() {
+                let settingsToUpdate = [];
+                let hasChanges = false;
+
+                $('.setting-value').each(function() {
+                    const $input = $(this);
+                    const originalValue = $input.data('original');
+                    const currentValue = $input.val();
+                    const settingId = $input.data('id');
+
+                    if (originalValue !== currentValue) {
+                        hasChanges = true;
+                        settingsToUpdate.push({
+                            id: settingId,
+                            value: currentValue
+                        });
+                    }
+                });
+
+                if (!hasChanges) {
+                    showToast('No changes to save', 'info');
+                    return;
+                }
+
+                const $btn = $(this);
+                const originalText = $btn.html();
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Saving...');
+
+                $.ajax({
+                    url: CONTEXT_PATH + batchUpdateUrl,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(settingsToUpdate),
+                    success: function(response) {
+                        showSuccess('Settings updated successfully!');
+                        setTimeout(function() {
+                            window.location.href = window.location.pathname + '?success=Settings+updated+successfully';
+                        }, 1000);
+                    },
+                    error: function(xhr) {
+                        let errorMsg = 'Update failed. Please try again.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        } else if (xhr.status === 400) {
+                            errorMsg = 'Invalid data submitted.';
+                        }
+                        showError(errorMsg);
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false).html(originalText);
+                    }
+                });
+            });
+
+        });
+        /*]]>*/
+    </script>
+</div>
+</body>
+</html>

@@ -20,4 +20,6 @@ public interface CouponService {
     void validateCoupon(String code, Long customerId) throws Exception;
     
     SearchResultDTO<CouponDTO> searchCoupon(CouponSearchDTO searchDTO);
+    
+    List<CouponDTO> getCouponsByCustomerId(Long customerId);
 }

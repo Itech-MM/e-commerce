@@ -56,10 +56,12 @@ public class ShopItemServiceImpl implements ShopItemService {
 
 		for (ShopItemDTO dto : dataList) {
 			ShopItem shopItem;
+			Integer oldQuantity = 0;
 
 			if (CommonValidators.validLong(dto.getId())) {
 				shopItem = repository.findById(dto.getId())
 						.orElseThrow(() -> new EntityNotFoundException("ShopItem not found: " + dto.getId()));
+				oldQuantity = shopItem.getQuantity();
 			} else {
 				Long itemId = dto.getItem() != null ? dto.getItem().getId() : null;
 				if (itemId == null) {
@@ -72,6 +74,8 @@ public class ShopItemServiceImpl implements ShopItemService {
 					shopItem = new ShopItem();
 					shopItem.setCreatedBy(authenticationService.getLoggedInUser());
 					shopItem.setCreatedTime(new Date());
+				} else {
+					oldQuantity = shopItem.getQuantity();
 				}
 			}
 
@@ -81,7 +85,26 @@ public class ShopItemServiceImpl implements ShopItemService {
 					.orElseThrow(() -> new EntityNotFoundException("Item not found: " + dto.getItem().getId()));
 			shopItem.setItem(item);
 
-			shopItem.setQuantity(dto.getQuantity() != null ? dto.getQuantity() : 0);
+			if (dto.getQuantity() == null) {
+				throw new Exception("Shop item quantity cannot be null!");
+			}
+			Integer newQuantity = dto.getQuantity();
+
+			int delta = newQuantity - oldQuantity;
+
+			if (delta > 0) {
+				if (item.getQuantity() < delta) {
+					throw new Exception("Insufficient item quantity from inventory. Required: " + delta
+							+ ", available: " + item.getQuantity());
+				}
+				item.setQuantity(item.getQuantity() - delta);
+			} else if (delta < 0) {
+				item.setQuantity(item.getQuantity() + (-delta));
+			}
+
+			itemRepository.save(item);
+
+			shopItem.setQuantity(newQuantity);
 			shopItem.setOriginalPrice(dto.getOriginalPrice());
 			shopItem.setSellPrice(dto.getSellPrice());
 			shopItem.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
@@ -121,6 +144,19 @@ public class ShopItemServiceImpl implements ShopItemService {
 
 	@Override
 	public void deleteShopItems(List<Long> ids) throws Exception {
+
+		for (Long id : ids) {
+			ShopItem item = this.repository.findById(id)
+					.orElseThrow(() -> new EntityNotFoundException("Shop item not found id: " + id));
+			Item it = itemRepository.findById(item.getItem().getId())
+					.orElseThrow(() -> new EntityNotFoundException("Item not found id: " + item.getItem().getId()));
+			log.debug("Item name: {}, id: {}, Quantity will be added because of shop item delete.", it.getName(),
+					it.getId());
+			it.setQuantity(it.getQuantity() + item.getQuantity());
+			log.debug("Item name: {}, id: {}, quantity: {}", it.getName(), it.getId(), it.getQuantity());
+			this.itemRepository.save(it);
+		}
+
 		repository.deleteAllByIdInBatch(ids);
 	}
 
@@ -145,6 +181,13 @@ public class ShopItemServiceImpl implements ShopItemService {
 	public void deleteShopItem(Long id) {
 		ShopItem item = this.repository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Shop item not found id: " + id));
+		Item it = itemRepository.findById(item.getItem().getId())
+				.orElseThrow(() -> new EntityNotFoundException("Item not found id: " + item.getItem().getId()));
+		log.debug("Item name: {}, id: {}, Quantity will be added because of shop item delete.", it.getName(),
+				it.getId());
+		it.setQuantity(it.getQuantity() + item.getQuantity());
+		log.debug("Item name: {}, id: {}, quantity: {}", it.getName(), it.getId(), it.getQuantity());
+		this.itemRepository.save(it);
 		this.repository.delete(item);
 	}
 
@@ -212,7 +255,7 @@ public class ShopItemServiceImpl implements ShopItemService {
 
 		return shops.stream().map(this::resolvedShopImagePath).collect(Collectors.toList());
 	}
-	
+
 	private ShopDTO resolvedShopImagePath(Shop b) {
 		ShopDTO bb = new ShopDTO(b);
 		bb.setLogo(imageUtils.getImageUrl(bb.getLogo()));
