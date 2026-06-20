@@ -49,7 +49,7 @@
 						th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
 						<i class="fas fa-envelope"></i> <input type="email"
 							class="form-control" th:field="*{email}"
-							th:placeholder="#{label.input.email}" required>
+							th:placeholder="#{label.input.email}">
 					</div>
 					<div class="error-feedback" th:if="${#fields.hasErrors('email')}"
 						th:errors="*{email}"></div>

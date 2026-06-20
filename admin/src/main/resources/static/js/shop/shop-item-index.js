@@ -177,45 +177,45 @@ function buildSearchPayload(page) {
 }
 
 function loadShopItems(page) {
-	if (isLoading) return;
-	if (currentRequest) currentRequest.abort();
+    if (isLoading) return;
+    if (currentRequest) currentRequest.abort();
 
-	isLoading = true;
-	showLoading(true);
+    isLoading = true;
+    showLoading(true);
 
-	const payload = buildSearchPayload(page);
-	currentRequest = $.ajax({
-		url: CONTEXT_PATH + 'shop/items/search',
-		type: 'POST',
-		contentType: 'application/json',
-		data: JSON.stringify(payload),
-		success: function(response) {
-			const items = response?.data?.results ?? [];
-			const pageNo = response?.data?.pageNo ?? (payload.pageNo || 1);
-			const totalPage = response?.data?.totalPage ?? 1;
-			const totalRecord = response?.data?.totalRecord ?? (items.length || 0);
-			console.log(pageNo)
-			renderTable(items, page, pageNo);
-			renderCount(items.length, totalRecord, pageNo, totalPage);
-			setupPagination(pageNo - 1, totalPage);
+    const payload = buildSearchPayload(page);
+    currentRequest = $.ajax({
+        url: CONTEXT_PATH + 'shop/items/search',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(payload),
+        success: function(response) {
+            const items = response?.data?.results ?? [];
+            const pageNo = response?.data?.pageNo ?? (payload.pageNo || 1);
+            const totalPage = response?.data?.totalPage ?? 1;
+            const totalRecord = response?.data?.totalRecord ?? (items.length || 0);
 
-			currentPage = (pageNo - 1);
-			totalPages = totalPage;
-			isLoading = false;
-			currentRequest = null;
-			showLoading(false);
-		},
-		error: function(xhr, status, err) {
-			if (status !== 'abort') {
-				const msg = xhr?.responseJSON?.message || err || 'Error loading shop items';
-				showError(msg);
-				$('#shopItemsTableBody').html(`<tr><td colspan="10" class="text-center text-danger py-4">${escapeHtml(msg)}</td></tr>`);
-			}
-			isLoading = false;
-			currentRequest = null;
-			showLoading(false);
-		}
-	});
+            renderTable(items, page, pageNo);
+            renderCount(items.length, totalRecord, pageNo, totalPage);
+            setupPagination(pageNo, totalPage);
+
+            currentPage = pageNo;
+            totalPages = totalPage;
+            isLoading = false;
+            currentRequest = null;
+            showLoading(false);
+        },
+        error: function(xhr, status, err) {
+            if (status !== 'abort') {
+                const msg = xhr?.responseJSON?.message || err || 'Error loading shop items';
+                showError(msg);
+                $('#shopItemsTableBody').html(`<tr><td colspan="10" class="text-center text-danger py-4">${escapeHtml(msg)}</td></tr>`);
+            }
+            isLoading = false;
+            currentRequest = null;
+            showLoading(false);
+        }
+    });
 }
 
 function renderTable(items, requestedPage, pageNoFromServer) {
