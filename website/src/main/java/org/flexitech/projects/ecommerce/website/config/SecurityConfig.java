@@ -1,19 +1,21 @@
 package org.flexitech.projects.ecommerce.website.config;
 
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
+import org.flexitech.projects.ecommerce.services.auth.Oauth2UserService;
+import org.flexitech.projects.ecommerce.website.filters.WebsiteRequestFilter;
+import org.flexitech.projects.ecommerce.website.handlers.OAuth2AuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
-import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,36 +26,46 @@ public class SecurityConfig {
 
 	private final CustomerAuthenticationService authenticationService;
 
+	private final Oauth2UserService oauth2UserService;
+
+	@Lazy
+	private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+
+	@Lazy
+	private final WebsiteRequestFilter requestFilter;
+
+	private final PasswordEncoder passwordEncoder;
+
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.csrf(CsrfConfigurer::disable)
-				.authorizeHttpRequests(authorize -> authorize.requestMatchers("/customer/**").authenticated()
+	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.csrf(cs -> cs.disable())
+				.authorizeHttpRequests(authz -> authz
 						.requestMatchers("/**", "/error", "/plugins/**", "/fonts/**", "/css/**", "/js/**", "/images/**",
 								"/ws/**", "/ws/info/**", "/realtime/**")
-						.permitAll().anyRequest().authenticated())
-				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber").defaultSuccessUrl("/")
+						.permitAll().requestMatchers("/complete-registration").authenticated().anyRequest()
+						.authenticated())
+				.oauth2Login(oauth2 -> oauth2.loginPage("/login")
+						.userInfoEndpoint(userInfo -> userInfo.userService(oauth2UserService))
+						.successHandler(oAuth2AuthenticationSuccessHandler).failureUrl("/login?error"))
+				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber").defaultSuccessUrl("/", true).failureUrl("/login?error")
 						.permitAll())
-				.logout(LogoutConfigurer::permitAll);
+				.logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
+				.addFilterBefore(requestFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
 	}
 
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+	AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
 			throws Exception {
 		return authenticationConfiguration.getAuthenticationManager();
 	}
 
 	@Bean
-	public AuthenticationProvider authenticationProvider() {
+	AuthenticationProvider authenticationProvider() {
 		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(authenticationService);
-		authenticationProvider.setPasswordEncoder(passwordEncoder());
+		authenticationProvider.setPasswordEncoder(passwordEncoder);
 		return authenticationProvider;
-	}
-
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
 	}
 
 }

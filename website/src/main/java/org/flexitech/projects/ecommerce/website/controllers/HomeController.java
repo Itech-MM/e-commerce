@@ -40,7 +40,7 @@ public class HomeController {
 	private final ProductCategoryService productCategoryService;
 	private final ShopService shopService;
 	
-	@GetMapping("/")
+	@GetMapping({"/", "/home"})
 	public String home(Model model) {
 		
 		try {

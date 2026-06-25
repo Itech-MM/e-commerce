@@ -1,66 +1,96 @@
 <!DOCTYPE html>
+
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      layout:decorate="~{layouts/base}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	layout:decorate="~{layouts/base}">
+
 <head>
-    <title th:text="#{header.login}">Login</title>
+<title th:text="#{header.login}">Login</title>
 </head>
+
 <body>
-    <div layout:fragment="content" class="container">
-        <div class="register-card">
-            <div class="brand-side">
-                <div class="brand-icon">
-                    <i class="fas fa-user-circle"></i>
-                </div>
-                <h2 class="title-text" th:text="#{label.login.welcome}">Welcome Back!</h2>
-                <p th:text="#{label.login.welcome_description}">Sign in to continue your shopping journey. Access your wishlist, cart, and personalized recommendations.</p>
-                <div style="margin-top: 1.5rem;">
-                    <i class="fas fa-arrow-right"
-                       style="font-size: 1.5rem; opacity: 0.7;"></i>
-                </div>
-            </div>
-            <!-- Form side -->
-            <div class="form-side">
-                <h2 class="form-title title-text" th:text="#{label.login.title}">Log in</h2>
-                <p class="form-subtitle" th:text="#{label.login.subtitle}">Enter your credentials to access your account</p>
 
-                <form method="post" th:action="@{/login}" id="loginForm"
-                      class="needs-validation" novalidate>
+	<div layout:fragment="content" class="container">
+		<div class="register-card">
 
-                    <!-- Error message -->
-                    <div th:if="${param.error != null}" class="alert alert-danger"
-                         th:text="#{label.login.error}">Invalid phone number or password.</div>
+			<div class="brand-side">
+				<div class="brand-icon">
+					<i class="fas fa-user-circle"></i>
+				</div>
+				<h2 class="title-text" th:text="#{label.login.welcome}">Welcome
+					Back!</h2>
+				<p th:text="#{label.login.welcome_description}">Sign in to
+					continue your shopping journey. Access your wishlist, cart, and
+					personalized recommendations.</p>
+				<div style="margin-top: 1.5rem;">
+					<i class="fas fa-arrow-right"
+						style="font-size: 1.5rem; opacity: 0.7;"></i>
+				</div>
+			</div>
 
-                    <div class="input-group-custom">
-                        <i class="fas fa-envelope"></i>
-                        <input type="text" class="form-control" name="phoneNumber"
-                               th:placeholder="#{label.input.phone_no}" placeholder="Phone number" required autofocus>
-                    </div>
+			<div class="form-side">
+				<h2 class="form-title title-text" th:text="#{label.login.title}">Log
+					in</h2>
+				<p class="form-subtitle" th:text="#{label.login.subtitle}">Enter
+					your credentials to access your account</p>
 
-                    <div class="input-group-custom">
-                        <i class="fas fa-lock"></i>
-                        <input type="password" class="form-control" name="password"
-                               th:placeholder="#{label.input.password}" placeholder="Password" required>
-                    </div>
+				<form method="post" th:action="@{/login}" id="loginForm"
+					class="needs-validation" novalidate>
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="terms-check">
-                            <input type="checkbox" id="rememberMe" name="remember-me" class="form-check-input">
-                            <label for="rememberMe" class="small" th:text="#{label.login.remember}">Remember me</label>
-                        </div>
-                        <a href="#" class="small text-primary text-decoration-none" th:text="#{label.login.forgot}">Forgot password?</a>
-                    </div>
+					<div th:if="${param.error != null}" class="alert alert-danger"
+						th:text="#{label.login.error}">Invalid phone number or
+						password.</div>
 
-                    <button type="submit" class="btn-register" th:text="#{label.login.signin}">Sign In</button>
+					<div class="input-group-custom">
+						<i class="fas fa-phone"></i> <input type="text"
+							class="form-control" name="phoneNumber"
+							th:placeholder="#{label.input.phone_no}"
+							placeholder="Phone number" required autofocus>
+					</div>
 
-                    <div class="login-link mt-3">
-                        <span th:text="#{label.login.no_account}">Don't have an account?</span>
-                        <a th:href="@{/register}" th:text="#{label.login.register_link}">Register</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+					<div class="input-group-custom">
+						<i class="fas fa-lock"></i> <input type="password"
+							class="form-control" name="password"
+							th:placeholder="#{label.input.password}" placeholder="Password"
+							required>
+					</div>
+
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<div class="terms-check">
+							<input type="checkbox" id="rememberMe" name="remember-me"
+								class="form-check-input"> <label for="rememberMe"
+								class="small" th:text="#{label.login.remember}">Remember
+								me</label>
+						</div>
+						<a href="#" class="small text-primary text-decoration-none"
+							th:text="#{label.login.forgot}">Forgot password?</a>
+					</div>
+
+					<button type="submit" class="btn-register"
+						th:text="#{label.login.signin}">Sign In</button>
+
+					<div class="login-link mt-3">
+						<span th:text="#{label.login.no_account}">Don't have an
+							account?</span> <a th:href="@{/register}"
+							th:text="#{label.login.register_link}">Register</a>
+					</div>
+				</form>
+
+				<div class="divider-or">
+					<span class="text-muted opacity-50 px-1" th:text="#{header.or}">or</span>
+				</div>
+
+				<div class="google-circle-wrapper">
+					<a th:href="@{/oauth2/authorization/google}"
+						class="btn-google-circle"> <i class="fab fa-google"></i>
+					</a>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+
 </body>
 </html>

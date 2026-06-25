@@ -27,8 +27,8 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(CsrfConfigurer::disable)
 				.authorizeHttpRequests(
-						authorize -> authorize.requestMatchers("/login", "/error", "/plugins/**", "/css/**", "/js/**",
-								"/images/**", "/ws/**", "/ws/info/**", "/realtime/**").permitAll().anyRequest().authenticated())
+						authorize -> authorize.requestMatchers("/**", "/plugins/**", "/css/**", "/js/**",
+								"/images/**", "/ws/**", "/ws/info/**", "/realtime/**").permitAll().requestMatchers("/customer/**").authenticated())
 				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber").defaultSuccessUrl("/")
 						.permitAll())
 				.logout(LogoutConfigurer::permitAll);

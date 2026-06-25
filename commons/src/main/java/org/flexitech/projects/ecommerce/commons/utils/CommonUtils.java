@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -103,6 +105,22 @@ public class CommonUtils {
 
         return errors;
     }
+	
+	public static Map<String, String> getErrors(BindingResult bindingResult, MessageSource messageSource) {
+	    Map<String, String> errors = new HashMap<>();
+
+	    for (FieldError error : bindingResult.getFieldErrors()) {
+	        String message = messageSource.getMessage(error, LocaleContextHolder.getLocale());
+	        errors.put(error.getField(), message);
+	    }
+
+	    for (ObjectError error : bindingResult.getGlobalErrors()) {
+	        String message = messageSource.getMessage(error, LocaleContextHolder.getLocale());
+	        errors.put(error.getObjectName(), message);
+	    }
+
+	    return errors;
+	}
 	
 	public static ResponseEntity<Map<String, Object>> buildSuccessResponse(String message, Object data) {
 		Map<String, Object> response = new HashMap<>();

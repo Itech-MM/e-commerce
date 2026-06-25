@@ -36,6 +36,12 @@ public class Customer extends BasedEntity implements UserDetails{
 	private Date dob;
 	private Integer status;
 	
+	@Column(name = "external_auth_provider")
+	private String externalAuthProvider;
+	
+	@Column(name = "external_auth_id")
+	private String externalAuthId;
+	
 	
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {

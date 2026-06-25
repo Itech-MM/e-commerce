@@ -1,5 +1,7 @@
 package org.flexitech.projects.ecommerce.services.customer;
 
+import java.util.Optional;
+
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerSearchDTO;
@@ -11,4 +13,5 @@ public interface CustomerService {
 	void validateCustomerDTO(CustomerDTO customerDTO, BindingResult bindingResult);
 	CustomerDTO manageCustomer(CustomerDTO dto) throws Exception;
 	CustomerDTO registerCustomer(CustomerDTO dto) throws Exception;
+	Optional<CustomerDTO> findByEmail(String email);
 }

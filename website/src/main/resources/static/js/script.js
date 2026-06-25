@@ -1,35 +1,98 @@
 $(() => {
 
-	var $togglerIcon = $('.navbar-toggler i');
-	var $collapse = $('#navbarMain');
+    var $togglerIcon = $('.navbar-toggler i');
+    var $collapse = $('#navbarMain');
 
-	function updateIcon(isOpen) {
-		if (isOpen) {
-			$togglerIcon.removeClass('fa-bars').addClass('fa-times rotated');
-		} else {
-			$togglerIcon.removeClass('fa-times rotated').addClass('fa-bars');
-		}
-	}
+    function updateIcon(isOpen) {
+        if (isOpen) {
+            $togglerIcon.removeClass('fa-bars').addClass('fa-times rotated');
+        } else {
+            $togglerIcon.removeClass('fa-times rotated').addClass('fa-bars');
+        }
+    }
 
-	if ($collapse.hasClass('show')) {
-		updateIcon(true);
-	}
+    if ($collapse.hasClass('show')) {
+        updateIcon(true);
+    }
 
-	$collapse.on('show.bs.collapse', function() {
-		updateIcon(true);
-	});
+    $collapse.on('show.bs.collapse', function() {
+        updateIcon(true);
+    });
 
-	$collapse.on('hide.bs.collapse', function() {
-		updateIcon(false);
-	});
+    $collapse.on('hide.bs.collapse', function() {
+        updateIcon(false);
+    });
 
 
-	$("img").on("error", function() {
-		$(this).attr("src", CONTEXT_PATH + "images/product-default-img.png");
-		$(this).off("error");
-	});
-	$('img[src=""]').attr('src', CONTEXT_PATH + "images/product-default-img.png");
+    $("img").on("error", function() {
+        $(this).attr("src", CONTEXT_PATH + "images/product-default-img.png");
+        $(this).off("error");
+    });
+    $('img[src=""]').attr('src', CONTEXT_PATH + "images/product-default-img.png");
+
+
+    const $searchInput = $('#searchInput');
+    const $resultsContainer = $('#autocompleteResults');
+
+    if (!$searchInput.length || !$resultsContainer.length) {
+        return;
+    }
+
+    const performSearch = debounce(function() {
+        const query = $(this).val().trim();
+
+        if (query.length < 2) {
+            $resultsContainer.hide();
+            return;
+        }
+
+        $.ajax({
+            url: CONTEXT_PATH + 'product/search',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ name: query, pageNo: 1 }),
+            success: function(res) {
+                $resultsContainer.empty();
+
+                if (res && res.success && res.data && res.data.length > 0) {
+                    res.data.forEach(product => {
+                        const productName = product.nameMm && LANGUAGE == 'mm' ? product.nameMm : product.name;
+
+                        $('<a>', {
+                            class: 'dropdown-item py-2 border-bottom px-3 d-flex align-items-center text-decoration-none transition-all',
+                            href: CONTEXT_PATH + 'product/detail?id=' + product.id,
+                            html: `<span class="fw-medium text-dark">${productName}</span>`
+                        }).appendTo($resultsContainer);
+                    });
+                    $resultsContainer.show();
+                } else {
+                    $resultsContainer.hide();
+                }
+            },
+            error: function() {
+                $resultsContainer.hide();
+            }
+        });
+    }, 300);
+
+    $searchInput.on('input', performSearch);
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('#searchInput, #autocompleteResults').length) {
+            $resultsContainer.hide();
+        }
+    });
+
+
 })
+
+function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
 
 /**
  * Global Toast Message System
@@ -42,40 +105,40 @@ $(() => {
 
 // Toast configuration
 const ToastConfig = {
-	success: {
-		icon: 'fas fa-check-circle',
-		bgClass: 'bg-success',
-		delay: 5000
-	},
-	error: {
-		icon: 'fas fa-exclamation-circle',
-		bgClass: 'bg-danger',
-		delay: 7000
-	},
-	danger: {
-		icon: 'fas fa-exclamation-circle',
-		bgClass: 'bg-danger',
-		delay: 7000
-	},
-	info: {
-		icon: 'fas fa-info-circle',
-		bgClass: 'bg-info',
-		delay: 4000
-	},
-	warning: {
-		icon: 'fas fa-exclamation-triangle',
-		bgClass: 'bg-warning',
-		delay: 6000
-	}
+    success: {
+        icon: 'fas fa-check-circle',
+        bgClass: 'bg-success',
+        delay: 5000
+    },
+    error: {
+        icon: 'fas fa-exclamation-circle',
+        bgClass: 'bg-danger',
+        delay: 7000
+    },
+    danger: {
+        icon: 'fas fa-exclamation-circle',
+        bgClass: 'bg-danger',
+        delay: 7000
+    },
+    info: {
+        icon: 'fas fa-info-circle',
+        bgClass: 'bg-info',
+        delay: 4000
+    },
+    warning: {
+        icon: 'fas fa-exclamation-triangle',
+        bgClass: 'bg-warning',
+        delay: 6000
+    }
 };
 
 // Global toast function
 function showToast(message, type = 'info') {
-	const config = ToastConfig[type] || ToastConfig.info;
+    const config = ToastConfig[type] || ToastConfig.info;
 
-	// Create toast element
-	const toastId = 'toast-' + Date.now();
-	const toastHtml = `
+    // Create toast element
+    const toastId = 'toast-' + Date.now();
+    const toastHtml = `
         <div id="${toastId}" class="toast align-items-center text-white ${config.bgClass} border-0" 
              role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
@@ -89,49 +152,49 @@ function showToast(message, type = 'info') {
         </div>
     `;
 
-	// Get or create toast container
-	let toastContainer = document.getElementById('dynamicToastContainer');
-	if (!toastContainer) {
-		toastContainer = document.createElement('div');
-		toastContainer.id = 'dynamicToastContainer';
-		toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
-		toastContainer.style.zIndex = '1100';
-		document.body.appendChild(toastContainer);
-	}
+    // Get or create toast container
+    let toastContainer = document.getElementById('dynamicToastContainer');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'dynamicToastContainer';
+        toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+        toastContainer.style.zIndex = '1100';
+        document.body.appendChild(toastContainer);
+    }
 
-	// Add toast to container
-	toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+    // Add toast to container
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
 
-	// Initialize and show toast
-	const toastElement = document.getElementById(toastId);
-	const toast = new bootstrap.Toast(toastElement, {
-		delay: config.delay,
-		autohide: true
-	});
+    // Initialize and show toast
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, {
+        delay: config.delay,
+        autohide: true
+    });
 
-	// Remove element from DOM after hide
-	toastElement.addEventListener('hidden.bs.toast', function() {
-		this.remove();
-	});
+    // Remove element from DOM after hide
+    toastElement.addEventListener('hidden.bs.toast', function() {
+        this.remove();
+    });
 
-	toast.show();
+    toast.show();
 }
 
 // Alternative shorter functions for common types
 function showSuccess(message) {
-	showToast(message, 'success');
+    showToast(message, 'success');
 }
 
 function showError(message) {
-	showToast(message, 'error');
+    showToast(message, 'error');
 }
 
 function showInfo(message) {
-	showToast(message, 'info');
+    showToast(message, 'info');
 }
 
 function showWarning(message) {
-	showToast(message, 'warning');
+    showToast(message, 'warning');
 }
 
 // Make functions globally available

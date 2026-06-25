@@ -1,9 +1,11 @@
 package org.flexitech.projects.ecommerce.services.auth;
 
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
+import org.flexitech.projects.ecommerce.dto.auth.Oauth2UserDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -46,15 +48,29 @@ public class CustomerAuthenticationService implements UserDetailsService {
 	}
 
 	public CustomerDTO getLoggedCustomer() {
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (!authentication.isAuthenticated()) {
-			log.error("User is not logged in!");
-			return null;
-		}
-		if (authentication.getPrincipal() instanceof Customer authUser) {
-			return resolvedImagePath(authUser);
-		}
-		return null;
+	    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+	    
+	    if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+	        log.error("User is not logged in!");
+	        return null;
+	    }
+
+	    Object principal = authentication.getPrincipal();
+
+	    if (principal instanceof Customer authUser) {
+	        return resolvedImagePath(authUser);
+	    }
+
+	    if (principal instanceof Oauth2UserDTO oauthUser) {
+	        Long customerId = oauthUser.getUserId(); 
+	        
+	        return customerRepository.findById(customerId)
+	                .map(customer -> resolvedImagePath(customer))
+	                .orElse(null);
+	    }
+
+	    log.error("Unknown principal type: {}", principal.getClass().getName());
+	    return null;
 	}
 
 	public Long getCurrentCustomerId() {

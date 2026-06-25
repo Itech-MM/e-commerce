@@ -34,6 +34,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -191,4 +193,14 @@ public class ProductController {
 		return BaseResponse.success(itemService.getAvailableItemQuantityInShop(itemId, shopId), "", HttpStatus.OK.value());
 	}
 
+	@PostMapping("/search")
+	@ResponseBody
+	public BaseResponse<List<ProductDTO>> searchProduct(@RequestBody ProductSearchDTO searchDTO){
+		try {
+			return BaseResponse.success(productService.searchProduct(searchDTO).getResults(), "Search product success!", HttpStatus.OK.value());
+		} catch (Exception e) {
+			return BaseResponse.fail(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR.value(), null);
+		}
+	}
+	
 }

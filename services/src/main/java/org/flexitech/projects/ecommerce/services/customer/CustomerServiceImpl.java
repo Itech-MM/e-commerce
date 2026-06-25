@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
@@ -115,8 +116,6 @@ public class CustomerServiceImpl implements CustomerService {
 		User user = authenticationService.getLoggedInUser();
 		Date current = new Date();
 
-		boolean newCustomer = false;
-		
 		if (CommonValidators.validLong(dto.getId())) {
 			customer = customerRepository.findById(dto.getId())
 					.orElseThrow(() -> new Exception("Customer doesn't exist with id: " + dto.getId()));
@@ -126,7 +125,6 @@ public class CustomerServiceImpl implements CustomerService {
 			customer = new Customer();
 			customer.setCreatedBy(user);
 			customer.setCreatedTime(current);
-			newCustomer = true;
 		}
 
 		customer.setName(dto.getName());
@@ -147,92 +145,116 @@ public class CustomerServiceImpl implements CustomerService {
 			savedCustomer.setProfileImage(imagePath);
 			savedCustomer = this.customerRepository.save(savedCustomer);
 		}
-		
-		if(newCustomer) {
+
+		if (dto.isAllowanceApply())
 			newCustomerAllwance(savedCustomer);
-		}
 		
 		return resolvedImagePath(savedCustomer);
 	}
-	
-	
-	
+
 	@Override
 	public CustomerDTO registerCustomer(CustomerDTO dto) throws Exception {
-	    Customer customer = new Customer();
-	    customer.setCreatedTime(new Date());
-	    customer.setName(dto.getName());
-	    customer.setPhoneNo(dto.getPhoneNo());
-	    customer.setEmail(dto.getEmail());
-	    if (CommonValidators.validString(dto.getPassword())) {
-	        customer.setPassword(passwordEncoder.encode(dto.getPassword()));
-	    }
-	    customer.setDob(dto.getDob());
-	    customer.setStatus(ActiveStatus.ACTIVE.getCode());
+		Customer customer = new Customer();
+		customer.setCreatedTime(new Date());
+		customer.setName(dto.getName());
+		customer.setPhoneNo(dto.getPhoneNo());
+		customer.setEmail(dto.getEmail());
+		if (CommonValidators.validString(dto.getPassword())) {
+			customer.setPassword(passwordEncoder.encode(dto.getPassword()));
+		}
+		customer.setDob(dto.getDob());
+		customer.setStatus(ActiveStatus.ACTIVE.getCode());
+		
+		customer.setExternalAuthId(dto.getExternalAuthId());
+		customer.setExternalAuthProvider(dto.getExternalAuthProvider());
+		Customer savedCustomer = customerRepository.save(customer);
 
-	    Customer savedCustomer = customerRepository.save(customer);
+		if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
+			String imagePath = imageUtils.uploadImage(dto.getCustomerImageFile(), "customer", savedCustomer.getId());
+			savedCustomer.setProfileImage(imagePath);
+			savedCustomer = customerRepository.save(savedCustomer);
+		} else if (dto.getOauthProfileImageUrl() != null && !dto.getOauthProfileImageUrl().isEmpty()) {
+			try {
+				String imagePath = imageUtils.uploadImageFromUrl(dto.getOauthProfileImageUrl(), "customer",
+						savedCustomer.getId());
+				savedCustomer.setProfileImage(imagePath);
+				savedCustomer = customerRepository.save(savedCustomer);
+			} catch (Exception e) {
+				log.warn("Failed to upload OAuth image", e);
+			}
+		}
 
-	    if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
-	        String imagePath = imageUtils.uploadImage(dto.getCustomerImageFile(), "customer", savedCustomer.getId());
-	        savedCustomer.setProfileImage(imagePath);
-	        savedCustomer = customerRepository.save(savedCustomer);
-	    }
-
-	    return resolvedImagePath(savedCustomer);
+		if (dto.isAllowanceApply())
+			newCustomerAllwance(savedCustomer);
+		return resolvedImagePath(savedCustomer);
 	}
-	
+
 	private void newCustomerAllwance(Customer customer) {
-	    
-	    SystemSettingDTO welcomeCouponSetting = systemSettingService.getByCode(SystemSettingConstants.USE_WELCOME_COUPON);
-	    
-	    if (welcomeCouponSetting != null) {
-	        Integer use = Integer.parseInt(CommonUtils.getDefaultValue(welcomeCouponSetting.getValue(), "0"));
-	        if (use.equals(1)) {
-	            
-	            SystemSettingDTO limitSetting = systemSettingService.getByCode(SystemSettingConstants.WELCOME_COUPON_USE_LIMIT);
-	            SystemSettingDTO expSetting = systemSettingService.getByCode(SystemSettingConstants.WELCOME_COUPON_EXPIRATION_IN_DAY);
-	            
-	            SystemSettingDTO discountTypeSetting = systemSettingService.getByCode("WELCOME_COUPON_DISCOUNT_TYPE");
-	            SystemSettingDTO discountValueSetting = systemSettingService.getByCode("WELCOME_COUPON_DISCOUNT_VALUE");
 
-	            int maxUses = Integer.parseInt(CommonUtils.getDefaultValue(limitSetting != null ? limitSetting.getValue() : null, "1"));
-	            int expDays = Integer.parseInt(CommonUtils.getDefaultValue(expSetting != null ? expSetting.getValue() : null, "30"));
-	            
-	            int discountType = Integer.parseInt(CommonUtils.getDefaultValue(discountTypeSetting != null ? discountTypeSetting.getValue() : null, String.valueOf(DiscountType.FIXED_AMOUNT.getCode())));
-	            BigDecimal discountValue = new BigDecimal(CommonUtils.getDefaultValue(discountValueSetting != null ? discountValueSetting.getValue() : null, "10.00"));
+		SystemSettingDTO welcomeCouponSetting = systemSettingService
+				.getByCode(SystemSettingConstants.USE_WELCOME_COUPON);
 
-	            Date startDate = new Date();
-	            Calendar calendar = Calendar.getInstance();
-	            calendar.setTime(startDate);
-	            calendar.add(Calendar.DAY_OF_MONTH, expDays);
-	            Date endDate = calendar.getTime();
+		if (welcomeCouponSetting != null) {
+			Integer use = Integer.parseInt(CommonUtils.getDefaultValue(welcomeCouponSetting.getValue(), "0"));
+			if (use.equals(1)) {
 
-	            CouponDTO couponDTO = new CouponDTO();
-	            couponDTO.setName("Welcome Coupon - " + customer.getName());
-	            couponDTO.setDescription("Exclusive welcome gift for new registration.");
-	            couponDTO.setType(CouponType.WELCOME.getCode());
-	            couponDTO.setCustomerId(customer.getId());
-	            
-	            couponDTO.setStartDateDesc(DateUtils.dateToString(startDate, CommonConstants.STANDARD_DB_DATE_FORMAT));
-	            couponDTO.setEndDateDesc(DateUtils.dateToString(endDate, CommonConstants.STANDARD_DB_DATE_FORMAT));
-	            
-	            couponDTO.setStatus(ActiveStatus.ACTIVE.getCode()); 
-	            couponDTO.setMaxUses(maxUses);
-	            couponDTO.setMaxUsesByCustomer(maxUses);
-	            couponDTO.setUsedCount(0);
-	            
-	            couponDTO.setDiscountType(discountType);
-	            couponDTO.setDiscountValue(discountValue);
+				SystemSettingDTO limitSetting = systemSettingService
+						.getByCode(SystemSettingConstants.WELCOME_COUPON_USE_LIMIT);
+				SystemSettingDTO expSetting = systemSettingService
+						.getByCode(SystemSettingConstants.WELCOME_COUPON_EXPIRATION_IN_DAY);
 
-	            try {
-	                couponService.createCoupon(couponDTO);
-	                log.info("Successfully generated welcome coupon for Customer ID: {}", customer.getId());
-	            } catch (Exception e) {
-	                log.error("Failed to create welcome coupon for customer {}: {}", customer.getId(), e.getMessage());
-	                throw new RuntimeException("Could not assign welcome coupon", e);
-	            }
-	        }
-	    }
+				SystemSettingDTO discountTypeSetting = systemSettingService.getByCode("WELCOME_COUPON_DISCOUNT_TYPE");
+				SystemSettingDTO discountValueSetting = systemSettingService.getByCode("WELCOME_COUPON_DISCOUNT_VALUE");
+
+				int maxUses = Integer.parseInt(
+						CommonUtils.getDefaultValue(limitSetting != null ? limitSetting.getValue() : null, "1"));
+				int expDays = Integer
+						.parseInt(CommonUtils.getDefaultValue(expSetting != null ? expSetting.getValue() : null, "30"));
+
+				int discountType = Integer.parseInt(
+						CommonUtils.getDefaultValue(discountTypeSetting != null ? discountTypeSetting.getValue() : null,
+								String.valueOf(DiscountType.FIXED_AMOUNT.getCode())));
+				BigDecimal discountValue = new BigDecimal(CommonUtils.getDefaultValue(
+						discountValueSetting != null ? discountValueSetting.getValue() : null, "10.00"));
+
+				Date startDate = new Date();
+				Calendar calendar = Calendar.getInstance();
+				calendar.setTime(startDate);
+				calendar.add(Calendar.DAY_OF_MONTH, expDays);
+				Date endDate = calendar.getTime();
+
+				CouponDTO couponDTO = new CouponDTO();
+				couponDTO.setName("Welcome Coupon - " + customer.getName());
+				couponDTO.setDescription("Exclusive welcome gift for new registration.");
+				couponDTO.setType(CouponType.WELCOME.getCode());
+				couponDTO.setCustomerId(customer.getId());
+
+				couponDTO.setStartDateDesc(DateUtils.dateToString(startDate, CommonConstants.STANDARD_DB_DATE_FORMAT));
+				couponDTO.setEndDateDesc(DateUtils.dateToString(endDate, CommonConstants.STANDARD_DB_DATE_FORMAT));
+
+				couponDTO.setStatus(ActiveStatus.ACTIVE.getCode());
+				couponDTO.setMaxUses(maxUses);
+				couponDTO.setMaxUsesByCustomer(maxUses);
+				couponDTO.setUsedCount(0);
+
+				couponDTO.setDiscountType(discountType);
+				couponDTO.setDiscountValue(discountValue);
+
+				try {
+					couponService.createCoupon(couponDTO);
+					log.info("Successfully generated welcome coupon for Customer ID: {}", customer.getId());
+				} catch (Exception e) {
+					log.error("Failed to create welcome coupon for customer {}: {}", customer.getId(), e.getMessage());
+					throw new RuntimeException("Could not assign welcome coupon", e);
+				}
+			}
+		}
 	}
-	
+
+	@Override
+	public Optional<CustomerDTO> findByEmail(String email) {
+	    Customer customer = customerRepository.findByEmail(email).orElse(null);
+	    return Optional.ofNullable(customer).map(CustomerDTO::new);
+	}
+
 }

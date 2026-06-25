@@ -33,6 +33,14 @@ public class CustomerDTO extends CommonDTO {
 	private Date dob;
 	private Integer status;
     private MultipartFile customerImageFile;
+    
+	private String externalAuthProvider;
+	
+	private String externalAuthId;
+	
+	private String oauthProfileImageUrl;
+	
+	private boolean allowanceApply = false;
 
 	public CustomerDTO(Customer c) {
 		super(c);
@@ -43,6 +51,8 @@ public class CustomerDTO extends CommonDTO {
 		this.password = c.getPassword();
 		this.dob = c.getDob();
 		this.status = c.getStatus();
+		this.externalAuthId = c.getExternalAuthId();
+		this.externalAuthProvider = c.getExternalAuthProvider();
 	}
 
 }

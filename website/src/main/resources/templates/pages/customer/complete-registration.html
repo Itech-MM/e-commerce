@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Registration</title>
+<link rel="icon" th:href="@{/images/logo/ecommerce-logo.ico}" type="image/x-icon">
+<link rel="stylesheet" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/plugins/fontawesome/css/all.min.css}">
+<link rel="stylesheet" th:href="@{/css/root.css}">
+<link rel="stylesheet" th:href="@{/css/complete-registration.css}">
+</head>
+<body>
+<div class="register-wrapper">
+    <div class="wizard-container">
+        <div class="text-center mb-5 text-dark position-relative z-1">
+            <img alt="shop" th:src="${shop.logo}" width="80" class="mb-3 rounded-circle shadow-sm">
+            <h2 class="display-6 fw-bold mb-2" th:text="#{label.register.welcome}">Welcome Back!</h2>
+            <p class="opacity-75" th:text="#{label.register.welcome_description}">Complete your profile to continue.</p>
+        </div>
+
+        <div class="progress-indicator mb-5 position-relative z-1">
+            <div class="progress-line"></div>
+            <div class="step-circle active" data-step="1"><i class="fas fa-address-book"></i></div>
+            <div class="step-circle" data-step="2"><i class="fas fa-user"></i></div>
+            <div class="step-circle" data-step="3"><i class="fas fa-camera"></i></div>
+        </div>
+        <input type="hidden" id="context-path" th:value="@{/}">
+
+        <form method="post" th:action="@{/complete-registration}" th:object="${customer}" enctype="multipart/form-data" id="completeForm" novalidate class="position-relative z-1 needs-validation">
+            <div th:if="${errorMsg != null or #fields.hasGlobalErrors()}" class="alert alert-danger shadow-sm rounded-4 text-center">
+                <span th:if="${errorMsg}" th:text="${errorMsg}"></span>
+                <span th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+            </div>
+            <div th:if="${success}" class="alert alert-success shadow-sm rounded-4 text-center" th:text="${success}"></div>
+
+            <div class="step-content active" id="step-1">
+                <h4 class="mb-4 fw-semibold text-center text-dark">Contact Details</h4>
+                <div class="input-group-custom mb-4 position-relative">
+                    <span class="input-icon position-absolute"><i class="fas fa-envelope text-primary"></i></span>
+                    <input type="email" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{email}" readonly>
+                </div>
+                <div class="input-group-custom mb-4 position-relative">
+                    <span class="input-icon position-absolute"><i class="fas fa-phone-alt text-primary"></i></span>
+                    <input type="tel" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{phoneNo}" th:placeholder="#{label.input.phone_no}" required th:classappend="${#fields.hasErrors('phoneNo')} ? 'is-invalid'">
+                    <div class="invalid-feedback ms-3" ></div>
+                </div>
+            </div>
+
+            <div class="step-content" id="step-2">
+                <h4 class="mb-4 fw-semibold text-center text-dark">Personal Information</h4>
+                <div class="input-group-custom mb-4 position-relative">
+                    <span class="input-icon position-absolute"><i class="fas fa-user text-primary"></i></span>
+                    <input type="text" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{name}" th:placeholder="#{label.input.full_name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <div class="invalid-feedback ms-3" th:errors="*{name}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold ms-3" th:text="#{label.input.dob}">Date of Birth</label>
+                    <div class="row g-2 dob-selects">
+                        <div class="col-4">
+                            <select name="dobDay" id="dobDay" class="form-select form-select-lg rounded-pill glass-input">
+                                <option value="" th:text="#{label.input.dob_day}">Day</option>
+                                <option th:each="i : ${#numbers.sequence(1,31)}" th:value="${i}" th:text="${i}" th:selected="${customer.dob != null and #dates.day(customer.dob) == i}"></option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select name="dobMonth" id="dobMonth" class="form-select form-select-lg rounded-pill glass-input">
+                                <option value="" th:text="#{label.input.dob_month}">Month</option>
+                                <option value="1" th:text="#{month.jan}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 1}">Jan</option>
+                                <option value="2" th:text="#{month.feb}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 2}">Feb</option>
+                                <option value="3" th:text="#{month.mar}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 3}">Mar</option>
+                                <option value="4" th:text="#{month.apr}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 4}">Apr</option>
+                                <option value="5" th:text="#{month.may}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 5}">May</option>
+                                <option value="6" th:text="#{month.jun}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 6}">Jun</option>
+                                <option value="7" th:text="#{month.jul}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 7}">Jul</option>
+                                <option value="8" th:text="#{month.aug}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 8}">Aug</option>
+                                <option value="9" th:text="#{month.sep}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 9}">Sep</option>
+                                <option value="10" th:text="#{month.oct}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 10}">Oct</option>
+                                <option value="11" th:text="#{month.nov}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 11}">Nov</option>
+                                <option value="12" th:text="#{month.dec}" th:selected="${customer.dob != null and #dates.month(customer.dob) == 12}">Dec</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select name="dobYear" id="dobYear" class="form-select form-select-lg rounded-pill glass-input">
+                                <option value="" th:text="#{label.input.dob_year}">Year</option>
+                                <option th:each="i : ${#numbers.sequence(1900, 2025)}" th:value="${i}" th:text="${i}" th:selected="${customer.dob != null and #dates.year(customer.dob) == i}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="hidden" th:field="*{dob}" id="dobHidden" />
+                    <div class="invalid-feedback d-block ms-3"></div>
+                </div>
+            </div>
+
+            <div class="step-content" id="step-3">
+                <h4 class="mb-4 fw-semibold text-center text-dark">Profile Picture</h4>
+                <div class="img-container mb-4">
+                    <div class="profile-upload-area rounded-4 p-4 text-center cursor-pointer glass-input" onclick="document.getElementById('profileImage').click();">
+                        <i class="fas fa-cloud-upload-alt fs-1 text-primary mb-2"></i>
+                        <p class="mb-0 fw-semibold text-dark">Upload Avatar</p>
+                        <p class="small text-muted mb-0">(Optional)</p>
+                        <input type="file" id="profileImage" name="customerImageFile" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="image-preview text-center mt-4 min-h-80">
+                        <img th:if="${customer.profileImage != null and customer.profileImage != ''}" th:src="${customer.profileImage}" alt="Profile preview" class="rounded-circle border border-4 border-white shadow-lg" style="max-width: 120px; max-height: 120px; object-fit: cover;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-5 gap-3">
+                <button type="button" class="btn btn-light btn-lg rounded-pill shadow-sm px-4 flex-fill prev-btn" style="display: none;">
+                    <i class="fas fa-arrow-left me-2"></i> <span th:text="#{label.button.back}">Back</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-lg rounded-pill shadow-sm px-4 flex-fill next-btn" style="background: var(--primary-color);">
+                    <span th:text="#{label.button.next}">Next</span> <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm px-4 flex-fill submit-btn" style="display: none;" th:text="#{label.button.complete_profile}">Complete Profile</button>
+            </div>
+            <div class="text-center mt-4">
+                <span class="text-muted small">Already completed?</span> <a th:href="@{/home}" class="text-decoration-none fw-semibold small" style="color: var(--primary-color);">Go to Home</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/js/complete-registration.js}"></script>
+</body>
+</html>

@@ -26,15 +26,17 @@ $(document).ready(function() {
             String(date.getMinutes()).padStart(2, '0');
     }
 
-    function getStatusBadge(status) {
-        switch (status) {
-            case 1: return '<span class="badge bg-warning text-dark">Pending</span>';
-            case 2: return '<span class="badge bg-info text-white">Confirmed</span>';
-            case 3: return '<span class="badge bg-success">Completed</span>';
-            case 4: return '<span class="badge bg-danger">Cancelled</span>';
-            default: return '<span class="badge bg-secondary">Unknown</span>';
-        }
-    }
+	function getStatusBadge(status) {
+	    switch (status) {
+	        case 1: return '<span class="badge bg-success">Finished</span>';
+	        case 2: return '<span class="badge bg-warning text-dark">Pending</span>';
+	        case 3: return '<span class="badge bg-info text-white">Confirmed</span>';
+	        case 4: return '<span class="badge bg-primary text-white">Delivery</span>';
+	        case 5: return '<span class="badge bg-primary text-white">Shipped</span>';
+	        case 6: return '<span class="badge bg-danger">Cancel</span>';
+	        default: return '<span class="badge bg-secondary">Unknown</span>';
+	    }
+	}
 
     function loadDashboardData() {
         showSkeletons();
