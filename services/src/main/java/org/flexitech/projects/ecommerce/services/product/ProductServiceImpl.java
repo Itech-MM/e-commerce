@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.OperationType;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -20,6 +21,7 @@ import org.flexitech.projects.ecommerce.persistence.entities.product_category.Pr
 import org.flexitech.projects.ecommerce.persistence.entities.product_type.ProductType;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.flexitech.projects.ecommerce.persistence.repositories.brand.BrandRepository;
+import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product.ProductRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product_category.ProductCategoryRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.product_type.ProductTypeRepository;
@@ -36,11 +38,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Transactional
 @Slf4j
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
 	private final ProductRepository productRepository;
@@ -51,106 +55,90 @@ public class ProductServiceImpl implements ProductService {
 	private final ProductTypeRepository productTypeRepository;
 	private final ProductCategoryRepository productCategoryRepository;
 	private final FavouriteService favouriteService;
-
-	public ProductServiceImpl(ProductRepository productRepository, ImageUtils imageUtils,
-			AuthenticationService authenticationService,
-			ProductTypeRepository productTypeRepository, ProductCategoryRepository productCategoryRepository,
-			BrandRepository brandRepository, CustomerAuthenticationService customerAuthenticationService, FavouriteService favouriteService) {
-		this.productRepository = productRepository;
-		this.authenticationService = authenticationService;
-		this.customerAuthenticationService = customerAuthenticationService;
-		this.imageUtils = imageUtils;
-		this.brandRepository = brandRepository;
-		this.productTypeRepository = productTypeRepository;
-		this.productCategoryRepository = productCategoryRepository;
-		this.favouriteService = favouriteService;
-	}
+	private final ItemRepository itemRepository;
 
 	@Override
 	public ProductDTO manageProduct(ProductDTO dto) throws Exception {
-	    Product product = null;
-	    User user = authenticationService.getLoggedInUser();
-	    Date current = new Date();
-	    boolean isCopy = false;
-	    Product sourceProduct = null;
+		Product product = null;
+		User user = authenticationService.getLoggedInUser();
+		Date current = new Date();
+		boolean isCopy = false;
+		Product sourceProduct = null;
 
-	    if (CommonValidators.validLong(dto.getId())) {
-	        product = productRepository.findById(dto.getId())
-	                .orElseThrow(() -> new Exception("Product doesn't exist with id: " + dto.getId()));
-	        product.setUpdatedBy(user);
-	        product.setUpdatedTime(current);
-	    } else {
-	        product = new Product();
-	        product.setCreatedBy(user);
-	        product.setCreatedTime(current);
-	        
-	        isCopy = dto.getOperationType() != null && OperationType.copy == dto.getOperationType();
-	        if (isCopy && dto.getSourceId() != null) {
-	            sourceProduct = productRepository.findById(dto.getSourceId())
-	                    .orElseThrow(() -> new Exception("Source product not found with id: " + dto.getSourceId()));
-	        }
-	    }
+		if (CommonValidators.validLong(dto.getId())) {
+			product = productRepository.findById(dto.getId())
+					.orElseThrow(() -> new Exception("Product doesn't exist with id: " + dto.getId()));
+			product.setUpdatedBy(user);
+			product.setUpdatedTime(current);
+		} else {
+			product = new Product();
+			product.setCreatedBy(user);
+			product.setCreatedTime(current);
 
-	    product.setName(dto.getName());
-	    product.setNameMm(dto.getNameMm());
-	    product.setCode(dto.getCode());
-	    product.setSequence(dto.getSequence());
-	    product.setStatus(dto.getStatus());
-	    product.setDescription(dto.getDescription());
-	    product.setSpecification(dto.getSpecification());
-	    product.setBranchCode(dto.getBranchCode());
-	    product.setPrice(dto.getPrice());
+			isCopy = dto.getOperationType() != null && OperationType.copy == dto.getOperationType();
+			if (isCopy && dto.getSourceId() != null) {
+				sourceProduct = productRepository.findById(dto.getSourceId())
+						.orElseThrow(() -> new Exception("Source product not found with id: " + dto.getSourceId()));
+			}
+		}
 
-	    if (dto.getBrand() != null && CommonValidators.validLong(dto.getBrand().getId())) {
-	        Brand brand = brandRepository.findById(dto.getBrand().getId())
-	                .orElseThrow(() -> new Exception("Brand not found with id: " + dto.getBrand().getId()));
-	        product.setBrand(brand);
-	    } else {
-	        product.setBrand(null);
-	    }
+		product.setName(dto.getName());
+		product.setNameMm(dto.getNameMm());
+		product.setCode(dto.getCode());
+		product.setSequence(dto.getSequence());
+		product.setStatus(dto.getStatus());
+		product.setDescription(dto.getDescription());
+		product.setSpecification(dto.getSpecification());
+		product.setBranchCode(dto.getBranchCode());
+		product.setPrice(dto.getPrice());
 
-	    if (dto.getProductType() != null && CommonValidators.validLong(dto.getProductType().getId())) {
-	        ProductType productType = productTypeRepository.findById(dto.getProductType().getId()).orElseThrow(
-	                () -> new Exception("Product Type not found with id: " + dto.getProductType().getId()));
-	        product.setProductType(productType);
-	    } else {
-	        product.setProductType(null);
-	    }
+		if (dto.getBrand() != null && CommonValidators.validLong(dto.getBrand().getId())) {
+			Brand brand = brandRepository.findById(dto.getBrand().getId())
+					.orElseThrow(() -> new Exception("Brand not found with id: " + dto.getBrand().getId()));
+			product.setBrand(brand);
+		} else {
+			product.setBrand(null);
+		}
 
-	    if (dto.getProductCategory() != null && CommonValidators.validLong(dto.getProductCategory().getId())) {
-	        ProductCategory productCategory = productCategoryRepository.findById(dto.getProductCategory().getId())
-	                .orElseThrow(() -> new Exception(
-	                        "Product Category not found with id: " + dto.getProductCategory().getId()));
-	        product.setProductCategory(productCategory);
-	    } else {
-	        product.setProductCategory(null);
-	    }
+		if (dto.getProductType() != null && CommonValidators.validLong(dto.getProductType().getId())) {
+			ProductType productType = productTypeRepository.findById(dto.getProductType().getId()).orElseThrow(
+					() -> new Exception("Product Type not found with id: " + dto.getProductType().getId()));
+			product.setProductType(productType);
+		} else {
+			product.setProductType(null);
+		}
 
-	    Product savedProduct = productRepository.save(product);
+		if (dto.getProductCategory() != null && CommonValidators.validLong(dto.getProductCategory().getId())) {
+			ProductCategory productCategory = productCategoryRepository.findById(dto.getProductCategory().getId())
+					.orElseThrow(() -> new Exception(
+							"Product Category not found with id: " + dto.getProductCategory().getId()));
+			product.setProductCategory(productCategory);
+		} else {
+			product.setProductCategory(null);
+		}
 
-	    // Handle image operations
-	    if (CommonValidators.validateFile(dto.getProductImageFile())) {
-	        if (CommonValidators.validString(savedProduct.getProductImage())) {
-	            imageUtils.deleteImage(savedProduct.getProductImage());
-	        }
-	        String imagePath = imageUtils.uploadImage(dto.getProductImageFile(), "product", savedProduct.getId());
-	        savedProduct.setProductImage(imagePath);
-	        savedProduct = this.productRepository.save(savedProduct);
-	    } else if (isCopy && sourceProduct != null && CommonValidators.validString(sourceProduct.getProductImage())) {
-	        try {
-	            String copiedImagePath = imageUtils.copyImage(
-	                sourceProduct.getProductImage(), 
-	                "product", 
-	                savedProduct.getId()
-	            );
-	            savedProduct.setProductImage(copiedImagePath);
-	            savedProduct = this.productRepository.save(savedProduct);
-	        } catch (IOException e) {
-	            System.err.println("Failed to copy product image: " + e.getMessage());
-	        }
-	    }
+		Product savedProduct = productRepository.save(product);
 
-	    return resolvedImagePath(savedProduct);
+		// Handle image operations
+		if (CommonValidators.validateFile(dto.getProductImageFile())) {
+			if (CommonValidators.validString(savedProduct.getProductImage())) {
+				imageUtils.deleteImage(savedProduct.getProductImage());
+			}
+			String imagePath = imageUtils.uploadImage(dto.getProductImageFile(), "product", savedProduct.getId());
+			savedProduct.setProductImage(imagePath);
+			savedProduct = this.productRepository.save(savedProduct);
+		} else if (isCopy && sourceProduct != null && CommonValidators.validString(sourceProduct.getProductImage())) {
+			try {
+				String copiedImagePath = imageUtils.copyImage(sourceProduct.getProductImage(), "product",
+						savedProduct.getId());
+				savedProduct.setProductImage(copiedImagePath);
+				savedProduct = this.productRepository.save(savedProduct);
+			} catch (IOException e) {
+				System.err.println("Failed to copy product image: " + e.getMessage());
+			}
+		}
+
+		return resolvedImagePath(savedProduct);
 	}
 
 	@Override
@@ -217,16 +205,20 @@ public class ProductServiceImpl implements ProductService {
 
 		ProductDTO pp = new ProductDTO(p);
 		pp.setProductImage(imageUtils.getImageUrl(pp.getProductImage()));
-		
+		pp.setItemCount(this.itemRepository.countByProductIdAndStatusOrNull(p.getId(), ActiveStatus.ACTIVE.getCode()));
+		if (pp.getBrand() != null) {
+			pp.getBrand().setLogoImage(imageUtils.getImageUrl(pp.getBrand().getLogoImage()));
+		}
+
 		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
-		if(customer != null) {
+		if (customer != null) {
 			try {
 				pp.setFav(favouriteService.isFav(customer.getId(), pp.getId()));
 			} catch (Exception e) {
 				log.error("Error on checking product fav:: {}", ExceptionUtils.getStackTrace(e));
 			}
 		}
-		
+
 		return pp;
 	}
 }

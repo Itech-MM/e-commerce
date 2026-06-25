@@ -27,4 +27,7 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
 	long countByQuantityLessThanEqual(int quantity);
 
     List<Item> findTop5ByQuantityLessThanEqualOrderByQuantityAsc(int quantity);
+    
+    @Query("SELECT COUNT(i) FROM Item i WHERE i.product.id = :productId AND (:status IS NULL OR i.status = :status)")
+    long countByProductIdAndStatusOrNull(@Param("productId") Long productId, @Param("status") Integer status);
 }

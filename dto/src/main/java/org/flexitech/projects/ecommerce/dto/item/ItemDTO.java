@@ -74,6 +74,11 @@ public class ItemDTO extends CommonDTO {
 
 	private SizeTemplateItemDTO sizeTemplateItemDTO;
 	private Long sizeTemplateItemId;
+	
+	private Long brandId;
+	private String brandName;
+	private String brandNameMm;
+	private String brandLogo;
 
 	public ItemDTO(Item item) {
 		super(item);
@@ -113,6 +118,12 @@ public class ItemDTO extends CommonDTO {
 		if (item.getProduct() != null) {
 			this.productDTO = new ProductDTO(item.getProduct());
 			this.productId = item.getProduct().getId();
+			if(item.getProduct().getBrand() != null) {
+				this.brandId = item.getProduct().getBrand().getId();
+				this.brandName = item.getProduct().getBrand().getName();
+				this.brandLogo = item.getProduct().getBrand().getLogoImage();
+				this.brandNameMm = item.getProduct().getBrand().getNameMM();
+			}
 		}
 
 		if (item.getColor() != null) {

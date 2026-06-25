@@ -248,6 +248,7 @@ public class ItemServiceImpl implements ItemService {
 		dto.setImage2(imageUtils.getImageUrl(dto.getImage2()));
 		dto.setImage3(imageUtils.getImageUrl(dto.getImage3()));
 		dto.setImage4(imageUtils.getImageUrl(dto.getImage4()));
+		dto.setBrandLogo(imageUtils.getImageUrl(dto.getBrandLogo()));
 
 		if (dto.getProductDTO() != null) {
 			Boolean isFav = favMap.get(dto.getProductDTO().getId());

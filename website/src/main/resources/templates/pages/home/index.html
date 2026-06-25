@@ -9,12 +9,12 @@
 <body>
 	<div layout:fragment="content">
 
-		<div class="container">
+		<div class="home">
 			<div th:replace="~{pages/home/banner :: banner}"></div>
 		</div>
 
 		<div class="container my-4" sec:authorize="!isAuthenticated()">
-			<div class="glass p-5 text-center">
+			<div class="p-5 text-center">
 				<h3 class="title-text fw-bold mb-3"
 					th:text="#{home.welcomeGuestSection.header}"></h3>
 				<p class="title-description-text mb-4"
@@ -29,7 +29,7 @@
 
 		<!-- Hero section for authenticated users -->
 		<div class="container my-4" sec:authorize="isAuthenticated()">
-			<div class="glass p-5 text-center">
+			<div class="p-5 text-center">
 				<h3 class="title-text fw-bold mb-3">
 					<span th:text="#{home.welcomeSection.header}"></span><span
 						sec:authentication="principal.name">Customer</span>!

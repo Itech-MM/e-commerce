@@ -58,6 +58,8 @@ public class ProductDTO extends CommonDTO {
     
     private boolean fav;
     
+    private Long itemCount;
+    
     public ProductDTO(Product p) {
         super(p);
 

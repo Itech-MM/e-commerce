@@ -1,86 +1,113 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>New Arrival Items Fragment</title>
+<meta charset="UTF-8">
+<title>New Arrival Items Fragment</title>
 </head>
 <body>
-<th:block th:fragment="best-seller-items" th:if="${bestSellerItemList != null and not #lists.isEmpty(bestSellerItemList)}">
-    <div class="new-arrival-section">
-         <div class="section-header">
-            <h5 class="title-text"  th:text="#{label.best_seller}">Best Sellers</h5>
-            <a th:href="@{/new-arrivals}" class="view-more-link">
-                <span th:text="#{label.view_more}"></span> <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
-        <div class="carousel-container">
-            <!-- <button class="scroll-btn me-2" id="scrollLeftBtn"><i class="fas fa-chevron-left"></i></button> -->
-            <div class="items-row" id="itemsRowB">
-                <div th:each="item : ${bestSellerItemList}" class="item-card glass">
+	<th:block th:fragment="best-seller-items"
+		th:if="${bestSellerItemList != null and not #lists.isEmpty(bestSellerItemList)}">
+		<div class="new-arrival-section">
+			<div class="section-header">
+				<h5 class="title-text" th:text="#{label.best_seller}">Best
+					Sellers</h5>
+				<a th:href="@{/new-arrivals}" class="view-more-link"> <span
+					th:text="#{label.view_more}"></span> <i class="fas fa-arrow-right"></i>
+				</a>
+			</div>
+			<div class="carousel-container">
+				<!-- <button class="scroll-btn me-2" id="scrollLeftBtn"><i class="fas fa-chevron-left"></i></button> -->
+				<div class="items-row" id="itemsRowB">
+					<div th:each="item : ${bestSellerItemList}" class="item-card glass">
 						<div class="badge-container">
-							<div th:if="${item.popularStatus == 1}" class="badge-new"><i class="fas fa-fire me-1"></i><span th:text="#{label.hot}"></span></div>
-							<button class="fav-btn shadow"  th:data-productid="${item.productId}"  th:classappend="${item.productDTO.fav ? 'active':''}"><i class="far fa-heart"></i></button>
+							<div th:if="${item.popularStatus == 1}" class="badge-new">
+								<i class="fas fa-fire me-1"></i><span th:text="#{label.hot}"></span>
+							</div>
+							<button class="fav-btn shadow"
+								th:data-productid="${item.productId}"
+								th:classappend="${item.productDTO.fav ? 'active':''}">
+								<i class="far fa-heart"></i>
+							</button>
 						</div>
 						<div class="card-img-top">
-							<a th:href="@{/product/detail(id=${item.productId}, itemId=${item.id})}">
-								<img th:src="${item.defaultImage}" class="" th:alt="${item.name}">
+							<a
+								th:href="@{/product/detail(id=${item.productId}, itemId=${item.id})}">
+								<img th:src="${item.defaultImage}" class=""
+								th:alt="${item.name}">
 							</a>
 						</div>
 						<div class="card-body">
-							<h5 class="card-title" th:text="${#locale.language == 'mm' ? item.nameMm:item.name}">Item name</h5>
+							<h5 class="card-title"
+								th:text="${#locale.language == 'mm' ? item.nameMm:item.name}">Item
+								name</h5>
 							<div class="d-flex justify-content-between align-items-center">
 								<div class="d-flex flex-column">
 									<span><span class="price"
 										th:text="${item.sellPriceDesc}">0</span><strong
 										class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
-									<span><span class="original-price"
+									<!-- <span><span class="original-price"
 										th:if="${item.originalPrice != null and item.originalPrice > 0}"
 										th:text="${item.originalPriceDesc}">0</span> <strong
-										class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
+										class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span> -->
 								</div>
-								<div class="d-flex">
-									<button th:data-itemid="${item.id}" data-quantity="1" class="btn btn-add-to-cart text-white fs-6 px-3">
+								
+							</div>
+							<div class="d-flex mt-3 align-items-center gap-2">
+
+									<!-- <div class="color-dot" th:style="'background-color:'+${item.colorTemplateDTO.code}+';'">
+									
+								</div> -->
+
+									<button th:data-itemid="${item.id}" data-quantity="1"
+										class="btn btn-outline-primary border-1 flex-fill text-right fs-6 px-3">
 										<i class="fas fa-cart-plus"></i>
 									</button>
 								</div>
-							</div>
 							<!-- <a href="#" class="btn btn-outline-primary btn-sm w-100 mt-2">Add to cart</a> -->
 						</div>
 					</div>
-            </div>
-            <!-- <button class="scroll-btn ms-2" id="scrollRightBtn"><i class="fas fa-chevron-right"></i></button> -->
-        </div>
-    </div>
+				</div>
+				<!-- <button class="scroll-btn ms-2" id="scrollRightBtn"><i class="fas fa-chevron-right"></i></button> -->
+			</div>
+		</div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const row = document.getElementById('itemsRowB');
-            const leftBtn = document.getElementById('scrollLeftBtn');
-            const rightBtn = document.getElementById('scrollRightBtn');
+		<script>
+			document.addEventListener('DOMContentLoaded', function() {
+				const row = document.getElementById('itemsRowB');
+				const leftBtn = document.getElementById('scrollLeftBtn');
+				const rightBtn = document.getElementById('scrollRightBtn');
 
-            if (row && leftBtn && rightBtn) {
-                const scrollAmount = 300;
+				if (row && leftBtn && rightBtn) {
+					const scrollAmount = 300;
 
-                leftBtn.addEventListener('click', function() {
-                    row.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-                });
+					leftBtn.addEventListener('click', function() {
+						row.scrollBy({
+							left : -scrollAmount,
+							behavior : 'smooth'
+						});
+					});
 
-                rightBtn.addEventListener('click', function() {
-                    row.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-                });
+					rightBtn.addEventListener('click', function() {
+						row.scrollBy({
+							left : scrollAmount,
+							behavior : 'smooth'
+						});
+					});
 
-                function updateButtons() {
-                    const maxScroll = row.scrollWidth - row.clientWidth;
-                    leftBtn.classList.toggle('disabled', row.scrollLeft <= 0);
-                    rightBtn.classList.toggle('disabled', row.scrollLeft >= maxScroll - 5);
-                }
+					function updateButtons() {
+						const maxScroll = row.scrollWidth - row.clientWidth;
+						leftBtn.classList.toggle('disabled',
+								row.scrollLeft <= 0);
+						rightBtn.classList.toggle('disabled',
+								row.scrollLeft >= maxScroll - 5);
+					}
 
-                row.addEventListener('scroll', updateButtons);
-                window.addEventListener('resize', updateButtons);
-                setTimeout(updateButtons, 100);
-            }
-        });
-    </script>
-</th:block>
+					row.addEventListener('scroll', updateButtons);
+					window.addEventListener('resize', updateButtons);
+					setTimeout(updateButtons, 100);
+				}
+			});
+		</script>
+	</th:block>
 </body>
 </html>
