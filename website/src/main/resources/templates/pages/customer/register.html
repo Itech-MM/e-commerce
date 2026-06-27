@@ -85,9 +85,8 @@
 							id="confirmPassword" required>
 					</div>
 					<div id="confirmError" class="error-feedback"
-						style="display: none;"
-						th:text="#{error.password_mismatch}">Passwords do
-						not match</div>
+						style="display: none;" th:text="#{error.password_mismatch}">Passwords
+						do not match</div>
 					<!-- Date of Birth -->
 					<div class="mb-3 mt-2">
 						<label class="form-label small" th:text="#{label.input.dob}">Date
@@ -166,16 +165,27 @@
 							in</a>
 					</div>
 				</form>
-				
+
 				<div class="divider-or">
 					<span class="text-muted opacity-50 px-1" th:text="#{header.or}">or</span>
 				</div>
 
-				<div class="google-circle-wrapper">
-					<a th:href="@{/oauth2/authorization/google}"
-						class="btn-google-circle"> <i class="fab fa-google"></i>
-					</a>
+				<div class="d-flex justify-content-center align-items-center gap-3">
+					<!-- Google Login -->
+					<div class="google-circle-wrapper">
+						<a th:href="@{/oauth2/authorization/google}"
+							class="btn-google-circle"> <i class="fab fa-google"></i>
+						</a>
+					</div>
+
+					<!-- TikTok Login -->
+					<div class="google-circle-wrapper">
+						<a th:href="@{/oauth2/authorization/tiktok}"
+							class="btn-google-circle"> <i class="fab fa-tiktok"></i>
+						</a>
+					</div>
 				</div>
+
 			</div>
 		</div>
 	</div>

@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.dto.customer;
 import java.util.Date;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.commons.enums.AccountSource;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -41,6 +42,9 @@ public class CustomerDTO extends CommonDTO {
 	private String oauthProfileImageUrl;
 	
 	private boolean allowanceApply = false;
+	
+	private Integer accountSourceType;
+	private String accountSourceTypeDesc;
 
 	public CustomerDTO(Customer c) {
 		super(c);
@@ -53,6 +57,9 @@ public class CustomerDTO extends CommonDTO {
 		this.status = c.getStatus();
 		this.externalAuthId = c.getExternalAuthId();
 		this.externalAuthProvider = c.getExternalAuthProvider();
+		this.accountSourceType = c.getAccountSourceType();
+		this.accountSourceTypeDesc = AccountSource.getDescByCode(accountSourceType);
+		
 	}
 
 }

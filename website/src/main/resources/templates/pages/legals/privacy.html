@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base}">
+<head>
+<title th:text="#{legal.privacy.title}">Privacy Policy</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container my-5">
+			<div class="row justify-content-center">
+				<div class="col-lg-10 col-xl-8">
+					<div class="card p-5 shadow-sm border-0 bg-light">
+						<h1 class="fw-bold mb-2">Privacy Policy</h1>
+						<p class="text-muted mb-4">Last Updated: <span th:text="${#calendars.format(#calendars.createNow(), 'yyyy-MM-dd')}">2026-06-26</span></p>
+						
+						<hr class="my-4">
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">1. Information We Collect</h3>
+							<p>We collect information to provide a better shopping experience. This includes:</p>
+							<ul>
+								<li><strong>Information you provide:</strong> Shipping address, billing details, phone number, and order preferences.</li>
+								<li><strong>Third-Party Platform Data (TikTok, Google, &amp; Facebook Login):</strong> If you choose to sign up or sign in using your TikTok, Google, or Facebook accounts, we collect certain basic profile data as permitted by their respective APIs. This includes your public name/username, verified email address (for Google and Facebook), and your profile avatar to quickly set up and personalize your account.</li>
+								<li><strong>Usage Data:</strong> Information about your interactions with our site, including cart items, page views, and wishlists.</li>
+							</ul>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">2. How We Use Your Information</h3>
+							<p>We use the collected information for the following purposes:</p>
+							<ul>
+								<li>To process and fulfill your product purchases and orders.</li>
+								<li>To securely authenticate your identity via TikTok, Google, or Facebook Login.</li>
+								<li>To manage your account, shopping cart, and wishlist preferences.</li>
+								<li>To improve our e-commerce platform and optimize customer support.</li>
+							</ul>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">3. Data Sharing and Third Parties</h3>
+							<p>We value your privacy. We do not sell your personal data. We only share data with trusted third parties strictly necessary to perform operations, such as:</p>
+							<ul>
+								<li>Payment processors to securely handle transaction data.</li>
+								<li>Shipping and logistics partners to deliver your purchased goods.</li>
+							</ul>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">4. Data Deletion &amp; User Rights (Facebook/Google/TikTok Compliance)</h3>
+							<p>You have the right to access, update, or permanently delete your personal data at any time. If you have synchronized your account with a social provider and wish to remove the connection or wipe your data, you can do so through the following methods:</p>
+							<ul>
+								<li><strong>Platform Dashboard:</strong> Go to your Customer Profile dashboard on our website to disconnect your TikTok, Google, or Facebook profile.</li>
+								<li><strong>Provider App Settings:</strong> You can revoke our app's access directly through your external security settings (e.g., Facebook's "Apps and Websites" settings, Google's "Third-party apps with account access" page, or TikTok's app permissions menu).</li>
+								<li><strong>Direct Request:</strong> Send an explicit email request to our privacy team at <a href="mailto:itech.saizawmyint@gmail.com">itech.saizawmyint@gmail.com</a>. We will process your account and data deletion request within a reasonable timeframe in compliance with partner platform policies.</li>
+							</ul>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">5. Security</h3>
+							<p>We implement robust technical and organizational security measures to protect your account details and order transactions against unauthorized access, loss, or alteration.</p>
+						</section>
+
+						<hr class="my-4">
+
+						<section>
+							<h3 class="h5 fw-bold mb-2">Data Privacy Inquiries</h3>
+							<p class="mb-0">For requests regarding your personal data deletion or privacy practices, please contact us at:</p>
+							<a href="mailto:itech.saizawmyint@gmail.com" class="text-primary fw-semibold">itech.saizawmyint@gmail.com</a>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

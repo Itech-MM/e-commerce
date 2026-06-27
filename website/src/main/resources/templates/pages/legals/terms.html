@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base}">
+<head>
+<title th:text="#{legal.terms.title}">Terms of Service</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container my-5">
+			<div class="row justify-content-center">
+				<div class="col-lg-10 col-xl-8">
+					<div class="card p-5 shadow-sm border-0 bg-light">
+						<h1 class="fw-bold mb-2">Terms of Service</h1>
+						<p class="text-muted mb-4">Last Updated: <span th:text="${#calendars.format(#calendars.createNow(), 'yyyy-MM-dd')}">2026-06-26</span></p>
+						
+						<hr class="my-4">
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">1. Acceptance of Terms</h3>
+							<p>By accessing or using our e-commerce platform, you agree to comply with and be bound by these Terms of Service. If you do not agree to these terms, please do not use our website or services.</p>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">2. Account Registration &amp; Third-Party Logins (TikTok, Google, Facebook)</h3>
+							<p>To access features like purchasing, managing your cart, adding items to your wishlist, and tracking orders, you may be required to register an account.</p>
+							<ul>
+								<li>You can register directly or log in using your <strong>TikTok, Google, or Facebook account</strong>.</li>
+								<li>If you use a third-party login, you authorize us to access certain profile information (such as your name, email address, and profile picture) as permitted by that platform's API and your personal privacy settings.</li>
+								<li>You are responsible for maintaining the security of your external social accounts, as access to them grants access to your Flexitech customer profile.</li>
+							</ul>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">3. Orders, Pricing, and Payments</h3>
+							<p>All purchases made through our platform are subject to product availability. We reserve the right to refuse or cancel any order at our sole discretion. Prices are subject to change without notice, and you agree to pay all charges incurred by your account, including applicable taxes and shipping fees.</p>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">4. Prohibited Uses</h3>
+							<p>You agree not to use this website for any unlawful purpose, to infringe upon intellectual property rights, transmit malicious code, or disrupt the performance and security of our e-commerce operations.</p>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">5. Limitation of Liability</h3>
+							<p>Our website and all products delivered to you are provided "as is" without any warranties. In no event shall Flexitech, our directors, or affiliates be liable for any direct, indirect, incidental, or consequential damages resulting from your use of our platform.</p>
+						</section>
+
+						<section class="mb-4">
+							<h3 class="h4 fw-bold mb-3">6. Governing Law</h3>
+							<p>These terms are governed by and construed in accordance with the laws of Yangon, Myanmar, without regard to its conflict of law principles.</p>
+						</section>
+
+						<hr class="my-4">
+
+						<section>
+							<h3 class="h5 fw-bold mb-2">Contact Us</h3>
+							<p class="mb-0">If you have any questions regarding these Terms of Service, please reach out to us at:</p>
+							<a href="mailto:itech.saizawmyint@gmail.com" class="text-primary fw-semibold">itech.saizawmyint@gmail.com</a>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

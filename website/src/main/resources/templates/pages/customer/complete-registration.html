@@ -28,6 +28,9 @@
         <input type="hidden" id="context-path" th:value="@{/}">
 
         <form method="post" th:action="@{/complete-registration}" th:object="${customer}" enctype="multipart/form-data" id="completeForm" novalidate class="position-relative z-1 needs-validation">
+            
+            <input type="hidden" id="customerId" th:field="*{id}" />
+            
             <div th:if="${errorMsg != null or #fields.hasGlobalErrors()}" class="alert alert-danger shadow-sm rounded-4 text-center">
                 <span th:if="${errorMsg}" th:text="${errorMsg}"></span>
                 <span th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
@@ -38,11 +41,12 @@
                 <h4 class="mb-4 fw-semibold text-center text-dark">Contact Details</h4>
                 <div class="input-group-custom mb-4 position-relative">
                     <span class="input-icon position-absolute"><i class="fas fa-envelope text-primary"></i></span>
-                    <input type="email" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{email}" readonly>
+                    <input type="email" id="email" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{email}" th:placeholder="#{label.input.email}" th:readonly="${customer.accountSourceType == 2}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                    <div class="invalid-feedback ms-3"></div>
                 </div>
                 <div class="input-group-custom mb-4 position-relative">
                     <span class="input-icon position-absolute"><i class="fas fa-phone-alt text-primary"></i></span>
-                    <input type="tel" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{phoneNo}" th:placeholder="#{label.input.phone_no}" required th:classappend="${#fields.hasErrors('phoneNo')} ? 'is-invalid'">
+                    <input type="tel" id="phoneNo" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{phoneNo}" th:placeholder="#{label.input.phone_no}" required th:classappend="${#fields.hasErrors('phoneNo')} ? 'is-invalid'">
                     <div class="invalid-feedback ms-3" ></div>
                 </div>
             </div>
@@ -51,7 +55,7 @@
                 <h4 class="mb-4 fw-semibold text-center text-dark">Personal Information</h4>
                 <div class="input-group-custom mb-4 position-relative">
                     <span class="input-icon position-absolute"><i class="fas fa-user text-primary"></i></span>
-                    <input type="text" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{name}" th:placeholder="#{label.input.full_name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <input type="text" id="name" class="form-control form-control-lg ps-5 rounded-pill glass-input" th:field="*{name}" th:placeholder="#{label.input.full_name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
                     <div class="invalid-feedback ms-3" th:errors="*{name}"></div>
                 </div>
                 <div class="mb-4">
@@ -83,7 +87,7 @@
                         <div class="col-4">
                             <select name="dobYear" id="dobYear" class="form-select form-select-lg rounded-pill glass-input">
                                 <option value="" th:text="#{label.input.dob_year}">Year</option>
-                                <option th:each="i : ${#numbers.sequence(1900, 2025)}" th:value="${i}" th:text="${i}" th:selected="${customer.dob != null and #dates.year(customer.dob) == i}"></option>
+                                <option th:each="i : ${#numbers.sequence(1900, 2026)}" th:value="${i}" th:text="${i}" th:selected="${customer.dob != null and #dates.year(customer.dob) == i}"></option>
                             </select>
                         </div>
                     </div>

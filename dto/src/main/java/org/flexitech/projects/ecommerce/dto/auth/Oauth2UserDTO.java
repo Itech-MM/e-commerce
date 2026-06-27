@@ -20,20 +20,21 @@ public class Oauth2UserDTO extends DefaultOAuth2User {
 	
 	private final Long userId;
 	private final boolean needsPhone;
+	private final String username;
 
 	public Oauth2UserDTO(Collection<? extends GrantedAuthority> authorities, Map<String, Object> attributes,
 			String nameAttributeKey,
 			 Long userId,
-             boolean needsPhone) {
+             boolean needsPhone, String username) {
 		super(authorities, attributes, nameAttributeKey);
 		this.userId = userId;
 		this.needsPhone = needsPhone;
+		this.username = username;
 	}
 	
 	@Override
 	public String getName() {
-		Object name = this.getAttributes().get("name");
-	    return name != null ? name.toString() : super.getName();
+		return username;
 	}
 
 }

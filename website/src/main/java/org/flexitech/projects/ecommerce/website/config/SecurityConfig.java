@@ -14,6 +14,8 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -37,18 +39,30 @@ public class SecurityConfig {
 	private final PasswordEncoder passwordEncoder;
 
 	@Bean
-	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain filterChain(HttpSecurity http, ClientRegistrationRepository clientRegistrationRepository)
+			throws Exception {
+
+		CustomOauth2ClientRequestResolver authRequestResolver = new CustomOauth2ClientRequestResolver(
+				clientRegistrationRepository);
+
+		RestClientAuthorizationCodeTokenResponseClient tokenResponseClient = new RestClientAuthorizationCodeTokenResponseClient();
+		tokenResponseClient.setParametersConverter(new CustomTokenRequestParametersConverter());
+
 		http.csrf(cs -> cs.disable())
 				.authorizeHttpRequests(authz -> authz
 						.requestMatchers("/**", "/error", "/plugins/**", "/fonts/**", "/css/**", "/js/**", "/images/**",
 								"/ws/**", "/ws/info/**", "/realtime/**")
 						.permitAll().requestMatchers("/complete-registration").authenticated().anyRequest()
 						.authenticated())
+
 				.oauth2Login(oauth2 -> oauth2.loginPage("/login")
+						.authorizationEndpoint(authz -> authz.authorizationRequestResolver(authRequestResolver))
+						.tokenEndpoint(token -> token.accessTokenResponseClient(tokenResponseClient))
 						.userInfoEndpoint(userInfo -> userInfo.userService(oauth2UserService))
 						.successHandler(oAuth2AuthenticationSuccessHandler).failureUrl("/login?error"))
-				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber").defaultSuccessUrl("/", true).failureUrl("/login?error")
-						.permitAll())
+
+				.formLogin(form -> form.loginPage("/login").usernameParameter("phoneNumber")
+						.defaultSuccessUrl("/", true).failureUrl("/login?error").permitAll())
 				.logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
 				.addFilterBefore(requestFilter, UsernamePasswordAuthenticationFilter.class);
 

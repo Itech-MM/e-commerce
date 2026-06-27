@@ -42,6 +42,9 @@ public class Customer extends BasedEntity implements UserDetails{
 	@Column(name = "external_auth_id")
 	private String externalAuthId;
 	
+	@Column(name = "account_source_type")
+	private Integer accountSourceType;
+	
 	
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {

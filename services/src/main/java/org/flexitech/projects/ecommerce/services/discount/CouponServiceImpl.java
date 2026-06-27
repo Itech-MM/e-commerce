@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.services.discount;
 
 import java.io.File;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -287,16 +288,23 @@ public class CouponServiceImpl implements CouponService {
 		Coupon coupon = couponRepository.findByCode(code)
 				.orElseThrow(() -> new InvalidCouponException("Invalid coupon code."));
 
-		Date now = new Date();
+//		Date now = new Date();
 
 		if (!ActiveStatus.ACTIVE.getCode().equals(coupon.getStatus())) {
 			throw new CouponExpiryException("Coupon is not active.");
 		}
-		if (now.before(coupon.getStartDate())) {
-			throw new CouponNotStartException("Coupon not started yet.");
+		Calendar cal = Calendar.getInstance();
+		cal.set(Calendar.HOUR_OF_DAY, 0);
+		cal.set(Calendar.MINUTE, 0);
+		cal.set(Calendar.SECOND, 0);
+		cal.set(Calendar.MILLISECOND, 0);
+		Date todayMidnight = cal.getTime();
+
+		if (todayMidnight.before(coupon.getStartDate())) {
+		    throw new CouponNotStartException("Coupon not started yet.");
 		}
-		if (now.after(coupon.getEndDate())) {
-			throw new CouponExpiryException("Coupon has expired.");
+		if (todayMidnight.after(coupon.getEndDate())) {
+		    throw new CouponExpiryException("Coupon has expired.");
 		}
 
 		Integer typeCode = coupon.getType();

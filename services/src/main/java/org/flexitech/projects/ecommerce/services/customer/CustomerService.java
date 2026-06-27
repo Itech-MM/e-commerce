@@ -14,4 +14,5 @@ public interface CustomerService {
 	CustomerDTO manageCustomer(CustomerDTO dto) throws Exception;
 	CustomerDTO registerCustomer(CustomerDTO dto) throws Exception;
 	Optional<CustomerDTO> findByEmail(String email);
+	Optional<CustomerDTO> findByExternalAuthIdAndExternalAuthProvider(String externalId, String provider);
 }

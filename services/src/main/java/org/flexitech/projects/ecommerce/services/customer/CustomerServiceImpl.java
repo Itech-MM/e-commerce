@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.SystemSettingConstants;
+import org.flexitech.projects.ecommerce.commons.enums.AccountSource;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.CouponType;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountType;
@@ -96,10 +97,12 @@ public class CustomerServiceImpl implements CustomerService {
 
 	@Override
 	public void validateCustomerDTO(CustomerDTO customerDTO, BindingResult bindingResult) {
-		if (CommonValidators.validString(customerDTO.getName())
-				&& customerRepository.existsByNameIgnoringId(customerDTO.getName(), customerDTO.getId())) {
-			bindingResult.rejectValue("name", "Unique.customerDTO.name");
-		}
+		/*
+		 * if (CommonValidators.validString(customerDTO.getName()) &&
+		 * customerRepository.existsByNameIgnoringId(customerDTO.getName(),
+		 * customerDTO.getId())) { bindingResult.rejectValue("name",
+		 * "Unique.customerDTO.name"); }
+		 */
 		if (CommonValidators.validString(customerDTO.getPhoneNo())
 				&& customerRepository.existsByPhoneNoIgnoringId(customerDTO.getPhoneNo(), customerDTO.getId())) {
 			bindingResult.rejectValue("phoneNo", "Unique.customerDTO.phoneNo");
@@ -133,7 +136,9 @@ public class CustomerServiceImpl implements CustomerService {
 		if (CommonValidators.validString(dto.getPassword()))
 			customer.setPassword(passwordEncoder.encode(dto.getPassword()));
 		customer.setDob(dto.getDob());
-		customer.setStatus(dto.getStatus());
+		customer.setStatus(CommonUtils.getDefaultValue(dto.getStatus(), ActiveStatus.ACTIVE.getCode()));
+		
+		customer.setAccountSourceType(CommonUtils.getDefaultValue(dto.getAccountSourceType(), AccountSource.NORMAL.getCode()));
 
 		Customer savedCustomer = customerRepository.save(customer);
 		if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
@@ -167,6 +172,9 @@ public class CustomerServiceImpl implements CustomerService {
 		
 		customer.setExternalAuthId(dto.getExternalAuthId());
 		customer.setExternalAuthProvider(dto.getExternalAuthProvider());
+		
+		customer.setAccountSourceType(CommonUtils.getDefaultValue(dto.getAccountSourceType(), AccountSource.NORMAL.getCode()));
+
 		Customer savedCustomer = customerRepository.save(customer);
 
 		if (CommonValidators.validateFile(dto.getCustomerImageFile())) {
@@ -255,6 +263,12 @@ public class CustomerServiceImpl implements CustomerService {
 	public Optional<CustomerDTO> findByEmail(String email) {
 	    Customer customer = customerRepository.findByEmail(email).orElse(null);
 	    return Optional.ofNullable(customer).map(CustomerDTO::new);
+	}
+
+	@Override
+	public Optional<CustomerDTO> findByExternalAuthIdAndExternalAuthProvider(String externalId, String provider) {
+		 Customer customer = customerRepository.findByExternalAuthIdAndExternalAuthProvider(externalId, provider).orElse(null);
+		    return Optional.ofNullable(customer).map(CustomerDTO::new);
 	}
 
 }

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.auth.Oauth2UserDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
@@ -129,8 +130,7 @@ public class AuthController {
 			existing.setStatus(customer.getStatus());
 			existing.setAllowanceApply(true);
 			existing.setPassword(customer.getPassword());
-			
-			
+			existing.setStatus(ActiveStatus.ACTIVE.getCode());
 			
 			customerService.manageCustomer(existing);
 			redirectAttributes.addFlashAttribute("success", "Profile completed successfully!");

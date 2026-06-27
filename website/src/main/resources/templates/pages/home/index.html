@@ -32,7 +32,7 @@
 			<div class="p-5 text-center">
 				<h3 class="title-text fw-bold mb-3">
 					<span th:text="#{home.welcomeSection.header}"></span><span
-						sec:authentication="principal.name">Customer</span>!
+						th:text="${customer.name}" class="ps-2">Customer</span>!
 				</h3>
 				<p class="title-description-text mb-4"
 					th:text="#{home.welcomeSection.description}"></p>

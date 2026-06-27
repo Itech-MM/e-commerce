@@ -30,85 +30,114 @@ $(document).ready(function() {
 
     updateSteps();
 
-	function validateCurrentStep() {
-	    $('#step-' + currentStep + ' .is-invalid').removeClass('is-invalid');
-	    $('#step-' + currentStep + ' .invalid-feedback').text('');
-	    let isValid = true;
-	    let firstError = null;
+    function validateCurrentStep() {
+        $('#step-' + currentStep + ' .is-invalid').removeClass('is-invalid');
+        $('#step-' + currentStep + ' .invalid-feedback').text('');
+        let isValid = true;
+        let firstError = null;
 
-	    function markInvalid($el, message = '') {
-	        $el.addClass('is-invalid');
-	        
-	        if ($el.closest('.dob-selects').length > 0) {
-	            $('.dob-selects').siblings('.invalid-feedback').text(message);
-	        } else if (message) {
-	            $el.siblings('.invalid-feedback').text(message);
-	        }
-	        
-	        if (!firstError) firstError = $el;
-	        isValid = false;
-	    }
+        function markInvalid($el, message = '') {
+            $el.addClass('is-invalid');
 
-	    const day = $('#dobDay').val();
-	    const month = $('#dobMonth').val();
-	    const year = $('#dobYear').val();
-	    let dobValue = '';
-	    
-	    if (day && month && year) {
-	        dobValue = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
-	    }
+            if ($el.closest('.dob-selects').length > 0) {
+                $('.dob-selects').siblings('.invalid-feedback').text(message);
+            } else if (message) {
+                $el.siblings('.invalid-feedback').text(message);
+            }
 
-	    if (currentStep == 1 && (!$('#phoneNo').val() || $('#phoneNo').val().trim() === "")) {
-	        markInvalid($('#phoneNo'));
-	        firstError.focus();
-	        return false;
-	    }
-	        
-	    if (currentStep == 2 && (!day || !month || !year)) {
-	        if (!day) markInvalid($('#dobDay'));
-	        if (!month) markInvalid($('#dobMonth'));
-	        if (!year) markInvalid($('#dobYear'));
-	        
-	        if (firstError) firstError.focus();
-	        return false;
-	    }
+            if (!firstError) firstError = $el;
+            isValid = false;
+        }
 
-	    let formData = {
-	        phoneNo: $('#phoneNo').val(),
-	        name: $('#name').val(),
-	        dob: dobValue
-	    };
+        const day = $('#dobDay').val();
+        const month = $('#dobMonth').val();
+        const year = $('#dobYear').val();
+        let dobValue = '';
 
-	    $.ajax({
-	        url: CONTEXT_PATH + 'complete-registration/validate',
-	        type: 'POST',
-	        contentType: 'application/json',
-	        data: JSON.stringify(formData),
-	        async: false,
-	        success: function(res) {
-	            const errors = res.data || res;
-	            if (currentStep === 1 && errors.phoneNo) {
-	                markInvalid($('#phoneNo'), errors.phoneNo);
-	            }
-	            if (currentStep === 2) {
-	                if (errors.name) {
-	                    markInvalid($('#name'), errors.name);
-	                }
-	                if (errors.dob) {
-	                    $('#dobDay, #dobMonth, #dobYear').addClass('is-invalid');
-	                    $('.dob-selects').siblings('.invalid-feedback').text(errors.dob);
-	                    isValid = false;
-	                    if (!firstError) firstError = $('#dobDay');
-	                } else {
-	                    $('#dobHidden').val(dobValue);
-	                }
-	            }
-	        }
-	    });
+        if (day && month && year) {
+            dobValue = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
+        }
 
-	    if (!isValid && firstError) firstError.focus();
-	    return isValid;
-	}
+        if (currentStep == 1) {
+            let isEmailReadonly = $('#email').prop('readonly');
+            let emailVal = $('#email').val();
+
+            if (!isEmailReadonly && (!emailVal || emailVal.trim() === "")) {
+                markInvalid($('#email'));
+            }
+
+            if (!$('#phoneNo').val() || $('#phoneNo').val().trim() === "") {
+                markInvalid($('#phoneNo'));
+            }
+
+            if (!isValid) {
+                if (firstError) firstError.focus();
+                return false;
+            }
+        }
+
+        if (currentStep == 2) {
+			
+			var name = $("#name").val()
+			
+            if (!name || name.trim() === "") {
+                markInvalid($('#name'));
+            }
+            if ((!day || !month || !year)) {
+                if (!day) markInvalid($('#dobDay'));
+                if (!month) markInvalid($('#dobMonth'));
+                if (!year) markInvalid($('#dobYear'));
+
+                if (firstError) firstError.focus();
+                return false;
+            }
+
+        }
+
+        let formData = {
+            email: $('#email').val(),
+            phoneNo: $('#phoneNo').val(),
+            name: $('#name').val(),
+            dob: dobValue
+        };
+
+        $.ajax({
+            url: CONTEXT_PATH + 'complete-registration/validate',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            async: false,
+            success: function(res) {
+                const errors = res.data || res;
+
+                if (currentStep === 1) {
+                    if (errors.email) {
+                        markInvalid($('#email'), errors.email);
+                    }
+                    if (errors.phoneNo) {
+                        markInvalid($('#phoneNo'), errors.phoneNo);
+                    }
+                }
+
+                if (currentStep === 2) {
+                    if (errors.name) {
+                        markInvalid($('#name'), errors.name);
+                    }
+                    if (errors.dob) {
+                        $('#dobDay, #dobMonth, #dobYear').addClass('is-invalid');
+                        $('.dob-selects').siblings('.invalid-feedback').text(errors.dob);
+                        isValid = false;
+                        if (!firstError) firstError = $('#dobDay');
+                    } else {
+                        $('#dobHidden').val(dobValue);
+                    }
+                }
+            }
+        });
+
+        if (!isValid && firstError) firstError.focus();
+        return isValid;
+    }
 
     $('.next-btn').on('click', function() {
         if (validateCurrentStep()) {
@@ -127,7 +156,7 @@ $(document).ready(function() {
             e.preventDefault();
             return false;
         }
-        $(this).find('button[type="submit"]').prop('disabled', true).html('Saving <i class="fas fa-spinner fa-spin ms-2"></i>');
+        $(this).find('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin ms-2"></i>');
         return true;
     });
 
