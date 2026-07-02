@@ -39,6 +39,9 @@ public class CustomOauth2ClientRequestResolver implements OAuth2AuthorizationReq
 		if ("tiktok".equals(registrationId)) {
 			return customizeTikTokRequest(authRequest, registrationId);
 		}
+		if ("facebook".equals(registrationId)) {
+			return customizeFacebookRequest(authRequest, registrationId);
+		}
 
 		return authRequest;
 	}
@@ -59,5 +62,18 @@ public class CustomOauth2ClientRequestResolver implements OAuth2AuthorizationReq
 				.queryParam("state", authRequest.getState()).build().toUriString();
 
 		return OAuth2AuthorizationRequest.from(authRequest).authorizationRequestUri(customTikTokUri).build();
+	}
+
+	private OAuth2AuthorizationRequest customizeFacebookRequest(OAuth2AuthorizationRequest authRequest,
+			String registrationId) {
+		ClientRegistration clientRegistration = this.clientRegistrationRepository.findByRegistrationId(registrationId);
+		if (clientRegistration == null) {
+			return authRequest;
+		}
+
+		String uri = UriComponentsBuilder.fromUriString(authRequest.getAuthorizationRequestUri())
+				.queryParam("auth_type", "rerequest").build(true).toUriString();
+
+		return OAuth2AuthorizationRequest.from(authRequest).authorizationRequestUri(uri).build();
 	}
 }
