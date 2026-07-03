@@ -11,23 +11,8 @@
 
 <body>
 
-	<div layout:fragment="content" class="container">
+	<div layout:fragment="content" class="container auth py-4">
 		<div class="register-card">
-
-			<div class="brand-side">
-				<div class="brand-icon">
-					<i class="fas fa-user-circle"></i>
-				</div>
-				<h2 class="title-text" th:text="#{label.login.welcome}">Welcome
-					Back!</h2>
-				<p th:text="#{label.login.welcome_description}">Sign in to
-					continue your shopping journey. Access your wishlist, cart, and
-					personalized recommendations.</p>
-				<div style="margin-top: 1.5rem;">
-					<i class="fas fa-arrow-right"
-						style="font-size: 1.5rem; opacity: 0.7;"></i>
-				</div>
-			</div>
 
 			<div class="form-side">
 				<h2 class="form-title title-text" th:text="#{label.login.title}">Log
@@ -37,23 +22,19 @@
 
 				<form method="post" th:action="@{/login}" id="loginForm"
 					class="needs-validation" novalidate>
-
 					<div th:if="${param.error != null}" class="alert alert-danger"
-						th:text="#{label.login.error}">Invalid phone number or
-						password.</div>
+						th:text="#{label.login.error}"></div>
 
 					<div class="input-group-custom">
 						<i class="fas fa-phone"></i> <input type="text"
 							class="form-control" name="phoneNumber"
-							th:placeholder="#{label.input.phone_no}"
-							placeholder="Phone number" required autofocus>
+							th:placeholder="#{label.input.phone_no}" required autofocus>
 					</div>
 
 					<div class="input-group-custom">
 						<i class="fas fa-lock"></i> <input type="password"
 							class="form-control" name="password"
-							th:placeholder="#{label.input.password}" placeholder="Password"
-							required>
+							th:placeholder="#{label.input.password}" required>
 					</div>
 
 					<div class="d-flex justify-content-between align-items-center mb-3">
@@ -70,41 +51,26 @@
 					<button type="submit" class="btn-register"
 						th:text="#{label.login.signin}">Sign In</button>
 
-					<div class="login-link mt-3">
+					<div class="login-link">
 						<span th:text="#{label.login.no_account}">Don't have an
 							account?</span> <a th:href="@{/register}"
 							th:text="#{label.login.register_link}">Register</a>
 					</div>
-				</form>
 
-				<div class="divider-or">
-					<span class="text-muted opacity-50 px-1" th:text="#{header.or}">or</span>
-				</div>
+					<div class="divider-or">
+						<span th:text="#{header.or}">or</span>
+					</div>
 
-				<div class="d-flex justify-content-center align-items-center gap-3">
-					<!-- Google Login -->
-					<div class="google-circle-wrapper">
+					<div class="d-flex justify-content-center align-items-center gap-3">
 						<a th:href="@{/oauth2/authorization/google}"
 							class="btn-google-circle"> <i class="fab fa-google"></i>
+						</a> <a th:href="@{/oauth2/authorization/facebook}"
+							class="btn-google-circle"> <i class="fab fa-facebook-f"></i>
+						</a> <a th:href="@{/oauth2/authorization/tiktok}"
+							class="btn-google-circle"> <i class="fab fa-tiktok"></i>
 						</a>
 					</div>
-
-					<!-- Google Login -->
-					<div class="google-circle-wrapper">
-						<a th:href="@{/oauth2/authorization/facebook}"
-							class="btn-google-circle"> <i class="fab fa-facebook-f text-primary"></i>
-						</a>
-					</div>
-
-					<!-- TikTok Login -->
-					<div class="google-circle-wrapper">
-						<a th:href="@{/oauth2/authorization/tiktok}"
-							class="btn-google-circle"> <i class="fab fa-tiktok text-black"></i>
-						</a>
-					</div>
-				</div>
-
-
+				</form>
 			</div>
 
 		</div>

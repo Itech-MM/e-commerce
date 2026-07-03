@@ -207,7 +207,10 @@ a:hover {
 	background: linear-gradient(135deg, #c6e2ff, #f9c6d3, #e0ccf8);
 	background-size: 400% 400%;
 }
-
+.glass-bg {
+	background: linear-gradient(135deg, #f5fcffb0, #e8f4fdad, #dceefbe8);
+	background-size: 400% 400%;
+}
 .glass {
 	background: linear-gradient(135deg, #f5fcffb0, #e8f4fdad, #dceefbe8);
 	backdrop-filter: var(--glass-blur);

@@ -148,7 +148,7 @@
         var currentPath = window.location.pathname;
         $('.navbar-nav .nav-link').each(function() {
             var link = $(this);
-            if (link.attr('href') === currentPath) {
+            if (link.attr('href') === currentPath && !link.attr('href').includes('login') && !link.attr('href').includes('register')) {
                 link.addClass('active');
             }
         });

@@ -57,28 +57,30 @@
 			</div>
 		</div>
 
-		<div class="container">
-			<div
-				th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
-		</div>
+		<div class="pastel-gradient pb-3">
+			<div class="py-3">
+				<div
+					th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
+			</div>
 
-		<div class="container">
-			<div th:replace="~{pages/home/new-arrivals :: new-arrival-items}"></div>
-		</div>
+			<div class="container">
+				<div th:replace="~{pages/home/new-arrivals :: new-arrival-items}"></div>
+			</div>
 
-		<div class="container">
-			<div th:replace="~{pages/home/our-brand :: brands}"></div>
-		</div>
+			<div class="container">
+				<div th:replace="~{pages/home/our-brand :: brands}"></div>
+			</div>
 
-		<div class="container">
-			<div
-				th:replace="~{pages/home/best-seller-items :: best-seller-items}"></div>
+			<div class="container">
+				<div
+					th:replace="~{pages/home/best-seller-items :: best-seller-items}"></div>
+			</div>
 		</div>
-
-		<div class="container">
-			<div th:replace="~{pages/home/shop-list :: shop-list}"></div>
+		<div class="glass-bg py-4">
+			<div class="container">
+				<div th:replace="~{pages/home/shop-list :: shop-list}"></div>
+			</div>
 		</div>
-
 	</div>
 	<div layout:fragment="scripts">
 		<script th:src="@{/plugins/carousel/owl.carousel.min.js}"></script>

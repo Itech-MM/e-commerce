@@ -1,188 +1,214 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      layout:decorate="~{layouts/base}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	layout:decorate="~{layouts/base}">
 <head>
-    <title th:text="#{header.new_arrivals}">New Arrivals</title>
-    <th:block layout:fragment="page-css">
-        <style>
-            .item-card {
-                width: 100%;
-            }
-            .hero-section {
-                border-radius: 1rem;
-                overflow: hidden;
-                box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            }
-            .hero-bg {
-                position: relative;
-                background-size: cover;
-                background-position: center;
-                min-height: 400px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .hero-overlay {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4));
-                z-index: 1;
-            }
-            .hero-content {
-                position: relative;
-                z-index: 2;
-                color: white;
-                max-width: 700px;
-                padding: 2rem;
-            }
-            .hero-content h1 {
-                text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-                letter-spacing: -0.5px;
-            }
-            .hero-content .lead {
-                font-size: 1.25rem;
-                text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
-            }
-            .hero-buttons .btn-primary {
-                background-color: #ff6b6b;
-                border-color: #ff6b6b;
-                transition: all 0.2s;
-            }
-            .hero-buttons .btn-primary:hover {
-                background-color: #ff5252;
-                border-color: #ff5252;
-                transform: translateY(-2px);
-            }
-            .hero-buttons .btn-outline-light {
-                border-width: 2px;
-                transition: all 0.2s;
-            }
-            .hero-buttons .btn-outline-light:hover {
-                background-color: rgba(255,255,255,0.2);
-                transform: translateY(-2px);
-            }
-            @media (max-width: 768px) {
-                .hero-bg {
-                    min-height: 300px;
-                }
-                .hero-content h1 {
-                    font-size: 2rem;
-                }
-                .hero-content .lead {
-                    font-size: 1rem;
-                }
-            }
-        </style>
-    </th:block>
+<title th:text="#{header.new_arrivals}">New Arrivals</title>
+<th:block layout:fragment="page-css">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
+	<style>
+.item-card {
+	width: 100%;
+}
+
+.hero-section {
+	border-radius: 0px;
+	overflow: hidden;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	margin-bottom: 3rem;
+}
+
+.hero-bg {
+	position: relative;
+	background-size: cover;
+	background-position: center;
+	min-height: 70vh;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+}
+
+.hero-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.2) 100%);
+	z-index: 1;
+}
+
+.hero-content {
+	position: relative;
+	z-index: 2;
+	color: white;
+	max-width: 700px;
+	padding: 4rem;
+	text-align: left;
+}
+
+.hero-content h1 {
+	font-size: 3.5rem;
+	font-weight: 800;
+	text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.6);
+	letter-spacing: -1px;
+	margin-bottom: 1rem;
+}
+
+.hero-content .lead {
+	font-size: 1.5rem;
+	text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.6);
+	margin-bottom: 2rem;
+	opacity: 0.9;
+}
+
+.hero-buttons .btn-outline-light {
+	border-width: 2px;
+	padding: 12px 30px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	transition: all 0.3s ease;
+	color: white;
+	border-color: white;
+}
+
+.hero-buttons .btn-outline-light:hover {
+	background-color: white;
+	color: #333;
+	transform: translateY(-3px);
+	box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.card-img-top img {
+	width: 100%;
+	height: 200px;
+	object-fit: cover;
+}
+
+@media (max-width: 768px) {
+	.hero-bg {
+		min-height: 400px;
+		justify-content: center;
+	}
+	.hero-content {
+		text-align: center;
+		padding: 2rem;
+	}
+	.hero-content h1 {
+		font-size: 2.2rem;
+	}
+	.hero-content .lead {
+		font-size: 1.1rem;
+	}
+	.card-img-top img {
+		height: 180px;
+	}
+}
+</style>
+</th:block>
 </head>
 <body>
-    <div layout:fragment="content" class="container">
-        <div class="hero-section mb-5">
-            <div class="hero-bg" th:style="'background-image: url(' + @{/images/bg/new-arrival-hero-bg-1.png} + ');'">
-                <div class="hero-overlay"></div>
-                <div class="hero-content text-center">
-                    <h2 class="fw-bold" th:text="#{new.arrivals.hero.title}">Fresh Arrivals</h2>
-                    <p class="lead mb-4" th:text="#{new.arrivals.hero.subtitle}">Discover the latest products added to our collection</p>
-                    <div class="hero-buttons">
-                        <a href="#productsSection" class="btn btn-outline-light btn-lg scroll-link" th:text="#{profile.view_all}">View All</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+	<div layout:fragment="content" class="">
+		<div class="hero-section mb-3">
+			<div class="hero-bg"
+				th:style="'background-image: url(' + @{/images/bg/new-arrival-hero-bg-2.png} + ');'">
+				<div class="hero-overlay"></div>
+				<div class="hero-content container">
+					<h1 class="fw-bold" th:text="#{new.arrivals.hero.title}">Fresh Arrivals</h1>
+					<p class="lead mb-4" th:text="#{new.arrivals.hero.subtitle}">Discover the latest products added to our collection</p>
+					<div class="hero-buttons d-flex gap-3">
+						<a href="#productsSection"
+							class="btn btn-outline-light btn-lg scroll-link"
+							th:text="#{profile.view_all}">View All</a>
+					</div>
+				</div>
+			</div>
+		</div>
 
-        <div id="productsSection" class="new-arrival-section">
-            <div class="section-header mb-2">
-                <h5 class="title-text" th:text="#{header.new_arrivals}">New Arrivals</h5>
-            </div>
+		<div id="productsSection" class="new-arrival-section container py-4">
+			<div class="section-header mb-2">
+				<h5 class="title-text" th:text="#{header.new_arrivals}">New Arrivals</h5>
+			</div>
 
-            <div class="products-grid">
-                <div class="row">
-                    <div th:each="item : ${itemList.results}"
-                         class="col-md-3 col-lg-2 mb-4">
-                        <div class="item-card glass h-100">
-                            <div class="badge-container">
-                                <div th:if="${item.newArrivalStatus == 1}" class="badge-new"
-                                     th:text="#{label.new}">New</div>
-                                <button class="fav-btn shadow"
-                                        th:data-productid="${item.productId}"
-                                        th:classappend="${item.productDTO.fav ? 'active':''}">
-                                    <i class="far fa-heart"></i>
-                                </button>
-                            </div>
-                            <div class="card-img-top">
-                                <a th:href="@{/product/detail(id=${item.productId}, itemId=${item.id})}">
-                                    <img th:src="${item.defaultImage}" class=""
-                                         th:alt="${item.name}">
-                                </a>
-                            </div>
-                            <div class="card-body">
-                                <h5 class="card-title"
-                                    th:text="${#locale.language == 'mm' ? item.nameMm : item.name}">Item name</h5>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="d-flex flex-column">
-                                        <span><span class="price"
-                                                    th:text="${item.sellPriceDesc}">0</span><strong
-                                                class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
-                                        <span><span class="original-price"
-                                                    th:if="${item.originalPrice != null and item.originalPrice > 0}"
-                                                    th:text="${item.originalPriceDesc}">0</span> <strong
-                                                class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
-                                    </div>
-                                    <div class="d-flex">
-                                        <button th:data-itemid="${item.id}" data-quantity="1"
-                                                class="btn btn-add-to-cart text-white fs-6 px-3">
-                                            <i class="fas fa-cart-plus"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+			<div class="products-grid pt-2 ">
+				<div class="row">
+					<div th:each="item : ${itemList.results}"
+						class="col-6 col-md-3 col-lg-2 mb-4">
+						<div class="item-card glass h-100">
+							<div class="badge-container">
+								<div th:if="${item.newArrivalStatus == 1}" class="badge-new"
+									th:text="#{label.new}">New</div>
+								<button class="fav-btn shadow"
+									th:data-productid="${item.productId}"
+									th:classappend="${item.productDTO.fav ? 'active':''}">
+									<i class="far fa-heart"></i>
+								</button>
+							</div>
+							<div class="card-img-top">
+								<a th:href="@{/product/detail(id=${item.productId}, itemId=${item.id})}">
+									<img th:src="${item.defaultImage}" th:alt="${item.name}">
+								</a>
+							</div>
+							<div class="card-body">
+								<h5 class="card-title"
+									th:text="${#locale.language == 'mm' ? item.nameMm : item.name}">Item name</h5>
+								<div class="d-flex justify-content-between align-items-center">
+									<div class="d-flex flex-column">
+										<span><span class="price" th:text="${item.sellPriceDesc}">0</span><strong class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
+										<span><span class="original-price" th:if="${item.originalPrice != null and item.originalPrice > 0}" th:text="${item.originalPriceDesc}">0</span> <strong class="currency-suffix" th:text="${shop.currencyDTO.suffix}"></strong></span>
+									</div>
+									<div class="d-flex">
+										<button th:data-itemid="${item.id}" data-quantity="1"
+											class="btn btn-add-to-cart text-white fs-6 px-3">
+											<i class="fas fa-cart-plus"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
-            <nav aria-label="Page navigation" class="mt-4">
-                <ul class="pagination justify-content-center" id="pagination"></ul>
-            </nav>
-        </div>
-    </div>
+			<nav aria-label="Page navigation" class="mt-4">
+				<ul class="pagination justify-content-center" id="pagination"></ul>
+			</nav>
+		</div>
+	</div>
 
-    <div layout:fragment="scripts">
-        <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
-        <script th:inline="javascript">
-            $(document).ready(function() {
-                var totalPages = /*[[${itemList.totalPage}]]*/1;
-                var currentPage = /*[[${searchDTO.pageNo != null ? searchDTO.pageNo : 1}]]*/1;
+	<div layout:fragment="scripts">
+		<script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:inline="javascript">
+			$(document).ready(function() {
+				var totalPages = /*[[${itemList.totalPage}]]*/1;
+				var currentPage = /*[[${searchDTO.pageNo != null ? searchDTO.pageNo : 1}]]*/1;
 
-                if (totalPages > 1) {
-                    $('#pagination').twbsPagination({
-                        totalPages: totalPages,
-                        startPage: currentPage,
-                        visiblePages: 5,
-                        initiateStartPageClick: false,
-                        onPageClick: function(event, page) {
-                            $('#pageNoInput').val(page);
-                            $('#productSearchForm').submit();
-                        }
-                    });
-                }
+				if (totalPages > 1) {
+					$('#pagination').twbsPagination({
+						totalPages : totalPages,
+						startPage : currentPage,
+						visiblePages : 5,
+						initiateStartPageClick : false,
+						onPageClick : function(event, page) {
+							$('#pageNoInput').val(page);
+							$('#productSearchForm').submit();
+						}
+					});
+				}
 
-                $('.scroll-link').on('click', function(e) {
-                    e.preventDefault();
-                    var target = $(this.getAttribute('href'));
-                    if (target.length) {
-                        $('html, body').animate({
-                            scrollTop: target.offset().top - 100
-                        }, 200);
-                    }
-                });
-            });
-        </script>
-    </div>
+				$('.scroll-link').on('click', function(e) {
+					e.preventDefault();
+					var target = $(this.getAttribute('href'));
+					if (target.length) {
+						$('html, body').animate({
+							scrollTop : target.offset().top - 100
+						}, 200);
+					}
+				});
+			});
+		</script>
+	</div>
 </body>
 </html>

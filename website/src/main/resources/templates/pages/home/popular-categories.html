@@ -7,7 +7,7 @@
 <body>
 	<th:block th:fragment="popular-categories"
 		th:if="${popularCategoryList != null and not #lists.isEmpty(popularCategoryList)}">
-		<div class="popular-categories-section my-4">
+		<div class="container popular-categories-section my-4">
 			<div class="">
 				<h5 class="title-text" th:text="#{label.shop_by_category}">Shop By Category</h5>
 				<!-- <p class="title-descrition-text" th:text="#{label.shop_by_category_description}">Explore our wide range of premium collections</p> -->
