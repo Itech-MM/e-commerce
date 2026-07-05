@@ -23,41 +23,9 @@ public class ContactController {
 	private final SystemSettingService systemSettingService;
 
 	@GetMapping("/contact")
-	public String contactPage(Model model, @RequestParam(required = false) Long id) {
-
-		SystemSettingDTO contactPerson = systemSettingService.getByCode(SystemSettingConstants.CONTACT_PERSON);
-
-		SystemSettingDTO contactPhone = systemSettingService.getByCode(SystemSettingConstants.CONTACT_PHONE);
-
-		SystemSettingDTO contactEmail = systemSettingService.getByCode(SystemSettingConstants.CONTACT_EMAIL);
-
-		SystemSettingDTO facebookLink = systemSettingService.getByCode(SystemSettingConstants.FACEBOOK_LINK);
-
-		SystemSettingDTO tiktokLink = systemSettingService.getByCode(SystemSettingConstants.TIKTOK_LINK);
-
-		SystemSettingDTO loc = systemSettingService.getByCode(SystemSettingConstants.LOCATION);
-
-		SystemSettingDTO vibPhone = systemSettingService.getByCode(SystemSettingConstants.VIBER_PHONE);
-
-		model.addAttribute("contactPerson", contactPerson.getValue());
-
-		model.addAttribute("contactPerson", contactPerson.getValue());
-		model.addAttribute("contactPhone", contactPhone.getValue());
-		model.addAttribute("contactEmail", contactEmail.getValue());
-		model.addAttribute("facebookLink", facebookLink.getValue());
-		model.addAttribute("tiktokLink", tiktokLink.getValue());
-		model.addAttribute("loc", loc.getValue());
-		model.addAttribute("viberPhone", vibPhone.getValue());
-		return "pages/contact/contact-page";
-
-	}
-
-	@PostMapping("/contact")
-	public String contactPage(@Valid Model model, BindingResult bindingResult) {
+	public String contactPage(@Valid Model model, @RequestParam(required = false) Long id) {
 		System.out.println("HELLO CONTACT1");
-		if (bindingResult.hasErrors()) {
-			return "redirect:/contact";
-		}
+
 
 		SystemSettingDTO contactPerson = systemSettingService.getByCode(SystemSettingConstants.CONTACT_PERSON);
 
