@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.springframework.context.MessageSource;
@@ -152,4 +153,10 @@ public class CommonUtils {
 	    BigDecimal divided = amount.divide(fifty, 0, RoundingMode.HALF_UP);
 	    return divided.multiply(fifty);
 	}
+	
+	
+	public static String generateRandomCode() {
+		return UUID.randomUUID().toString().replace("-", "").substring(0, 14).toUpperCase();
+	}
+	
 }

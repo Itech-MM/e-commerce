@@ -21,17 +21,25 @@ public class CustomOauth2ClientRequestResolver implements OAuth2AuthorizationReq
 
 	@Override
 	public OAuth2AuthorizationRequest resolve(HttpServletRequest request) {
-		return customizeRequest(this.defaultResolver.resolve(request));
+		return customizeRequest(this.defaultResolver.resolve(request), request);
 	}
 
 	@Override
 	public OAuth2AuthorizationRequest resolve(HttpServletRequest request, String clientRegistrationId) {
-		return customizeRequest(this.defaultResolver.resolve(request, clientRegistrationId));
+		return customizeRequest(this.defaultResolver.resolve(request, clientRegistrationId), request);
 	}
 
-	private OAuth2AuthorizationRequest customizeRequest(OAuth2AuthorizationRequest authRequest) {
+	private OAuth2AuthorizationRequest customizeRequest(OAuth2AuthorizationRequest authRequest, HttpServletRequest request) {
 		if (authRequest == null) {
 			return null;
+		}
+
+		String targetUrl = request.getParameter("targetUrl");
+		if (targetUrl != null && !targetUrl.isEmpty()) {
+			String compositeState = authRequest.getState() + "::" + targetUrl;
+			authRequest = OAuth2AuthorizationRequest.from(authRequest)
+					.state(compositeState)
+					.build();
 		}
 
 		String registrationId = (String) authRequest.getAttribute("registration_id");
@@ -41,6 +49,13 @@ public class CustomOauth2ClientRequestResolver implements OAuth2AuthorizationReq
 		}
 		if ("facebook".equals(registrationId)) {
 			return customizeFacebookRequest(authRequest, registrationId);
+		}
+
+		if (targetUrl != null && !targetUrl.isEmpty() && authRequest.getAuthorizationRequestUri() != null) {
+			String updatedUri = UriComponentsBuilder.fromUriString(authRequest.getAuthorizationRequestUri())
+					.replaceQueryParam("state", authRequest.getState())
+					.build(true).toUriString();
+			return OAuth2AuthorizationRequest.from(authRequest).authorizationRequestUri(updatedUri).build();
 		}
 
 		return authRequest;
@@ -72,6 +87,7 @@ public class CustomOauth2ClientRequestResolver implements OAuth2AuthorizationReq
 		}
 
 		String uri = UriComponentsBuilder.fromUriString(authRequest.getAuthorizationRequestUri())
+				.replaceQueryParam("state", authRequest.getState())
 				.queryParam("auth_type", "rerequest").build(true).toUriString();
 
 		return OAuth2AuthorizationRequest.from(authRequest).authorizationRequestUri(uri).build();

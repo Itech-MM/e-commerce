@@ -19,7 +19,7 @@ public class Oauth2UserDTO extends DefaultOAuth2User {
 	private static final long serialVersionUID = 7240058379282801247L;
 	
 	private final Long userId;
-	private final boolean needsPhone;
+	private boolean needsPhone;
 	private final String username;
 
 	public Oauth2UserDTO(Collection<? extends GrantedAuthority> authorities, Map<String, Object> attributes,

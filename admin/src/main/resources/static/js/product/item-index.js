@@ -1,21 +1,19 @@
-
 let isLoading = false;
 let currentRequest = null;
 let paginationInitialized = false;
+let currentShareItemId = null;
+let currentBaseShareLink = '';
 
 $(document).ready(function() {
 
-	// initial load
 	loadItems(0);
 
-	// events
 	$('#searchBtn').off('click').on('click', () => loadItems(0));
 	$('#resetBtn').off('click').on('click', () => {
 		$('#searchForm')[0].reset();
 		loadItems(0);
 	});
 
-	// submit on Enter or change limit
 	$('#searchForm').on('keypress change', 'input, select', function(e) {
 		if (e.type === 'keypress' && e.which === 13) {
 			e.preventDefault();
@@ -25,7 +23,6 @@ $(document).ready(function() {
 		}
 	});
 
-	// product search
 	$(".search-select2").select2({
 		ajax: {
 			url: CONTEXT_PATH + 'products/search',
@@ -33,7 +30,6 @@ $(document).ready(function() {
 			contentType: 'application/json',
 			delay: 250,
 			data: function(params) {
-				// Prepare the search data
 				var searchData = {
 					name: params.term,
 					pageNo: params.page || 1
@@ -62,6 +58,53 @@ $(document).ready(function() {
 		allowClear: true
 	});
 
+	$('#btnGenerateShare').on('click', function() {
+		if (!currentShareItemId) return;
+		
+		const $btn = $(this);
+		$btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Generating...');
+		
+		$.ajax({
+			url: CONTEXT_PATH + 'content/share/generate',
+			type: 'POST',
+			contentType: 'application/json',
+			data: JSON.stringify({ itemId: currentShareItemId }),
+			success: function(response) {
+				if (response && response.success && response.data) {
+					displayShareLink(response.data.shareLink);
+				} else {
+					showError('Failed to generate link');
+				}
+			},
+			error: function() {
+				showError('Error generating link');
+			},
+			complete: function() {
+				$btn.prop('disabled', false).html('<i class="fas fa-magic me-1"></i> Generate Link');
+			}
+		});
+	});
+
+	$('#shareTargetSelect').on('change', function() {
+		updateTargetedLink();
+	});
+
+	$('#btnCopyShare').on('click', function() {
+		const linkText = $('#shareLinkInput').val();
+		if (!linkText) return;
+		
+		navigator.clipboard.writeText(linkText).then(() => {
+			const $btn = $(this);
+			const originalHtml = $btn.html();
+			$btn.removeClass('btn-outline-secondary').addClass('btn-success').html('<i class="fas fa-check"></i> Copied!');
+			setTimeout(() => {
+				$btn.removeClass('btn-success').addClass('btn-outline-secondary').html(originalHtml);
+			}, 2000);
+		}).catch(() => {
+			showError('Failed to copy to clipboard');
+		});
+	});
+
 });
 
 function buildSearchPayload(page) {
@@ -73,7 +116,7 @@ function buildSearchPayload(page) {
 		newArrivalStatus: $('#newArrivalStatus').length ? parseIntOrNull($('#newArrivalStatus').val()) : null,
 		popularStatus: $('#popularStatus').length ? parseIntOrNull($('#popularStatus').val()) : null,
 		promotionStatus: $('#promotionStatus').length ? parseIntOrNull($('#promotionStatus').val()) : null,
-		pageNo: (page != null) ? (page + 1) : 1,    // server likely expects 1-based pageNo
+		pageNo: (page != null) ? (page + 1) : 1,
 		limit: $('#limit').length ? parseIntOrNull($('#limit').val()) : 10
 	};
 }
@@ -183,6 +226,10 @@ function renderTable(items, requestedPage, pageNoFromServer) {
                         <a href="${CONTEXT_PATH}product/${item.productId ?? (item.product?.id ?? '')}/items/${item.id}/edit" class="btn btn-outline-primary btn-sm">
                             <i class="fas fa-edit"></i>
                         </a>
+                        <button type="button" class="btn btn-outline-success btn-sm"
+                                onclick="openShareModal(${item.id}, '${escapeJs(item.name ?? '')}')">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
                         <button type="button" class="btn btn-outline-danger btn-sm"
                                 onclick="openDeleteItemModal(${item.id}, '${escapeJs(item.name ?? '')}', ${item.productId ?? (item.product?.id ?? 'null')})">
                             <i class="fas fa-trash"></i>
@@ -223,6 +270,54 @@ function setupPagination(activePageZeroBased, totalPageCount) {
 		paginationInitialized = true;
 	}
 }
+
+function openShareModal(itemId, itemName) {
+	currentShareItemId = itemId;
+	$('#shareItemName').text(itemName || '');
+	$('#shareTargetSelect').val('tiktok');
+	
+	$('#shareModalLoading').removeClass('d-none');
+	$('#shareModalEmptyState').addClass('d-none');
+	$('#shareModalLinkState').addClass('d-none');
+	
+	$('#shareItemModal').modal('show');
+	
+	$.ajax({
+		url: CONTEXT_PATH + 'content/share/item/' + itemId,
+		type: 'GET',
+		success: function(response) {
+			$('#shareModalLoading').addClass('d-none');
+			if (response && response.success && response.data && response.data.length > 0) {
+				displayShareLink(response.data[0].shareLink);
+			} else {
+				$('#shareModalEmptyState').removeClass('d-none');
+			}
+		},
+		error: function() {
+			$('#shareModalLoading').addClass('d-none');
+			showError('Failed to fetch share details');
+			$('#shareItemModal').modal('hide');
+		}
+	});
+}
+
+function displayShareLink(link) {
+	$('#shareModalEmptyState').addClass('d-none');
+	$('#shareModalLoading').addClass('d-none');
+	currentBaseShareLink = link;
+	updateTargetedLink();
+	$('#shareModalLinkState').removeClass('d-none');
+}
+
+function updateTargetedLink() {
+	const target = $('#shareTargetSelect').val();
+	if (target) {
+		$('#shareLinkInput').val(currentBaseShareLink + '?target=' + target);
+	} else {
+		$('#shareLinkInput').val(currentBaseShareLink);
+	}
+}
+
 function openDeleteItemModal(itemId, itemName, productId) {
 	$('#deleteItemForm').attr('action', `${CONTEXT_PATH}product/${productId}/items/${itemId}/delete`);
 	$('#deleteItemName').text(itemName || '');
@@ -250,10 +345,10 @@ function escapeHtml(unsafe) {
 		.replace(/'/g, '&#039;');
 }
 
-// escape for putting into single-quoted JS string attribute
 function escapeJs(s) {
 	if (s === null || s === undefined) return '';
 	return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
 }
 
 window.openDeleteItemModal = openDeleteItemModal;
+window.openShareModal = openShareModal;

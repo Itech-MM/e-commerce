@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -97,7 +99,7 @@ public class AuthController {
 
 	@PostMapping("/complete-registration")
 	public String completeRegistration(@Valid @ModelAttribute CustomerDTO customer, BindingResult result,
-			Authentication authentication, RedirectAttributes redirectAttributes, Model model) {
+			Authentication authentication, RedirectAttributes redirectAttributes, Model model, HttpServletRequest request) {
 
 		Object principal = authentication.getPrincipal();
 		if (!(principal instanceof Oauth2UserDTO)) {
@@ -112,14 +114,11 @@ public class AuthController {
 		this.customerService.validateCustomerDTO(customer, result);
 		
 		if (result.hasErrors()) {
-			/* model.addAttribute("customer", customer); */
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, messageSource.getMessage("error.customer.register",
 					null, "An error occurred", LocaleContextHolder.getLocale()));
 			
 			return "pages/customer/complete-registration";
 		}
-
-		
 
 		try {
 			CustomerDTO existing = customerService.getCustomerById(customerId);
@@ -133,6 +132,18 @@ public class AuthController {
 			existing.setStatus(ActiveStatus.ACTIVE.getCode());
 			
 			customerService.manageCustomer(existing);
+			
+			oauthUser.setNeedsPhone(false);
+			
+			HttpSession session = request.getSession(false);
+			if (session != null) {
+				String shareRedirectUrl = (String) session.getAttribute("SHARE_REDIRECT_URL");
+				if (shareRedirectUrl != null) {
+					session.removeAttribute("SHARE_REDIRECT_URL");
+					return "redirect:" + shareRedirectUrl;
+				}
+			}
+			
 			redirectAttributes.addFlashAttribute("success", "Profile completed successfully!");
 			return "redirect:/home";
 		} catch (Exception e) {
@@ -141,23 +152,22 @@ public class AuthController {
 			return "redirect:/complete-registration";
 		}
 	}
-	
+
 	@PostMapping("/complete-registration/validate")
 	@ResponseBody
 	public Map<String, String> validateCustomer(Authentication authentication, @RequestBody CustomerDTO body) {
-	    BindingResult bindingResult = new MapBindingResult(new HashMap<>(), "customer");
-	    
-	    Object principal = authentication.getPrincipal();
+		BindingResult bindingResult = new MapBindingResult(new HashMap<>(), "customer");
+		
+		Object principal = authentication.getPrincipal();
 		if (principal instanceof Oauth2UserDTO) {
 			Oauth2UserDTO oauthUser = (Oauth2UserDTO) principal;
 			Long customerId = oauthUser.getUserId();
-			System.out.println("customer id:: " + customerId);
 			body.setId(customerId);
 		}
-	    
-	    this.customerService.validateCustomerDTO(body, bindingResult);
-	    
-	    return CommonUtils.getErrors(bindingResult, messageSource);
+		
+		this.customerService.validateCustomerDTO(body, bindingResult);
+		
+		return CommonUtils.getErrors(bindingResult, messageSource);
 	}
 
 }
