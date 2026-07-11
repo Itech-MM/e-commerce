@@ -26,7 +26,6 @@
 	cursor: pointer;
 }
 </style>
-
 		<th:block th:fragment="categoryTreeNodes(categories)">
 			<th:block th:each="category : ${categories}">
 				<li class="category-item">
@@ -154,6 +153,7 @@
 									<li id="noNotificationsItemMobile"
 										class="dropdown-item text-center text-muted py-4">No new
 										notifications</li>
+										
 								</th:block>
 								<th:block th:each="n : ${notifications}">
 									<li
@@ -181,9 +181,7 @@
 										</div>
 									</li>
 								</th:block>
-								<!-- <li class="dropdown-footer bg-light text-center p-3 border-top sticky-top rounded-bottom-4" style="bottom: 0;">
-									<a th:href="@{/customer/notifications}" class="small text-primary fw-bold text-decoration-none">View all notifications</a>
-								</li> -->
+								 
 							</ul>
 						</div>
 
@@ -278,9 +276,13 @@
 										<strong class="text-dark fs-6">Notifications</strong>
 									</li>
 									<th:block th:if="${#lists.isEmpty(notifications)}">
-										<li id="noNotificationsItem"
+										<!--<li id="noNotificationsItem"
 											class="dropdown-item text-center text-muted py-4">No new
-											notifications</li>
+											notifications</li>-->
+											
+										<li><a class="dropdown-item rounded-pill py-2"
+											th:href="@{/customer-page/notifications/list}">
+										<span>View All</span></a></li>
 									</th:block>
 									<th:block th:each="n : ${notifications}">
 										<li
@@ -309,9 +311,6 @@
 											</div>
 										</li>
 									</th:block>
-									<!-- <li class="dropdown-footer bg-light text-center p-3 border-top sticky-top rounded-bottom-4" style="bottom: 0;">
-									<a th:href="@{/customer/notifications}" class="small text-primary fw-bold text-decoration-none">View all notifications</a>
-								</li> -->
 								</ul>
 							</div>
 

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/customer-layout}">
+<head>
+    <title>Notifications</title>
+    <th:block layout:fragment="page-css">
+        <style>
+            .order-card {
+                transition: all 0.2s ease;
+                border: 1px solid rgba(0,0,0,0.08);
+                border-radius: 1rem;
+                overflow: hidden;
+            }
+            .order-card:hover {
+                box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+                transform: translateY(-2px);
+            }
+            .order-header {
+                background-color: #f8f9fa;
+                padding: 1rem 1.5rem;
+                border-bottom: 1px solid #e9ecef;
+                cursor: pointer;
+            }
+            .order-body {
+                padding: 0;
+                transition: all 0.3s;
+                background: #fff;
+            }
+            .order-items {
+                padding: 1.5rem;
+                background: #fff;
+                border-top: 1px solid #e9ecef;
+            }
+            .order-item-img {
+                width: 70px;
+                height: 70px;
+                object-fit: cover;
+                border-radius: 0.5rem;
+            }
+            .status-badge {
+                font-size: 0.75rem;
+                font-weight: 500;
+                padding: 0.35rem 0.75rem;
+                border-radius: 2rem;
+            }
+            .status-badge.finished { background-color: #d1e7dd; color: #0f5132; }
+            .status-badge.pending { background-color: #fff3cd; color: #856404; }
+            .status-badge.delivery { background-color: #cff4fc; color: #055160; }
+            .status-badge.ship { background-color: #e2e3e5; color: #41464b; }
+            .status-badge.cancel { background-color: #f8d7da; color: #842029; }
+            .payment-badge.paid { background-color: #d1e7dd; color: #0f5132; }
+            .payment-badge.unpaid { background-color: #f8d7da; color: #842029; }
+            .expand-icon {
+                transition: transform 0.2s;
+            }
+            .expanded .expand-icon {
+                transform: rotate(180deg);
+            }
+            .filter-bar {
+                background: #fff;
+                border-radius: 1rem;
+                padding: 1rem;
+                margin-bottom: 1.5rem;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+                position: sticky;
+                top: 100px;
+                z-index: 100;
+            }
+            .order-summary-total {
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: #0d6efd;
+            }
+            @media (max-width: 768px) {
+                .order-header .row > div {
+                    margin-bottom: 0.5rem;
+                }
+                .filter-bar {
+                	position: unset;
+                }
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="container py-3 py-md-4">
+        <h2 class="h4 mb-4 fw-semibold">Notifications</h2>
+
+        <!-- Search / Filter Section -->
+        <div class="filter-bar border border-1 shadow">
+            <form id="searchForm" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold" th:text="#{order.list.filter.start_date}">From Date</label>
+                    <input type="date" id="searchStartDate" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold" th:text="#{order.list.filter.end_date}">To Date</label>
+                    <input type="date" id="searchEndDate" class="form-control">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="button" id="searchBtn" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                    <button type="button" id="resetBtn" class="btn btn-outline-secondary"><i class="fas fa-redo-alt"></i></button>
+                </div>
+            </form>
+        </div>
+
+        <div id="ordersContainer">
+            <div id="loadingSpinner" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted" th:text="#{order.list.loading}">Loading orders...</p>
+            </div>
+            <div id="notiList"></div>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="text-muted small" id="resultInfo"></div>
+                <nav>
+                    <ul id="pagination" class="pagination pagination-sm mb-0"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="modals">
+</div>
+
+<div layout:fragment="scripts">
+    <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+    <script th:inline="javascript">
+        window.CONTEXT_PATH = /*[[@{/}]]*/ '';
+        window.INITIAL_PAGE_DATA = {
+            pageNo: 0,
+            totalPages: 1,
+            limit: 10,
+            pageCount: 0,
+            totalRecords: 0
+        };
+    </script>
+    <script th:src="@{/js/notifications/notification-list.js}"></script>
+</div>
+</body>
+</html>

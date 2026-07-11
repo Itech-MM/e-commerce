@@ -27,6 +27,14 @@
                 <i class="fas fa-heart menu-icon fa-fw text-danger"></i>
                 <span th:text="#{profile.wishlist}">Wishlist</span>
             </a>
+			
+			<a th:href="@{/customer-page/notifications/list}"
+               class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
+               data-page="notifications">
+			 	<i class="fas fa-bell"></i>  
+                <span th:text="#{profile.notifications}">Notifications</span>
+            </a>
+						
             <a th:href="@{/customer/address}"
                class="nav-link-modern d-flex align-items-center gap-3 text-decoration-none"
                data-page="addresses">
