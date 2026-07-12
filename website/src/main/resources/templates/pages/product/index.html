@@ -21,7 +21,6 @@
 }
 
 .card-img-top {
-	height: 180px;
 	justify-content: center;
 }
 
@@ -114,7 +113,7 @@
 				</div>
 				<div class="col-md-8">
 
-					<div th:replace="~{pages/home/banner :: banner}"></div>
+					<!-- <div th:replace="~{pages/home/banner :: banner}"></div> -->
 
 					<div class="mt-3"
 						th:if="${productList != null and not #lists.isEmpty(productList.results)}">

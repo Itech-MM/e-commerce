@@ -12,11 +12,12 @@ import org.flexitech.projects.ecommerce.commons.exceptions.CartItemNotFoundExcep
 import org.flexitech.projects.ecommerce.commons.exceptions.CustomerNotFoundException;
 import org.flexitech.projects.ecommerce.commons.exceptions.ItemNotAvailableException;
 import org.flexitech.projects.ecommerce.commons.exceptions.ItemNotFoundException;
-import org.flexitech.projects.ecommerce.commons.exceptions.SystemSettingNotFoundException;
+import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.cart.CartDTO;
 import org.flexitech.projects.ecommerce.dto.cart.CartRequestDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
+import org.flexitech.projects.ecommerce.dto.item.PriceCalculationResult;
 import org.flexitech.projects.ecommerce.dto.system_setting.SystemSettingDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.cart.Cart;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
@@ -26,6 +27,7 @@ import org.flexitech.projects.ecommerce.persistence.repositories.cart.CartReposi
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
+import org.flexitech.projects.ecommerce.services.item.ItemPriceLookupService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.system_setting.SystemSettingService;
 import org.springframework.stereotype.Service;
@@ -46,6 +48,7 @@ public class CartServiceImpl implements CartService {
 	private final ImageUtils imageUtils;
 	private final ShopRepository shopRepository;
 	private final ItemService itemService;
+	private final ItemPriceLookupService itemPriceLookupService;
 
 	@Override
 	public List<CartDTO> getActiveCustomerCart(Long customerId) {
@@ -54,6 +57,8 @@ public class CartServiceImpl implements CartService {
 				.stream().map(c -> {
 					CartDTO dto = new CartDTO(c);
 					ItemDTO item = resolveItemImagePath(c.getItem());
+					PriceCalculationResult priceResult = itemPriceLookupService.getPriceForItem(c.getItem(), null, 1);
+					applyDynamicPricing(item, priceResult);
 					dto.setItemDTO(item);
 					return dto;
 				}).toList();
@@ -64,6 +69,8 @@ public class CartServiceImpl implements CartService {
 		return cartRepository.findActiveCartsByCustomerIdAndCartIds(customerId, ids).stream().map(c -> {
 			CartDTO dto = new CartDTO(c);
 			ItemDTO item = resolveItemImagePath(c.getItem());
+			PriceCalculationResult priceResult = itemPriceLookupService.getPriceForItem(c.getItem(), null, 1);
+			applyDynamicPricing(item, priceResult);
 			dto.setItemDTO(item);
 			return dto;
 		}).toList();
@@ -105,14 +112,13 @@ public class CartServiceImpl implements CartService {
 			throw new ItemNotAvailableException("Item not available.");
 		}
 
-		BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(totalQuantity));
+		BigDecimal finalPrice = calculateEffectivePrice(item, shop != null ? shop.getId() : null, totalQuantity);
 
 		long expirationDurationMs = getCartExpirationDuration();
-
 		Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
 
 		cart.setQuantity(totalQuantity);
-		cart.setTotalPrice(totalPrice);
+		cart.setTotalPrice(finalPrice);
 		cart.setExpiration(expiration);
 		cart.setStatus(ActiveStatus.ACTIVE.getCode());
 		cart.setShop(shop);
@@ -135,12 +141,13 @@ public class CartServiceImpl implements CartService {
 				.orElseThrow(() -> new CartItemNotFoundException(
 						"Cart item not found for customer " + customerId + " and item " + itemId));
 
-		BigDecimal totalPrice = item.getSellPrice().multiply(BigDecimal.valueOf(newQuantity));
+		BigDecimal finalPrice = calculateEffectivePrice(item, cart.getShop() != null ? cart.getShop().getId() : null, newQuantity);
+		
 		long expirationDurationMs = getCartExpirationDuration();
 		Date expiration = new Date(System.currentTimeMillis() + expirationDurationMs);
 
 		cart.setQuantity(newQuantity);
-		cart.setTotalPrice(totalPrice);
+		cart.setTotalPrice(finalPrice);
 		cart.setExpiration(expiration);
 		cart.setUpdatedTime(new Date());
 
@@ -151,6 +158,28 @@ public class CartServiceImpl implements CartService {
 		return dto;
 	}
 
+	private BigDecimal calculateEffectivePrice(Item item, Long shopId, int quantity) {
+		PriceCalculationResult result = itemPriceLookupService.getPriceForItem(item, shopId, quantity);
+		return result.finalSellPrice().multiply(BigDecimal.valueOf(quantity));
+	}
+
+	private void applyDynamicPricing(ItemDTO dto, PriceCalculationResult priceResult) {
+		if (priceResult == null) return;
+		
+		dto.setOriginalPrice(priceResult.baseSellPrice());
+		dto.setOriginalPriceDesc(CommonUtils.formatNumber(priceResult.baseSellPrice()));
+		dto.setSellPrice(priceResult.finalSellPrice()); 
+		dto.setSellPriceDesc(CommonUtils.formatNumber(priceResult.finalSellPrice()));
+		dto.setHasPromotion(priceResult.promotionApplied());
+		dto.setPromotionLabel(priceResult.promoSummary());
+		dto.setDiscountAmount(priceResult.totalDiscount());
+		dto.setDiscountAmountDesc(CommonUtils.formatNumber(priceResult.totalDiscount()));
+		dto.setDiscountPercent(priceResult.discountPercent());
+		dto.setRewardType(priceResult.rewardType());
+		dto.setFreeGiftSku(priceResult.freeGiftSku());
+		dto.setFreeGiftQuantity(priceResult.freeGiftQuantity());
+	}
+	
 	@Override
 	@Transactional
 	public void removeCartItem(Long customerId, Long itemId) throws CartItemNotFoundException {
@@ -187,18 +216,10 @@ public class CartServiceImpl implements CartService {
 				int minutes = Integer.parseInt(value.trim());
 				if (minutes > 0) {
 					return minutes * 60 * 1000L;
-				} else {
-					log.warn(
-							"Cart expiration minutes from system setting is not positive ({}). Using default 30 minutes.",
-							minutes);
 				}
-			} else {
-				log.warn("Cart expiration minutes system setting has empty value. Using default 30 minutes.");
 			}
-		} catch (SystemSettingNotFoundException e) {
-			log.warn("Cart expiration minutes system setting not found. Using default 30 minutes.");
-		} catch (NumberFormatException e) {
-			log.error("Invalid number format for cart expiration minutes system setting. Using default 30 minutes.", e);
+		} catch (Exception e) {
+			log.warn("Using default cart expiration.", e);
 		}
 
 		return defaultDurationMs;

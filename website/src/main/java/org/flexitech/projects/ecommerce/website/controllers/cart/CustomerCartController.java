@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.website.controllers.cart;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.cart.CartDTO;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
 import org.flexitech.projects.ecommerce.services.cart.CartService;
@@ -34,6 +35,7 @@ public class CustomerCartController {
 		    
 		    model.addAttribute("cartList", cartList);
 		    model.addAttribute("cartTotal", cartTotal);
+		    model.addAttribute("cartTotalDesc", CommonUtils.formatNumber(cartTotal));
 		    
 		return "pages/customer/carts";
 	}

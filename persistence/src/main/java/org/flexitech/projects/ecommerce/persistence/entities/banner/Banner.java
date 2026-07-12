@@ -22,6 +22,10 @@ public class Banner extends BasedEntity{
 	
 	@Column(name = "image_url")
 	private String imageUrl;
+	
+	@Column(name = "mobile_view_image_url")
+	private String mobileViewImageUrl;
+	
 	private Integer type;
 	
 	@Column(name = "platfor_type")

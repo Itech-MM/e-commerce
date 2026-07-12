@@ -1,41 +1,69 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Banner Fragment</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <th:block th:fragment="banner">
-    <div th:if="${bannerList != null and not #lists.isEmpty(bannerList.results)}" id="bannerCarousel" class="carousel slide image-container" data-bs-ride="carousel">
-        <!-- Indicators -->
-        <div class="carousel-indicators">
-            <button th:each="banner, stat : ${bannerList.results}" type="button"
-                    th:data-bs-target="'#bannerCarousel'"
-                    th:data-bs-slide-to="${stat.index}"
-                    th:class="${stat.first} ? 'active' : ''"
-                    th:aria-current="${stat.first} ? 'true' : null"
-                    th:aria-label="'Slide ' + ${stat.count}"></button>
-        </div>
-
-        <!-- Carousel items -->
-        <div class="carousel-inner banner">
-            <div th:each="banner, stat : ${bannerList.results}" class="carousel-item" th:classappend="${stat.first} ? 'active' : ''">
-                <a th:if="${banner.link != null and !banner.link.isEmpty()}" th:href="${banner.link}">
-                    <img th:src="${banner.imageUrl}" class="d-block" th:alt="${banner.name}">
-                </a>
-                <img th:unless="${banner.link != null and !banner.link.isEmpty()}" th:src="${banner.imageUrl}" class="d-block" th:alt="${banner.name}">
+    <div class="hero-wrapper" th:if="${bannerList != null and not #lists.isEmpty(bannerList.results)}">
+        
+        <div id="bannerCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner banner">
+                <div th:each="banner, stat : ${bannerList.results}" class="carousel-item" th:classappend="${stat.first} ? 'active' : ''">
+                    <img th:src="${banner.imageUrl}" class="d-none d-md-block w-100" th:alt="${banner.name}" style="object-fit: cover; height: 500px;">
+                    <img th:src="${(banner.mobileViewImageUrl != null and !#strings.isEmpty(banner.mobileViewImageUrl)) ? banner.mobileViewImageUrl : banner.imageUrl}" class="d-block d-md-none w-100" th:alt="${banner.name}" style="object-fit: cover; height: 300px;">
+                </div>
             </div>
         </div>
 
-        <!-- Controls -->
-        <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
+        <div class="hero-overlay">
+            <div class="welcome-card">
+
+                <div sec:authorize="!isAuthenticated()">
+                    <h4 class="fw-bold mb-3 text-white" th:text="#{home.welcomeGuestSection.header}"></h4>
+                    <form method="get" th:action="@{/product}" class="d-flex flex-column pt-3">
+                        <input type="hidden" name="pageNo" value="1" />
+                        <div class="mb-4 dropdown position-relative">
+                            <div class="d-flex align-items-center search-container-wrapper rounded-pill ps-3 pe-1 border position-relative">
+                                <i class="fas fa-search text-secondary me-2"></i> 
+                                <input type="search" class="form-control searchInput form-control-lg border-0 bg-transparent py-3 shadow-none" name="name" th:placeholder="#{header.search_placeholder}" autocomplete="off" placeholder="Search products..." aria-label="Search">
+                                <button class="btn btn-search-submit rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm" type="submit" style="width: 35px; height: 35px; flex-shrink: 0;">
+                                    <i class="fas fa-arrow-right text-white"></i>
+                                </button>
+                                <div class="dropdown-menu w-100 autocomplete-results shadow-lg border-0 mt-2 p-0 rounded-4" style="display: none; max-height: 300px; overflow-y: auto; position: absolute; top: 100%; left: 0; z-index: 1060; min-height: 120px;"></div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a th:href="@{/register}" class="btn btn-primary btn-lg px-4" th:text="#{header.register}"></a>
+                        <a th:href="@{/login}" class="btn btn-outline-light btn-lg px-4" th:text="#{header.login}"></a>
+                    </div>
+                </div>
+
+                <div sec:authorize="isAuthenticated()">
+                    <h4 class="fw-bold mb-3 text-white">
+                        <span th:text="#{home.welcomeSection.header}"></span> <span th:text="${customer.name}" class="text-primary ps-2"></span>!
+                    </h4>
+                    <form method="get" th:action="@{/product}" class="d-flex flex-column pt-3">
+                        <input type="hidden" name="pageNo" value="1" />
+                        <div class="mb-4 dropdown position-relative">
+                            <div class="d-flex align-items-center search-container-wrapper rounded-pill ps-3 pe-1 border position-relative">
+                                <i class="fas fa-search text-secondary me-2"></i> 
+                                <input type="search" class="form-control searchInput form-control-lg border-0 bg-transparent py-3 shadow-none" name="name" th:placeholder="#{header.search_placeholder}" autocomplete="off" placeholder="Search products..." aria-label="Search">
+                                <button class="btn btn-search-submit rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm" type="submit" style="width: 35px; height: 35px; flex-shrink: 0;">
+                                    <i class="fas fa-arrow-right text-white"></i>
+                                </button>
+                                <div class="dropdown-menu w-100 autocomplete-results shadow-lg border-0 mt-2 p-0 rounded-4" style="display: none; max-height: 300px; overflow-y: auto; position: absolute; top: 100%; left: 0; z-index: 1060; min-height: 120px;"></div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a th:href="@{/customer/profile}" class="btn btn-primary btn-sm px-3"><i class="fas fa-user-circle me-1"></i> <span th:text="#{header.my_account}"></span></a>
+                        <a th:href="@{/customer/orders/list}" class="btn btn-outline-light btn-sm px-3"><i class="fas fa-box me-1"></i> <span th:text="#{header.my_orders}"></span></a>
+                        <a th:href="@{/customer/wishlist}" class="btn btn-outline-light btn-sm px-3"><i class="fas fa-heart me-1"></i> <span th:text="#{header.wishlist}"></span></a>
+                        <a th:href="@{/customer/carts}" class="btn btn-outline-light btn-sm px-3"><i class="fas fa-shopping-bag me-1"></i> <span th:text="#{header.cart}"></span></a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
 </th:block>
 </body>

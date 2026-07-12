@@ -11,10 +11,10 @@ class FormValidator {
 
     init() {
         if (this.initialized) return;
-        
+
         this.initializeForms();
         this.initialized = true;
-        
+
         console.log('FormValidator initialized');
     }
 
@@ -23,7 +23,7 @@ class FormValidator {
      */
     initializeForms() {
         const forms = document.querySelectorAll('.needs-validation');
-        
+
         forms.forEach(form => {
             this.setupFormValidation(form);
         });
@@ -39,7 +39,7 @@ class FormValidator {
                 event.preventDefault();
                 event.stopPropagation();
             }
-            
+
             form.classList.add('was-validated');
         });
 
@@ -49,7 +49,7 @@ class FormValidator {
             field.addEventListener('blur', () => {
                 this.validateField(field);
             });
-            
+
             field.addEventListener('input', () => {
                 if (field.value.trim() !== '') {
                     field.classList.remove('is-invalid');
@@ -60,7 +60,7 @@ class FormValidator {
 
         // Handle Summernote editors if present
         this.setupSummernoteValidation(form);
-        
+
         // Handle file inputs
         this.setupFileInputValidation(form);
     }
@@ -71,7 +71,7 @@ class FormValidator {
     validateForm(form) {
         let isValid = true;
         const fields = form.querySelectorAll('[required]');
-        
+
         fields.forEach(field => {
             if (!this.validateField(field)) {
                 isValid = false;
@@ -82,10 +82,10 @@ class FormValidator {
         if (!this.validateSummernoteFields(form)) {
             isValid = false;
         }
-		
-		if(!isValid){
-			showToast("Please check all fields!", "error")
-		}
+
+        if (!isValid) {
+            showToast("Please check all fields!", "error")
+        }
 
         return isValid;
     }
@@ -144,14 +144,14 @@ class FormValidator {
      */
     validateNumber(field, value) {
         if (!value) return false;
-        
+
         const numValue = parseFloat(value);
         const min = parseFloat(field.getAttribute('min'));
         const max = parseFloat(field.getAttribute('max'));
-        
+
         if (!isNaN(min) && numValue < min) return false;
         if (!isNaN(max) && numValue > max) return false;
-        
+
         return true;
     }
 
@@ -161,21 +161,21 @@ class FormValidator {
     validateFile(field) {
         const file = field.files[0];
         if (!file) return true; // File is optional unless required
-        
+
         // Check file type
         const accept = field.getAttribute('accept');
         if (accept && !this.validateFileType(file, accept)) {
             this.showCustomError(field, 'Invalid file type. Please select a valid file.');
             return false;
         }
-        
+
         // Check file size (default 5MB)
         const maxSize = 5 * 1024 * 1024; // 5MB in bytes
         if (file.size > maxSize) {
             this.showCustomError(field, 'File size must be less than 5MB.');
             return false;
         }
-        
+
         return true;
     }
 
@@ -205,13 +205,13 @@ class FormValidator {
      */
     setupSummernoteValidation(form) {
         const summernoteEditors = form.querySelectorAll('.summernote-editor');
-        
+
         summernoteEditors.forEach(editor => {
             // Sync Summernote content with original textarea
             $(editor).on('summernote.change', () => {
                 const content = $(editor).summernote('code');
                 editor.value = content;
-                
+
                 // Validate if required
                 if (editor.hasAttribute('required')) {
                     this.validateSummernoteField(editor);
@@ -226,13 +226,13 @@ class FormValidator {
     validateSummernoteFields(form) {
         let isValid = true;
         const summernoteEditors = form.querySelectorAll('.summernote-editor[required]');
-        
+
         summernoteEditors.forEach(editor => {
             if (!this.validateSummernoteField(editor)) {
                 isValid = false;
             }
         });
-        
+
         return isValid;
     }
 
@@ -242,10 +242,10 @@ class FormValidator {
     validateSummernoteField(editor) {
         const content = $(editor).summernote('code');
         const isValid = content.trim() !== '' && content !== '<p><br></p>';
-        
+
         // Find the Summernote container
         const summernoteContainer = $(editor).siblings('.note-editor');
-        
+
         if (summernoteContainer.length) {
             if (isValid) {
                 summernoteContainer.removeClass('is-invalid').addClass('is-valid');
@@ -253,7 +253,7 @@ class FormValidator {
                 summernoteContainer.removeClass('is-valid').addClass('is-invalid');
             }
         }
-        
+
         return isValid;
     }
 
@@ -262,7 +262,7 @@ class FormValidator {
      */
     setupFileInputValidation(form) {
         const fileInputs = form.querySelectorAll('input[type="file"]');
-        
+
         fileInputs.forEach(input => {
             input.addEventListener('change', (e) => {
                 this.validateFile(input);
@@ -272,25 +272,29 @@ class FormValidator {
     }
 
     /**
-     * Image preview for file inputs
-     */
+         * Image preview for file inputs
+         */
     previewImage(input) {
         const file = input.files[0];
         if (!file || !file.type.startsWith('image/')) return;
-        
-        // Find preview container
-        const previewContainer = input.closest('.img-container').querySelector('.image-preview') || 
-                                input.parentElement.nextElementSibling?.querySelector('.image-preview');
-        
-        if (!previewContainer) return;
-        
+
+        // SAFE FALLBACK CHAIN: Existing logic runs first, new lookup runs last
+        const previewContainer = input.closest('.img-container')?.querySelector('.image-preview') ||
+            input.parentElement.nextElementSibling?.querySelector('.image-preview') ||
+            input.parentElement.querySelector('.image-preview'); // New fallback
+
+        if (!previewContainer) {
+            console.warn('Image preview container not found for input:', input.id);
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = (e) => {
             previewContainer.innerHTML = `
-                <img src="${e.target.result}" class="img-thumbnail mb-2" 
-                     style="max-height: 150px; object-fit: contain;" alt="Preview">
-                <p class="small text-muted mb-0">Image Preview</p>
-            `;
+	                <img src="${e.target.result}" class="img-thumbnail mb-2" 
+	                     style="max-height: 150px; object-fit: contain;" alt="Preview">
+	                <p class="small text-muted mb-0">Image Preview</p>
+	            `;
         };
         reader.readAsDataURL(file);
     }
@@ -304,13 +308,13 @@ class FormValidator {
         if (existingError) {
             existingError.remove();
         }
-        
+
         // Add new error message
         const errorDiv = document.createElement('div');
         errorDiv.className = 'custom-invalid-feedback text-danger small mt-1';
         errorDiv.textContent = message;
         field.parentNode.appendChild(errorDiv);
-        
+
         field.classList.add('is-invalid');
     }
 
@@ -319,19 +323,19 @@ class FormValidator {
      */
     resetFormValidation(form) {
         form.classList.remove('was-validated');
-        
+
         // Reset all fields
         const fields = form.querySelectorAll('.is-valid, .is-invalid');
         fields.forEach(field => {
             field.classList.remove('is-valid', 'is-invalid');
         });
-        
+
         // Reset Summernote validation
         const summernoteContainers = form.querySelectorAll('.note-editor');
         summernoteContainers.forEach(container => {
             container.classList.remove('is-valid', 'is-invalid');
         });
-        
+
         // Remove custom error messages
         const customErrors = form.querySelectorAll('.custom-invalid-feedback');
         customErrors.forEach(error => error.remove());
@@ -370,7 +374,7 @@ window.resetForm = function(formId) {
     if (form) {
         form.reset();
         window.FormValidator.resetFormValidation(form);
-        
+
         // Reset Summernote editors
         $(form).find('.summernote-editor').each(function() {
             if ($(this).summernote('reset')) {

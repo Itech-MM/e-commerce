@@ -70,7 +70,8 @@ $(document).ready(function() {
                 }
                 if (item.promotionStatus === 1) {
                     var promotionStatus = $('#promotionLabel').val() || item.promotionStatusDesc;
-                    $badgesContainer.append('<span class="status-badge promotion"><i class="fas fa-percentage me-1"></i><span>' + (promotionStatus || 'Promotion') + '</span></span>');
+                    var iconClass = (item.rewardType === 2) ? 'fa-gift' : 'fa-percentage';
+                    $badgesContainer.append('<span class="status-badge promotion"><i class="fas ' + iconClass + ' me-1"></i><span>' + (promotionStatus || 'Promotion') + '</span></span>');
                 }
 
                 if (item.originalPriceDesc && item.originalPriceDesc !== item.sellPriceDesc) {
@@ -125,6 +126,73 @@ $(document).ready(function() {
                 if (selectedColorId) {
                     getAvailableSize(selectedColorId, selectedProductId);
                 }
+				
+				var $promoBox = $('.promo-detail-box');
+				
+				if (item.hasPromotion) {
+				    var iconClass = 'fa-percentage'; // Default
+				    if (item.rewardType === 2) iconClass = 'fa-hand-holding-usd';
+				    else if (item.rewardType === 3) iconClass = 'fa-gift';
+				    else if (item.rewardType === 4) iconClass = 'fa-layer-group';
+				    
+				    var promotionLabel = item.promotionLabel || 'Promotion';
+				    
+				    $badgesContainer.append(`
+				        <span class="status-badge promotion">
+				            <i class="fas ${iconClass} me-1"></i>
+				            <span>${promotionLabel}</span>
+				        </span>
+				    `);
+				}
+
+				if (item.hasPromotion) {
+				    let type = item.rewardType || 1;
+				    let css = 'promo-discount';
+				    let icon = 'fa-percentage';
+				    
+				    let labelOff = $('#labelOff').val();
+				    let labelSave = $('#labelSave').val();
+				    let labelGetCashback = $('#labelGetCashback').val();
+				    let labelIncludes = $('#labelIncludes').val();
+				    let labelTiered = $('#labelTiered').val();
+				    let desc = '';
+
+				    if (type === 1) {
+				        css = 'promo-discount';
+				        icon = 'fa-percentage';
+				        let parts = [];
+				        if (item.discountPercent) parts.push(item.discountPercent + '% ' + labelOff);
+				        if (item.discountAmountDesc) parts.push(labelSave + ' ' + item.discountAmountDesc);
+				        desc = parts.join(' ');
+				    } else if (type === 2) {
+				        css = 'promo-cashback';
+				        icon = 'fa-hand-holding-usd';
+				        desc = `${labelGetCashback} ${item.discountAmountDesc}`;
+				    } else if (type === 3) {
+				        css = 'promo-gift';
+				        icon = 'fa-gift';
+				        desc = `${labelIncludes}: ${item.freeGiftSku}`;
+				    } else if (type === 4) {
+				        css = 'promo-tired';
+				        icon = 'fa-layer-group';
+				        desc = labelTiered;
+				    }
+
+				    $promoBox.html(`
+				        <div class="promo-card ${css}">
+				            <div class="promo-icon-wrapper">
+				                <i class="fas ${icon}"></i>
+				            </div>
+				            <div class="promo-content">
+				                <span class="promo-label">${item.promotionLabel || ''}</span>
+				                <p class="promo-desc">${desc}</p>
+				            </div>
+				        </div>
+				    `).show();
+				} else {
+				    $promoBox.hide();
+				}
+				
             },
             error: function(xhr, status, error) {
                 console.error('Failed to fetch item details', error);

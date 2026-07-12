@@ -51,4 +51,8 @@ public class TableNames {
     public static final String CUSTOMER_NOTIFICATION_TBL = "customer_notifications";
     
     public static final String CONTENT_SHARE = "content_share";
+    
+    public static final String PROMOTIONS = "promotions";
+    
+    public static final String PROMOTION_ITEMS = "promotion_items";
 }

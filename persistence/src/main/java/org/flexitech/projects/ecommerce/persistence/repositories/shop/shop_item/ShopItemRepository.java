@@ -1,5 +1,6 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.shop.shop_item;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,4 +18,6 @@ public interface ShopItemRepository extends JpaRepository<ShopItem, Long>, JpaSp
 	List<Shop> findShopsHavingAllItemsWithMinQuantity(@Param("itemIds") List<Long> itemIds, 
 	                                                   @Param("quantity") Integer quantity, 
 	                                                   @Param("itemCount") Long itemCount);
+	
+	List<ShopItem> findByShopIdAndItemIdIn(Long shopId, Collection<Long> itemIds);
 }

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	layout:decorate="~{layouts/base}">
+<head>
+<title>Promotion detail</title>
+<th:block layout:fragment="page-css">
+	<link rel="stylesheet" type="text/css"
+		th:href="@{/css/promotion-detail.css}" />
+</th:block>
+</head>
+<body>
+
+	<div layout:fragment="content" th:if="${promotion != null}">
+		<div class="promotion-detail-page">
+			<div class="detail-banner"
+				th:style="'background-image: url(\'' + ${promotion.promotionBannerImage} + '\');'">
+				<div class="detail-banner-overlay"></div>
+				<div class="container detail-banner-content">
+					<span class="promo-badge"
+						th:text="${promotion.promotionStatusDesc}">Active</span>
+					<h1 class="detail-title"
+						th:text="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}">
+						Promotion Name</h1>
+					<p class="detail-short-desc"
+						th:text="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}">
+						Short description</p>
+				</div>
+			</div>
+
+			<div class="container py-4">
+				<div class="row g-4 mb-4">
+					<div class="col-lg-5">
+						<div class="detail-image-card glass">
+							<img th:src="${promotion.promotionImage}"
+								th:alt="${promotion.name}" class="img-fluid w-100 h-100" />
+						</div>
+					</div>
+					<div class="col-lg-7">
+						<div class="detail-desc-card glass h-100">
+							<h5 class="detail-desc-heading" th:text="#{promotion.about}">About
+								This Promotion</h5>
+							<div class="detail-long-desc"
+								th:utext="${#locale.language == 'mm'} ? ${promotion.longDescriptionMm} : ${promotion.longDescription}"></div>
+
+							<div class="row g-3 detail-meta-row">
+								<div class="col-6">
+									<small class="text-uppercase d-block meta-label"
+										th:text="#{promotion.start_date}">Start Date</small> <span
+										class="fw-medium meta-value"
+										th:text="${promotion.startTimeDesc}"></span>
+								</div>
+								<div class="col-6">
+									<small class="text-uppercase d-block meta-label"
+										th:text="#{promotion.end_date}">End Date</small> <span
+										class="fw-medium meta-value"
+										th:text="${promotion.endTimeDesc}"></span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="filter-bar glass" id="promoFilterBar"
+					th:data-promotion-id="${promotion.id}">
+					<div class="filter-group">
+						<label th:text="#{label.category}">Category</label> <select
+							id="categoryFilter" class="filter-select">
+							<option value="" th:text="#{label.all_categories}">All
+								Categories</option>
+							<th:block th:each="category : ${categoryList}">
+								<optgroup
+									th:label="${#locale.language == 'mm'} ? ${category.nameMm} : ${category.name}">
+									<option th:value="${category.id}"
+										th:text="${#locale.language == 'mm'} ? ${'● ' + category.nameMm} : ${'● ' + category.name}"></option>
+									<th:block th:each="sub1 : ${category.subCategories}">
+										<option th:value="${sub1.id}"
+											th:text="${#locale.language == 'mm'} ? ${'  └─ ' + sub1.nameMm} : ${'  └─ ' + sub1.name}"></option>
+										<th:block th:each="sub2 : ${sub1.subCategories}">
+											<option th:value="${sub2.id}"
+												th:text="${#locale.language == 'mm'} ? ${'    └─ ' + sub2.nameMm} : ${'    └─ ' + sub2.name}"></option>
+										</th:block>
+									</th:block>
+								</optgroup>
+							</th:block>
+						</select>
+					</div>
+
+					<div class="filter-group">
+						<label th:text="#{label.reward_type}">Reward Type</label> <select
+							id="rewardTypeFilter" class="filter-select">
+							<option value="" th:text="#{label.all_rewards}">All</option>
+							<option th:each="rt : ${rewardTypeList}" th:value="${rt.code}"
+								th:text="${rt.desc}">Reward Type</option>
+						</select>
+					</div>
+
+					<div class="filter-group search-group">
+						<input type="text" id="itemSearchInput" class="filter-input"
+							th:placeholder="#{label.search_items}"
+							placeholder="Search items..." />
+						<button type="button" id="applyFilterBtn"
+							class="filter-search-btn">
+							<i class="fas fa-search"></i>
+						</button>
+					</div>
+				</div>
+
+				<div class="row pt-2" id="promoItemsGrid"></div>
+
+				<div id="promoEmptyState" class="promo-empty-state d-none">
+					<i class="fas fa-box-open"></i>
+					<p th:text="#{label.no_items_found}">No items found</p>
+				</div>
+
+				<div class="text-center mt-4" id="loadMoreWrap">
+					<button type="button" id="loadMoreBtn"
+						class="promo-btn secondary d-none" th:text="#{label.load_more}">Load
+						More</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<th:block layout:fragment="scripts">
+		<script type="text/javascript" th:src="@{/js/promotion/index.js}"></script>
+	</th:block>
+
+</body>
+</html>

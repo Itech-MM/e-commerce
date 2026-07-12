@@ -83,7 +83,7 @@
 	transition: transform 0.3s ease, box-shadow 0.3s ease;
 	overflow: hidden;
 	position: relative;
-	border-radius: 8px!important;
+	border-radius: 1rem!important;
 }
 
 .item-card.glass{
@@ -1124,6 +1124,40 @@
     padding: 2rem;
 }
 
+
+.badge-promo {
+    background: var(--accent-color, #f39c12); /* Matches your accent color */
+    color: white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: var(--glass-border);
+}
+
+.original-price {
+    font-size: 0.8rem;
+    color: #6c757d;
+    text-decoration: line-through;
+    margin-right: 4px;
+}
+
+.price.fw-bold {
+    font-size: 1rem;
+    color: var(--primary-color, #2b6cb0);
+}
+
+.badge-container {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    z-index: 2;
+}
+
 @media (max-width: 992px) {
     .shop-card {
         width: 95%;
@@ -1135,6 +1169,8 @@
         font-size: 1.1rem;
     }
 }
+
+
 
 @media (max-width: 768px) {
     .shop-card {

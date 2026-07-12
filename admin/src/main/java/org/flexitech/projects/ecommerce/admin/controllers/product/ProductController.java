@@ -200,7 +200,7 @@ public class ProductController {
 				List<SizeTemplateItemDTO> sizeTemplateItemList = new ArrayList<SizeTemplateItemDTO>();
 
 				if (CommonValidators.validLong(itemId)) {
-					itemDTO = itemService.getItemById(itemId, null);
+					itemDTO = itemService.getItemById(itemId, null, true);
 				}
 
 				if (productDTO.getProductCategory() != null
@@ -209,7 +209,7 @@ public class ProductController {
 							productDTO.getProductCategory().getSizeTemplateId(), ActiveStatus.ACTIVE.getCode());
 				}
 				model.addAttribute("sizeTemplateItemList", sizeTemplateItemList);
-				model.addAttribute("itemList", itemService.getAllProductItem(productDTO.getId()));
+				model.addAttribute("itemList", itemService.getAllProductItem(productDTO.getId(), true));
 			}
 			model.addAttribute("itemDTO", itemDTO);
 			model.addAttribute("openItemsTab", CommonUtils.getDefaultValue(openItemsTab, false));

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title>Promotion Setup</title>
+<link rel="stylesheet"
+	th:href="@{/plugins/summernote/summernote-bs5.min.css}">
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="page-header mb-4">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${promotionDTO.id != null} ? 'Edit Promotion Campaign' : 'Create New Promotion'">Promotion
+				Setup</h1>
+			<p class="text-muted mb-0">Configure promotional rules, campaign
+				details, and assign target menu items</p>
+		</div>
+
+		<ul class="nav nav-tabs mb-1" id="promotionTabs" role="tablist"
+			th:if="${promotionDTO.id != null}">
+			<li class="nav-item" role="presentation">
+				<button class="nav-link active fw-bold" id="details-tab"
+					data-bs-toggle="tab" data-bs-target="#detailsPane" type="button"
+					role="tab" aria-controls="detailsPane" aria-selected="true">
+					<i class="fas fa-info-circle me-2"></i>Campaign Details
+				</button>
+			</li>
+			<li class="nav-item" role="presentation">
+				<button class="nav-link fw-bold" id="items-tab" data-bs-toggle="tab"
+					data-bs-target="#itemsPane" type="button" role="tab"
+					aria-controls="itemsPane" aria-selected="false">
+					<i class="fas fa-boxes me-2"></i>Campaign Items Matrix
+				</button>
+			</li>
+		</ul>
+
+		<div class="tab-content" id="promotionTabContent">
+			<div class="tab-pane fade show active" id="detailsPane"
+				role="tabpanel" aria-labelledby="details-tab">
+				<div class="card border-0 shadow-sm">
+					<div class="card-body p-4">
+						<form th:action="@{/promotion/save}" th:object="${promotionDTO}"
+							method="post" enctype="multipart/form-data">
+							<input type="hidden" th:field="*{id}" id="promotionId" />
+
+							<div class="section-header mb-4">
+								<h6 class="section-title text-primary fw-bold">
+									<i class="fas fa-edit me-2"></i>1. Campaign Identity Details
+								</h6>
+								<hr class="mt-2 mb-3">
+							</div>
+
+							<div class="row g-3 mb-4">
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">Campaign
+										Title (EN) <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+										id="name" required placeholder="e.g., Summer Special Sale">
+									<div class="invalid-feedback small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="nameMm" class="form-label fw-bold small text-dark">Campaign
+										Title (MM)</label> <input type="text" th:field="*{nameMm}"
+										class="form-control" id="nameMm"
+										placeholder="e.g., နွေရာသီအထူးလျော့စျေး">
+								</div>
+							</div>
+
+							<div class="row g-3 mb-4">
+								<div class="col-md-6">
+									<label for="shortDescription"
+										class="form-label fw-bold small text-dark">Short
+										Description (EN)</label>
+									<textarea th:field="*{shortDescription}" class="form-control"
+										id="shortDescription" rows="2"
+										placeholder="Brief tagline or teaser for listing pages..."></textarea>
+								</div>
+								<div class="col-md-6">
+									<label for="shortDescriptionMm"
+										class="form-label fw-bold small text-dark">Short
+										Description (MM)</label>
+									<textarea th:field="*{shortDescriptionMm}" class="form-control"
+										id="shortDescriptionMm" rows="2"
+										placeholder="အကျဉ်းချုပ် ဖော်ပြချက်..."></textarea>
+								</div>
+							</div>
+
+							<div class="row g-3 mb-5">
+								<div class="col-md-12 mb-3">
+									<label for="longDescription"
+										class="form-label fw-bold small text-dark">Long
+										Description (EN)</label>
+									<textarea th:field="*{longDescription}"
+										class="summernote-editor form-control" id="longDescription"></textarea>
+								</div>
+								<div class="col-md-12">
+									<label for="longDescriptionMm"
+										class="form-label fw-bold small text-dark">Long
+										Description (MM)</label>
+									<textarea th:field="*{longDescriptionMm}"
+										class="summernote-editor form-control" id="longDescriptionMm"></textarea>
+								</div>
+							</div>
+
+							<div class="section-header mb-4">
+								<h6 class="section-title text-primary fw-bold">
+									<i class="fas fa-clock me-2"></i>2. Timeline & Control Settings
+								</h6>
+								<hr class="mt-2 mb-3">
+							</div>
+
+							<div class="row g-3 mb-3">
+								<div class="col-md-6">
+									<label for="startTime"
+										class="form-label fw-bold small text-dark">Start
+										Datetime <span class="text-danger">*</span>
+									</label>
+									<div class="input-group">
+										<span class="input-group-text bg-light"><i
+											class="fas fa-calendar-alt"></i></span> <input type="text"
+											th:field="*{startTime}" class="form-control datetime-picker"
+											th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid' : ''"
+											id="startTime" placeholder="Select Start Time" required>
+										<div class="invalid-feedback small"
+											th:if="${#fields.hasErrors('startTime')}"
+											th:errors="*{startTime}"></div>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<label for="endTime" class="form-label fw-bold small text-dark">End
+										Datetime <span class="text-danger">*</span>
+									</label>
+									<div class="input-group">
+										<span class="input-group-text bg-light"><i
+											class="fas fa-calendar-alt"></i></span> <input type="text"
+											th:field="*{endTime}" class="form-control datetime-picker"
+											th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid' : ''"
+											id="endTime" placeholder="Select End Time" required>
+										<div class="invalid-feedback small"
+											th:if="${#fields.hasErrors('endTime')}"
+											th:errors="*{endTime}"></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="row g-3 mb-4">
+								<div class="col-md-6">
+									<label for="promotionStatus"
+										class="form-label fw-bold small text-dark">Status <span
+										class="text-danger">*</span></label> <select
+										th:field="*{promotionStatus}" class="form-select"
+										th:classappend="${#fields.hasErrors('promotionStatus')} ? 'is-invalid' : ''"
+										id="promotionStatus" required>
+										<option value="-1">Select Status</option>
+										<option th:each="statusObj : ${statusList}"
+											th:value="${statusObj.code}" th:text="${statusObj.desc}"></option>
+									</select>
+									<div class="invalid-feedback small"
+										th:if="${#fields.hasErrors('promotionStatus')}"
+										th:errors="*{promotionStatus}"></div>
+								</div>
+								<div class="col-md-6">
+									<label for="sequence"
+										class="form-label fw-bold small text-dark">Display
+										Order <span class="text-danger">*</span>
+									</label> <input type="number" th:field="*{sequence}"
+										class="form-control"
+										th:classappend="${#fields.hasErrors('sequence')} ? 'is-invalid' : ''"
+										id="sequence" placeholder="e.g., 1" min="1" required>
+									<div class="invalid-feedback small"
+										th:if="${#fields.hasErrors('sequence')}"
+										th:errors="*{sequence}"></div>
+								</div>
+							</div>
+
+							<div class="row g-3 mb-4">
+								<div class="col-12">
+									<div class="form-check form-switch">
+										<input class="form-check-input" type="checkbox" role="switch"
+											id="isDisplayAtHome" th:field="*{isDisplayAtHome}"> <label
+											class="form-check-label fw-bold small text-dark"
+											for="isDisplayAtHome"> Display at home screen </label>
+									</div>
+								</div>
+							</div>
+
+							<div class="section-header mb-4">
+								<h6 class="section-title text-primary fw-bold">
+									<i class="fas fa-images me-2"></i>3. Media & Creative Banner
+									Attachments
+								</h6>
+								<hr class="mt-2 mb-3">
+							</div>
+
+							<div class="row g-4 mb-5">
+								<div class="col-md-6 img-container">
+									<label for="promotionImageFile"
+										class="form-label fw-bold small text-dark">Grid View
+										Thumbnail</label> <input type="file" th:field="*{promotionImageFile}"
+										class="form-control mb-2 image-input" id="promotionImageFile"
+										accept="image/*">
+									<div
+										class="image-preview border rounded p-3 text-center bg-light"
+										style="min-height: 120px; display: flex; align-items: center; justify-content: center;">
+										<img
+											th:if="${not #strings.isEmpty(promotionDTO.promotionImage)}"
+											th:src="${promotionDTO.promotionImage}" class="img-thumbnail"
+											style="max-height: 150px; object-fit: contain;"> <span
+											th:if="${#strings.isEmpty(promotionDTO.promotionImage)}"
+											class="text-muted small">No new grid image preview
+											selected</span>
+									</div>
+								</div>
+								<div class="col-md-6 img-container">
+									<label for="promotionBannerImageFile"
+										class="form-label fw-bold small text-dark">Promo
+										Landing Page Banner</label> <input type="file"
+										th:field="*{promotionBannerImageFile}"
+										class="form-control mb-2 image-input"
+										id="promotionBannerImageFile" accept="image/*">
+									<div
+										class="image-preview border rounded p-3 text-center bg-light"
+										style="min-height: 120px; display: flex; align-items: center; justify-content: center;">
+										<img
+											th:if="${not #strings.isEmpty(promotionDTO.promotionBannerImage)}"
+											th:src="${promotionDTO.promotionBannerImage}"
+											class="img-thumbnail"
+											style="max-height: 150px; object-fit: contain;"> <span
+											th:if="${#strings.isEmpty(promotionDTO.promotionBannerImage)}"
+											class="text-muted small">No new banner image preview
+											selected</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="d-flex gap-2 border-top pt-4">
+								<a th:href="@{/promotions}"
+									class="btn btn-outline-secondary px-4"> <i
+									class="fas fa-arrow-left me-1"></i> Back to Listing
+								</a>
+								<button type="submit"
+									class="btn btn-primary px-5 ms-auto fw-bold">
+									<i class="fas fa-save me-1"></i> Commit Campaign Details
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="tab-pane fade" id="itemsPane" role="tabpanel"
+				aria-labelledby="items-tab" th:if="${promotionDTO.id != null}">
+				<div
+					th:replace="~{pages/promotion/fragments/item-list :: itemListContent}"></div>
+			</div>
+		</div>
+	</div>
+
+
+	<div layout:fragment="modals">
+
+		<div th:if="${promotionDTO.id != null}" class="modal fade"
+			id="addPromotionItemsModal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-xl modal-dialog-scrollable">
+				<div class="modal-content border-0 shadow">
+					<div class="modal-header bg-light">
+						<h5 class="modal-title fw-bold text-dark">
+							<i class="fas fa-boxes me-2 text-primary"></i>Add Items to
+							Promotion
+						</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<div
+							th:replace="~{pages/promotion/fragments/item-setup :: itemSetupContent}"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div th:if="${promotionDTO.id != null}" class="modal fade"
+			id="rewardConfigModal" tabindex="-1" aria-hidden="true"
+			data-bs-backdrop="static">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content border-0 shadow">
+					<div class="modal-header bg-light">
+						<h5 class="modal-title fw-bold text-dark">
+							<i class="fas fa-cog me-2 text-primary"></i>Configure Reward
+							Rules
+						</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<input type="hidden" id="configTargetItemId" />
+						<div class="mb-4" id="modalRewardTypeContainer">
+							<label class="form-label fw-bold">Reward Type</label> <select
+								class="form-select" id="modalRewardTypeSelect">
+								<option value="">-- Choose Type --</option>
+								<option value="1">Discount</option>
+								<option value="2">Cashback</option>
+								<option value="3">Free Gift</option>
+								<option value="4">Tiered Reward</option>
+							</select>
+						</div>
+						<div id="rewardFields_1" class="reward-fields-group d-none">
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Currency Context</label>
+								<input type="text" id="cfg_discount_currency"
+									class="form-control" value="MMK">
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Cash Value Drop</label>
+								<input type="number" id="cfg_discount_cashValue"
+									class="form-control" min="0" step="0.01">
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Loyalty Points
+									Reward</label> <input type="number" id="cfg_discount_loyaltyPoints"
+									class="form-control" min="0" step="1">
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Points Validity
+									Lifespan (Days)</label> <input type="number"
+									id="cfg_discount_expireInDays" class="form-control" min="0"
+									step="1">
+							</div>
+						</div>
+
+						<div id="rewardFields_2" class="reward-fields-group d-none">
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Calculation
+									Processing Method</label> <select id="cfg_cashback_method"
+									class="form-select">
+									<option value="PERCENTAGE">Percentage (%)</option>
+									<option value="FIXED">Fixed Amount</option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Cashback Return
+									Value</label> <input type="number" id="cfg_cashback_value"
+									class="form-control" min="0" step="0.01">
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Maximum Cashback
+									Allocation Ceiling</label> <input type="number"
+									id="cfg_cashback_maxLimit" class="form-control" min="0"
+									step="0.01">
+							</div>
+						</div>
+
+						<div id="rewardFields_3" class="reward-fields-group d-none">
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Gift Reference
+									SKU</label> <input type="text" id="cfg_gift_sku" class="form-control"
+									placeholder="e.g., SKU-GIFT-BAG">
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-bold">Gift Package
+									Units Quantity</label> <input type="number" id="cfg_gift_qty"
+									class="form-control" min="1" step="1">
+							</div>
+							<div class="mb-3">
+								<div class="form-check form-switch mt-2">
+									<input class="form-check-input" type="checkbox"
+										id="cfg_gift_replacement"> <label
+										class="form-check-label small fw-bold"
+										for="cfg_gift_replacement">Allow Out-of-Stock Fallback
+										Replacement</label>
+								</div>
+							</div>
+						</div>
+
+						<div id="rewardFields_4" class="reward-fields-group d-none">
+							<div
+								class="d-flex justify-content-between align-items-center mb-2">
+								<label class="form-label small fw-bold mb-0">Tiered Rule
+									Breakdowns Setup Matrix</label>
+								<button type="button" class="btn btn-sm btn-outline-primary"
+									id="addTierRowBtn">
+									<i class="fas fa-plus me-1"></i> Append Tier
+								</button>
+							</div>
+							<div style="max-height: 220px; overflow-y: auto;">
+								<table class="table table-sm table-bordered align-middle mb-0">
+									<thead class="table-light">
+										<tr>
+											<th class="small py-1">Minimum Vol Qty</th>
+											<th class="small py-1">Discount Metric (%)</th>
+											<th class="small py-1 text-center" style="width: 40px;"></th>
+										</tr>
+									</thead>
+									<tbody id="tieredRulesContainer"></tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer bg-light">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">Close</button>
+						<button type="button" id="saveRewardConfigBtn"
+							class="btn btn-primary px-4 fw-bold">Commit Settings</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="removeItemModal" tabindex="-1"
+			aria-labelledby="removeItemModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content border-0 shadow">
+					<div class="modal-header bg-light">
+						<h5 class="modal-title fw-bold text-dark"
+							id="removeItemModalLabel">
+							<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+							Removal
+						</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Close"></button>
+					</div>
+					<div class="modal-body py-4">
+						<p class="mb-2">Are you sure you want to remove this item from
+							the promotion?</p>
+						<p class="text-secondary small mb-0">This row layout
+							configuration can be attached again later if needed.</p>
+					</div>
+					<div class="modal-footer bg-light border-top-0">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">
+							<i class="fas fa-times me-1"></i> Cancel
+						</button>
+						<button id="confirmRemoveItemBtn" type="button"
+							class="btn btn-danger px-4">
+							<i class="fas fa-trash me-1"></i> Remove
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<th:block layout:fragment="scripts">
+		<script
+			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
+		<script th:if="${promotionDTO.id != null}"
+			th:src="@{/js/promotion/bulk.js}"></script>
+		<script th:if="${promotionDTO.id != null}"
+			th:src="@{/js/promotion/item.js}"></script>
+			
+		<script  th:inline="javascript">
+			$(document).ready(function(){
+				
+				$('.summernote-editor').summernote({
+	                height: 250,
+	                minHeight: 150,
+	                maxHeight: 500,
+	                focus: false,
+	                toolbar: [
+	                    ['style', ['style']],
+	                    ['font', ['bold', 'italic', 'underline', 'clear']],
+	                    ['fontname', ['fontname']],
+	                    ['fontsize', ['fontsize']],
+	                    ['color', ['color']],
+	                    ['para', ['ul', 'ol', 'paragraph']],
+	                    ['table', ['table']],
+	                    ['insert', ['link', 'hr']],
+	                    ['view', ['fullscreen', 'codeview', 'help']]
+	                ],
+	                fontNames: [
+	                    'Arial', 'Arial Black', 'Comic Sans MS', 
+	                    'Courier New', 'Helvetica', 'Impact', 
+	                    'Tahoma', 'Times New Roman', 'Verdana', 
+	                    'Myanmar Text', 'Pyidaungsu'
+	                ],
+	                fontSizes: ['8', '9', '10', '11', '12', '14', '16', '18', '24', '36'],
+	                styleTags: ['p', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+	            });
+			
+			})
+		</script>
+
+		<script th:if="${promotionDTO.id != null}" th:inline="javascript">
+	            
+			$(document).ready(function() {
+
+				if (typeof BulkRewardManager !== 'undefined') {
+					BulkRewardManager.init();
+				}
+				if (typeof PromotionItemManager !== 'undefined') {
+					PromotionItemManager.init();
+				}
+			});
+		</script>
+	</th:block>
+</body>
+</html>

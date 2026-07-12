@@ -18,6 +18,7 @@ import org.flexitech.projects.ecommerce.services.banner.BannerService;
 import org.flexitech.projects.ecommerce.services.brand.BrandService;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
+import org.flexitech.projects.ecommerce.services.promotion.PromotionService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +40,7 @@ public class HomeController {
 	private final ItemService itemService;
 	private final ProductCategoryService productCategoryService;
 	private final ShopService shopService;
+	private final PromotionService promotionService;
 	
 	@GetMapping({"/", "/home"})
 	public String home(Model model) {
@@ -58,7 +60,7 @@ public class HomeController {
 			itemSearchDTO.setStatus(ActiveStatus.ACTIVE.getCode());
 			itemSearchDTO.setPageNo(1);
 			itemSearchDTO.setLimit(CommonConstants.ROW_PER_PAGE);
-			SearchResultDTO<ItemDTO> newArrivalItemList = this.itemService.searchItems(itemSearchDTO);
+			SearchResultDTO<ItemDTO> newArrivalItemList = this.itemService.searchItems(itemSearchDTO, false);
 			
 			List<ProductCategoryDTO> popularCategoryList = this.productCategoryService.getPopularCategories();
 			
@@ -67,7 +69,7 @@ public class HomeController {
 			bestSellerSearchDTO.setStatus(ActiveStatus.ACTIVE.getCode());
 			bestSellerSearchDTO.setPageNo(1);
 			bestSellerSearchDTO.setLimit(CommonConstants.ROW_PER_PAGE);
-			SearchResultDTO<ItemDTO> bestSellerItemList = this.itemService.searchItems(bestSellerSearchDTO);
+			SearchResultDTO<ItemDTO> bestSellerItemList = this.itemService.searchItems(bestSellerSearchDTO, false);
 			
 			List<ShopDTO> shopList = this.shopService.getAllShops();
 			
@@ -77,6 +79,8 @@ public class HomeController {
 			model.addAttribute("popularCategoryList", popularCategoryList);
 			model.addAttribute("bestSellerItemList", bestSellerItemList.getResults());
 			model.addAttribute("shopList", shopList);
+			
+			model.addAttribute("promotion", promotionService.getActivePromotionForHome());
 		} catch (Exception e) {
 			log.error("Error on home page :: {}", ExceptionUtils.getStackTrace(e));
 		}

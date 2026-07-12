@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+	<div th:fragment="itemListContent">
+		<div class="card mb-4 border-0 shadow-sm">
+			<div class="card-header bg-white py-3">
+				<h6 class="card-title mb-0 fw-bold text-dark">
+					<i class="fas fa-search me-2 text-primary"></i>Filter Assigned
+					Items
+				</h6>
+			</div>
+			<div class="card-body">
+				<form id="itemsSearchForm">
+					<div class="row g-3">
+						<div class="col-md-5">
+							<label class="form-label fw-bold small text-dark">Item
+								Name</label> <input type="text" id="itemsSearchName"
+								class="form-control" placeholder="Search by item name...">
+						</div>
+						<div class="col-md-5">
+							<label class="form-label fw-bold small text-dark">Category</label>
+							<select id="itemsSearchCategoryId" class="form-select">
+								<option value="">All Categories</option>
+								<th:block th:each="category : ${productCategoryList}">
+									<optgroup th:label="${category.name}">
+										<option th:value="${category.id}"
+											th:text="${'● ' + category.name}"></option>
+										<th:block th:each="sub1 : ${category.subCategories}">
+											<option th:value="${sub1.id}"
+												th:text="${'  └─ ' + sub1.name}"></option>
+											<th:block th:each="sub2 : ${sub1.subCategories}">
+												<option th:value="${sub2.id}"
+													th:text="${'    └─ ' + sub2.name}"></option>
+											</th:block>
+										</th:block>
+									</optgroup>
+								</th:block>
+							</select>
+						</div>
+						<div class="col-md-2 d-flex align-items-end">
+							<button type="button" id="itemsSearchBtn"
+								class="btn btn-primary w-100 fw-bold">
+								<i class="fas fa-search me-1"></i> Search
+							</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div class="card border-0 shadow-sm">
+			<div
+				class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+				<h6 class="card-title mb-0 fw-bold text-dark">
+					<i class="fas fa-tags me-2 text-primary"></i>Assigned Promotion
+					Items
+				</h6>
+				<button type="button" class="btn btn-success px-4 fw-bold"
+					data-bs-toggle="modal" data-bs-target="#addPromotionItemsModal">
+					<i class="fas fa-plus-circle me-1"></i> Add Items
+				</button>
+			</div>
+			<div class="card-body">
+				<div id="itemsLoadingSpinner" class="text-center d-none py-5">
+					<div class="spinner-border text-primary" role="status"></div>
+					<p class="mt-2 text-muted small">Loading assigned items...</p>
+				</div>
+
+				<div class="table-responsive" id="itemsTableContainer">
+					<table class="table table-hover align-middle">
+						<thead class="table-light text-dark fw-bold">
+							<tr>
+								<th style="width: 60px;">No.</th>
+								<th>Item Identity Name</th>
+								<th>Identity Code</th>
+								<th style="width: 160px;">Reward Rule Type</th>
+								<th>Configuration Summary</th>
+								<th style="width: 90px;">Actions</th>
+							</tr>
+						</thead>
+						<tbody id="promotionItemsTableBody">
+							<tr>
+								<td colspan="7" class="text-center text-muted py-4">Loading...</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center mt-4">
+					<div class="text-muted small" id="itemsPageInfo">Page 1 of 1</div>
+					<nav>
+						<ul id="itemsPagination" class="pagination pagination-sm mb-0"></ul>
+					</nav>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

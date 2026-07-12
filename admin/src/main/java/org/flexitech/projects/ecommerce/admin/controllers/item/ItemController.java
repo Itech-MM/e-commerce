@@ -66,7 +66,7 @@ public class ItemController {
 	public String editItem(@PathVariable Long productId, @PathVariable Long itemId,
 			RedirectAttributes redirectAttributes) {
 		try {
-			ItemDTO itemDTO = itemService.getItemById(itemId, null);
+			ItemDTO itemDTO = itemService.getItemById(itemId, null, true);
 			redirectAttributes.addFlashAttribute("itemDTO", itemDTO);
 			redirectAttributes.addFlashAttribute("openItemsTab", true);
 			redirectAttributes.addFlashAttribute("openItemForm", true);
@@ -87,7 +87,7 @@ public class ItemController {
 	@ResponseBody
 	public SearchResultDTO<ItemDTO> searchProductsAjax(@RequestBody ItemSearchDTO searchDTO) {
 		try {
-			return itemService.searchItems(searchDTO);
+			return itemService.searchItems(searchDTO, true);
 		} catch (Exception e) {
 			log.error("Error searching items: {}", ExceptionUtils.getStackTrace(e));
 			SearchResultDTO<ItemDTO> errorResult = new SearchResultDTO<>();

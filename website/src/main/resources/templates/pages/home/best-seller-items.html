@@ -23,6 +23,15 @@
 							<div th:if="${item.popularStatus == 1}" class="badge-new">
 								<i class="fas fa-fire me-1"></i><span th:text="#{label.hot}"></span>
 							</div>
+							
+							<div th:if="${item.hasPromotion}" class="badge-promo">
+								<i th:switch="${item.rewardType}"> <i th:case="1"
+									class="fas fa-tags" title="Discount"></i> <i
+									th:case="2" class="fas fa-gift" title="Free Gift"></i>
+									<i th:case="*" class="fas fa-bolt"></i>
+								</i>
+							</div>
+							
 							<button class="fav-btn shadow"
 								th:data-productid="${item.productId}"
 								th:classappend="${item.productDTO.fav ? 'active':''}">

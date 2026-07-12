@@ -11,11 +11,13 @@ import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
+import org.flexitech.projects.ecommerce.dto.item.PriceCalculationResult;
 import org.flexitech.projects.ecommerce.persistence.entities.color.ColorTemplate;
 import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
@@ -61,6 +63,7 @@ public class ItemServiceImpl implements ItemService {
 	private final FavouriteService favouriteService;
 	private final ShopRepository shopRepository;
 	private final ShopItemRepository shopItemRepository;
+	private final ItemPriceLookupService itemPriceLookupService;
 
 	@Override
 	public ItemDTO manageItem(ItemDTO dto) throws Exception {
@@ -69,34 +72,28 @@ public class ItemServiceImpl implements ItemService {
 		Date current = new Date();
 
 		if (CommonValidators.validLong(dto.getId())) {
-			// Update existing item
 			item = itemRepository.findById(dto.getId())
 					.orElseThrow(() -> new Exception("Item not found with id: " + dto.getId()));
 			item.setUpdatedBy(user);
 			item.setUpdatedTime(current);
 		} else {
-			// Create new item
 			item = new Item();
 			item.setCreatedBy(user);
 			item.setCreatedTime(current);
 		}
 
-		// Basic fields
 		item.setName(dto.getName());
 		item.setNameMm(dto.getNameMm());
 		item.setCode(dto.getCode());
 		item.setQuantity(dto.getQuantity());
 		item.setStatus(dto.getStatus());
 		item.setSequence(dto.getSequence());
-
 		item.setOriginalPrice(dto.getOriginalPrice());
 		item.setSellPrice(dto.getSellPrice());
-
 		item.setNewArrivalStatus(dto.getNewArrivalStatus());
 		item.setPopularStatus(dto.getPopularStatus());
 		item.setPromotionStatus(dto.getPromotionStatus());
 
-		// Product relation
 		if (CommonValidators.validLong(dto.getProductId())) {
 			Product product = productRepository.findById(dto.getProductId())
 					.orElseThrow(() -> new Exception("Product not found with id: " + dto.getProductId()));
@@ -121,10 +118,8 @@ public class ItemServiceImpl implements ItemService {
 			item.setSize(null);
 		}
 
-		// Save item first to ensure it has an ID
 		Item savedItem = itemRepository.save(item);
 
-		// Handle images
 		handleImageUpload(dto.getDefaultImageFile(), savedItem.getDefaultImage(), savedItem, "setDefaultImage");
 		handleImageUpload(dto.getImage1File(), savedItem.getImage1(), savedItem, "setImage1");
 		handleImageUpload(dto.getImage2File(), savedItem.getImage2(), savedItem, "setImage2");
@@ -135,8 +130,7 @@ public class ItemServiceImpl implements ItemService {
 		return resolveImagePath(savedItem);
 	}
 
-	private void handleImageUpload(MultipartFile file, String existingPath, Item item, String setterMethod)
-			throws Exception {
+	private void handleImageUpload(MultipartFile file, String existingPath, Item item, String setterMethod) throws Exception {
 		if (CommonValidators.validateFile(file)) {
 			if (CommonValidators.validString(existingPath)) {
 				imageUtils.deleteImage(existingPath);
@@ -147,29 +141,26 @@ public class ItemServiceImpl implements ItemService {
 	}
 
 	@Override
-	public List<ItemDTO> getAllProductItem(Long productId) {
+	public List<ItemDTO> getAllProductItem(Long productId, boolean isAdmin) {
 		List<Item> items = itemRepository.findByProduct_IdOrderBySequenceAsc(productId);
-
 		Set<Long> productIds = items.stream().map(Item::getProduct).filter(Objects::nonNull).map(Product::getId)
 				.collect(Collectors.toSet());
 
-		Map<Long, Boolean> favMap = Collections.emptyMap();
-		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
-		if (customer != null && !productIds.isEmpty()) {
-			try {
-				favMap = favouriteService.areFav(customer.getId(), productIds);
-			} catch (Exception e) {
-				log.error("Error fetching favourite status", e);
+		Map<Long, Boolean> favMap = getFavouriteMap(productIds);
+		Map<Long, PriceCalculationResult> priceMap = isAdmin ? Collections.emptyMap() 
+				: itemPriceLookupService.getPricesForItems(items, null, 1);
+
+		return items.stream().map(item -> {
+			ItemDTO dto = enrichItemDTO(item, favMap);
+			if (!isAdmin) {
+				applyDynamicPricing(dto, priceMap.get(item.getId()));
 			}
-		}
-
-		final Map<Long, Boolean> copies = Map.copyOf(favMap);
-
-		return items.stream().map(item -> enrichItemDTO(item, copies)).collect(Collectors.toList());
+			return dto;
+		}).collect(Collectors.toList());
 	}
 
 	@Override
-	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO) {
+	public SearchResultDTO<ItemDTO> searchItems(ItemSearchDTO searchDTO, boolean isAdmin) {
 		Specification<Item> specification = ItemSpecification.searchItems(searchDTO);
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;
 		int limit = (searchDTO.getLimit() != null && searchDTO.getLimit() > 0) ? searchDTO.getLimit()
@@ -182,20 +173,17 @@ public class ItemServiceImpl implements ItemService {
 		Set<Long> productIds = items.stream().map(Item::getProduct).filter(Objects::nonNull).map(Product::getId)
 				.collect(Collectors.toSet());
 
-		Map<Long, Boolean> favMap = Collections.emptyMap();
-		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
-		if (customer != null && !productIds.isEmpty()) {
-			try {
-				favMap = favouriteService.areFav(customer.getId(), productIds);
-			} catch (Exception e) {
-				log.error("Error fetching favourite status in search", e);
+		Map<Long, Boolean> favMap = getFavouriteMap(productIds);
+		Map<Long, PriceCalculationResult> priceMap = isAdmin ? Collections.emptyMap() 
+				: itemPriceLookupService.getPricesForItems(items, null, 1);
+
+		List<ItemDTO> dtoList = items.stream().map(item -> {
+			ItemDTO dto = enrichItemDTO(item, favMap);
+			if (!isAdmin) {
+				applyDynamicPricing(dto, priceMap.get(item.getId()));
 			}
-		}
-
-		final Map<Long, Boolean> finalFavMap = Map.copyOf(favMap);
-
-		List<ItemDTO> dtoList = items.stream().map(item -> enrichItemDTO(item, finalFavMap))
-				.collect(Collectors.toList());
+			return dto;
+		}).collect(Collectors.toList());
 
 		SearchResultDTO<ItemDTO> result = new SearchResultDTO<>();
 		result.setPageNo(pageNo + 1);
@@ -212,22 +200,42 @@ public class ItemServiceImpl implements ItemService {
 	@Override
 	public void deleteItem(Long id) throws Exception {
 		Item item = itemRepository.findById(id).orElseThrow(() -> new Exception("Item not found with id: " + id));
-
-		// Delete images
 		imageUtils.deleteImage(item.getDefaultImage());
 		imageUtils.deleteImage(item.getImage1());
 		imageUtils.deleteImage(item.getImage2());
 		imageUtils.deleteImage(item.getImage3());
 		imageUtils.deleteImage(item.getImage4());
-
 		itemRepository.delete(item);
 	}
 
 	@Override
-	public ItemDTO getItemById(Long id, Long shopId) throws Exception {
+	public ItemDTO getItemById(Long id, Long shopId, boolean isAdmin) throws Exception {
 		Item item = this.itemRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
-		return resolveImagePath(item);
+		
+		ItemDTO dto = resolveImagePath(item);
+		if (!isAdmin) {
+			PriceCalculationResult priceResult = itemPriceLookupService.getPriceForItem(item, shopId, 1);
+			applyDynamicPricing(dto, priceResult);
+		}
+		
+		return dto;
+	}
+	
+	@Override
+	public ItemDTO getItemDetail(Long id, Long shopId, boolean isAdmin) throws Exception {
+		Item item = this.itemRepository.findById(id)
+				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
+		
+		ItemDTO dto = resolveImagePath(item);
+		dto.setQuantity(getAvailableItemQuantityInShop(id, shopId));
+		
+		if (!isAdmin) {
+			PriceCalculationResult priceResult = itemPriceLookupService.getPriceForItem(item, shopId, 1);
+			applyDynamicPricing(dto, priceResult);
+		}
+		
+		return dto;
 	}
 
 	private ItemDTO resolveImagePath(Item it) {
@@ -237,7 +245,6 @@ public class ItemServiceImpl implements ItemService {
 		i.setImage2(imageUtils.getImageUrl(i.getImage2()));
 		i.setImage3(imageUtils.getImageUrl(i.getImage3()));
 		i.setImage4(imageUtils.getImageUrl(i.getImage4()));
-
 		return i;
 	}
 
@@ -255,9 +262,40 @@ public class ItemServiceImpl implements ItemService {
 			dto.getProductDTO().setFav(isFav != null && isFav);
 		}
 
-		/* dto.setQuantity(getAvailableItemQuantityInShop(dto.getId(), null)); */
-
 		return dto;
+	}
+	
+	private void applyDynamicPricing(ItemDTO dto, PriceCalculationResult priceResult) {
+		if (priceResult == null) return;
+		
+		dto.setOriginalPrice(priceResult.baseSellPrice());
+		dto.setOriginalPriceDesc(CommonUtils.formatNumber(priceResult.baseSellPrice()));;
+		dto.setSellPrice(priceResult.finalSellPrice()); 
+		dto.setSellPriceDesc(CommonUtils.formatNumber(priceResult.finalSellPrice()));;
+		dto.setHasPromotion(priceResult.promotionApplied());
+		dto.setPromotionLabel(priceResult.promoSummary());
+		dto.setDiscountAmount(priceResult.totalDiscount());
+		dto.setDiscountAmountDesc(CommonUtils.formatNumber(priceResult.totalDiscount()));;
+		dto.setDiscountPercent(priceResult.discountPercent());
+		dto.setRewardType(priceResult.rewardType());
+		dto.setFreeGiftSku(priceResult.freeGiftSku());
+		dto.setFreeGiftQuantity(priceResult.freeGiftQuantity());
+	}
+
+	private Map<Long, Boolean> getFavouriteMap(Set<Long> productIds) {
+		if (productIds == null || productIds.isEmpty()) {
+			return Collections.emptyMap();
+		}
+		
+		CustomerDTO customer = customerAuthenticationService.getLoggedCustomer();
+		if (customer != null) {
+			try {
+				return favouriteService.areFav(customer.getId(), productIds);
+			} catch (Exception e) {
+				log.error("Error fetching favourite status", e);
+			}
+		}
+		return Collections.emptyMap();
 	}
 
 	@Override
@@ -297,20 +335,38 @@ public class ItemServiceImpl implements ItemService {
 	}
 
 	@Override
-	public ItemDTO getItemDetail(Long id, Long shopId) throws Exception {
-		Item item = this.itemRepository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Item doesn't exist!"));
-		
-		ItemDTO dto = resolveImagePath(item);
-		
-		dto.setQuantity(getAvailableItemQuantityInShop(id, shopId));
-		
-		return dto;
+	public boolean isItemQuantityAvailable(Integer totalQuantity, Long itemId, Long shopId) {
+		return getAvailableItemQuantityInShop(itemId, shopId) >= totalQuantity;
 	}
+	
 
 	@Override
-	public boolean isItemQuantityAvailable(Integer totalQuantity, Long itemId, Long shopId) {
-		
-		return getAvailableItemQuantityInShop(itemId, shopId) >= totalQuantity;
+	public List<ItemDTO> getItemsByIds(List<Long> ids, Long shopId, boolean isAdmin) {
+		if (ids == null || ids.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		List<Item> items = itemRepository.findAllById(ids);
+
+		Map<Long, Item> itemsById = items.stream().collect(Collectors.toMap(Item::getId, item -> item));
+		List<Item> orderedItems = ids.stream()
+				.map(itemsById::get)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toList());
+
+		Set<Long> productIds = orderedItems.stream().map(Item::getProduct).filter(Objects::nonNull)
+				.map(Product::getId).collect(Collectors.toSet());
+
+		Map<Long, Boolean> favMap = getFavouriteMap(productIds);
+		Map<Long, PriceCalculationResult> priceMap = isAdmin ? Collections.emptyMap()
+				: itemPriceLookupService.getPricesForItems(orderedItems, shopId, 1);
+
+		return orderedItems.stream().map(item -> {
+			ItemDTO dto = enrichItemDTO(item, favMap);
+			if (!isAdmin) {
+				applyDynamicPricing(dto, priceMap.get(item.getId()));
+			}
+			return dto;
+		}).collect(Collectors.toList());
 	}
 }

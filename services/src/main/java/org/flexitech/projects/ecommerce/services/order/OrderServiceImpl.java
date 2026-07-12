@@ -18,6 +18,7 @@ import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.commons.utils.ImageUtils;
 import org.flexitech.projects.ecommerce.commons.utils.QRCodeGenerator;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
+import org.flexitech.projects.ecommerce.dto.item.PriceCalculationResult;
 import org.flexitech.projects.ecommerce.dto.order.ConfirmOrderRequestDTO;
 import org.flexitech.projects.ecommerce.dto.order.OrderDTO;
 import org.flexitech.projects.ecommerce.dto.order.OrderSearchDTO;
@@ -37,13 +38,13 @@ import org.flexitech.projects.ecommerce.persistence.repositories.customer.Custom
 import org.flexitech.projects.ecommerce.persistence.repositories.customer_address.CustomerAddressRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.delivery_method.DeliveryMethodRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.discount.CouponRepository;
-import org.flexitech.projects.ecommerce.persistence.repositories.item.ItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.order.OrderItemRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.order.OrderRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.payment.PaymentTypeRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.ShopRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.shop.shop_item.ShopItemRepository;
 import org.flexitech.projects.ecommerce.services.discount.CouponService;
+import org.flexitech.projects.ecommerce.services.item.ItemPriceLookupService;
 import org.flexitech.projects.ecommerce.services.realtime.RealtimeService;
 import org.flexitech.projects.ecommerce.services.specifications.order.OrderSpecification;
 import org.flexitech.projects.ecommerce.services.zone.ZoneCitiesService;
@@ -74,15 +75,14 @@ public class OrderServiceImpl implements OrderService {
 	private final CartRepository cartRepository;
 	private final ShopRepository shopRepository;
 	private final ShopItemRepository shopItemRepository;
-	private final ItemRepository itemRepository;
+	/* private final ItemRepository itemRepository; */
 	private final ImageUtils imageUtils;
 	private final QRCodeGenerator qrCodeGenerator;
 	private final OrderItemRepository orderItemRepository;
-
 	private final ZoneCitiesService zoneCitiesService;
 	private final CouponService couponService;
-
 	private final RealtimeService realtimeService;
+	private final ItemPriceLookupService itemPriceLookupService;
 
 	@Value("${app.url}")
 	private String appUrl;
@@ -139,18 +139,22 @@ public class OrderServiceImpl implements OrderService {
 
 		for (Cart cart : carts) {
 			Item cartItem = cart.getItem();
-			BigDecimal itemSubtotal = cartItem.getSellPrice().multiply(BigDecimal.valueOf(cart.getQuantity()));
+			Long shopId = (cart.getShop() != null) ? cart.getShop().getId() : null;
+
+			PriceCalculationResult pricing = itemPriceLookupService.getPriceForItem(cartItem, shopId, cart.getQuantity());
+			BigDecimal effectiveUnitPrice = pricing.finalSellPrice();
+			BigDecimal itemSubtotal = effectiveUnitPrice.multiply(BigDecimal.valueOf(cart.getQuantity()));
+			
 			subtotal = subtotal.add(itemSubtotal);
 
 			OrderItem orderItem = new OrderItem();
 			orderItem.setItem(cartItem);
 			orderItem.setQuantity(cart.getQuantity());
-			orderItem.setPrice(cartItem.getSellPrice());
+			orderItem.setPrice(effectiveUnitPrice);
 			orderItem.setSubtotal(itemSubtotal);
 			orderItem.setSelectedShop(cart.getShop());
 			orderItems.add(orderItem);
 
-			// Inside the cart loop
 			if (cart.getShop() != null) {
 				ShopItem shopItem = shopItemRepository.findByItem_IdAndShop_Id(cartItem.getId(), cart.getShop().getId())
 						.orElseThrow(
@@ -419,5 +423,4 @@ public class OrderServiceImpl implements OrderService {
 		}
 		return dto;
 	}
-
 }

@@ -37,7 +37,7 @@ public class ItemApiController {
 	        searchDTO.setLimit(limit);
 
 	        // Call existing search method
-	        SearchResultDTO<ItemDTO> result = itemService.searchItems(searchDTO);
+	        SearchResultDTO<ItemDTO> result = itemService.searchItems(searchDTO, false);
 
 	        // Convert DTO → Response
 	        List<ItemResponse> itemResponses = result.getResults()

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
+<head>
+<title>Promotion List</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="page-header mb-4">
+			<h1 class="h3 mb-0 text-gray-800">Promotion Management</h1>
+			<p class="text-muted mb-0">Search and manage store promotions</p>
+		</div>
+
+		<div class="card mb-4 border-0 shadow-sm">
+			<div class="card-header bg-white py-3">
+				<h6 class="card-title mb-0 fw-bold">
+					<i class="fas fa-search me-2 text-primary"></i>Search Campaigns
+				</h6>
+			</div>
+			<div class="card-body">
+				<form id="searchForm" th:object="${promotionSearchDTO}">
+					<div class="row g-3">
+						<div class="col-md-5">
+							<label for="searchTerm" class="form-label fw-bold small text-dark">Campaign Name</label> 
+							<input type="text" th:field="*{name}" class="form-control" id="searchTerm" placeholder="Search by name...">
+						</div>
+
+						<div class="col-md-4">
+							<label for="status" class="form-label fw-bold small text-dark">Execution Status</label>
+							<select th:field="*{promotionStatus}" class="form-select" id="status">
+								<option value="-1">All Statuses</option>
+								<option th:each="statusObj : ${statusList}"
+										th:value="${statusObj.code}"
+										th:text="${statusObj.desc}">
+								</option>
+							</select>
+						</div>
+
+						<div class="col-md-3">
+							<label for="limit" class="form-label fw-bold small text-dark">Items Per Page</label> 
+							<select th:field="*{limit}" class="form-select" id="limit">
+								<option value="10">10</option>
+								<option value="25">25</option>
+								<option value="50">50</option>
+								<option value="100">100</option>
+							</select>
+						</div>
+
+						<div class="col-12 mt-4">
+							<div class="d-flex gap-2">
+								<button type="button" id="searchBtn" class="btn btn-primary px-4">
+									<i class="fas fa-search me-1"></i> Search
+								</button>
+								<button type="button" id="resetBtn" class="btn btn-outline-secondary px-4">
+									<i class="fas fa-redo me-1"></i> Reset
+								</button>
+								<a th:href="@{/promotion}" class="btn btn-success ms-auto px-4 fw-bold"> 
+									<i class="fas fa-plus me-1"></i> Add New Promotion
+								</a>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div class="card border-0 shadow-sm">
+			<div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+				<h6 class="card-title mb-0 fw-bold">
+					<i class="fas fa-percentage me-2 text-primary"></i>Promotion List
+				</h6>
+				<div class="text-muted small" id="resultCount">Showing 0 of 0 campaigns</div>
+			</div>
+			<div class="card-body">
+				<div id="loadingSpinner" class="text-center d-none py-5">
+					<div class="spinner-border text-primary" role="status">
+						<span class="visually-hidden">Loading...</span>
+					</div>
+					<p class="mt-2 text-muted">Loading promotions...</p>
+				</div>
+
+				<div class="table-responsive" id="tableContainer">
+					<table class="table table-hover align-middle" id="promotionsTable">
+						<thead class="table-light text-dark fw-bold">
+							<tr>
+								<th style="width: 60px;">No.</th>
+								<th style="width: 100px;">Image</th>
+								<th>Name</th>
+								<th>Description</th>
+								<th>Start Time</th>
+								<th>End Time</th>
+								<th>Status</th>
+								<th style="width: 80px;">Sequence</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="promotionsTableBody">
+						</tbody>
+					</table>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center mt-4">
+					<div class="text-muted small" id="pageInfo">Page 1 of 1</div>
+					<nav>
+						<ul id="pagination" class="pagination pagination-sm mb-0"></ul>
+					</nav>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="modals">
+		<div class="modal fade" id="deletePromotionModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content border-0 shadow">
+					<form th:action="@{/promotion/delete}" id="deleteModalForm" method="post">
+						<div class="modal-header bg-light">
+							<h5 class="modal-title fw-bold text-dark" id="deleteModalLabel">
+								<i class="fas fa-exclamation-triangle text-danger me-2"></i>Confirm Delete
+							</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						</div>
+						<div class="modal-body py-4">
+							<p class="mb-2">Are you sure you want to delete promotion: <strong id="deletePromotionName" class="text-primary"></strong>?</p>
+							<p class="text-danger small mb-0">This action cannot be undone.</p>
+						</div>
+						<div class="modal-footer bg-light border-top-0">
+							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+								<i class="fas fa-times me-1"></i> Cancel
+							</button>
+							<button id="confirmDeleteBtn" type="submit" class="btn btn-danger px-4">
+								<i class="fas fa-trash me-1"></i> Delete
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<th:block layout:fragment="scripts">
+		<script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:inline="javascript">
+			let currentPage = 0;
+			let totalPages = 1;
+		</script>
+		<script th:src="@{/js/promotion/index.js}"></script>
+	</th:block>
+</body>
+</html>

@@ -5,6 +5,11 @@
 	layout:decorate="~{layouts/base}">
 <head>
 <title>Home</title>
+
+<th:block layout:fragment="page-css">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/promotion.css}">
+</th:block>
+
 </head>
 <body>
 	<div layout:fragment="content">
@@ -13,54 +18,14 @@
 			<div th:replace="~{pages/home/banner :: banner}"></div>
 		</div>
 
-		<div class="container my-4" sec:authorize="!isAuthenticated()">
-			<div class="p-5 text-center">
-				<h3 class="title-text fw-bold mb-3"
-					th:text="#{home.welcomeGuestSection.header}"></h3>
-				<p class="title-description-text mb-4"
-					th:text="#{home.welcomeGuestSection.description}"></p>
-				<div class="d-flex justify-content-center gap-3  flex-wrap">
-					<a th:href="@{/register}" class="btn btn-primary btn-lg"
-						th:text="#{header.register}"></a> <a th:href="@{/login}"
-						class="btn btn-outline-primary btn-lg" th:text="#{header.login}">Login</a>
-				</div>
-			</div>
-		</div>
-
-		<!-- Hero section for authenticated users -->
-		<div class="container my-4" sec:authorize="isAuthenticated()">
-			<div class="p-5 text-center">
-				<h3 class="title-text fw-bold mb-3">
-					<span th:text="#{home.welcomeSection.header}"></span><span
-						th:text="${customer.name}" class="ps-2">Customer</span>!
-				</h3>
-				<p class="title-description-text mb-4"
-					th:text="#{home.welcomeSection.description}"></p>
-				<div class="d-flex justify-content-center gap-3 flex-wrap">
-					<a th:href="@{/customer/profile}"
-						class="btn btn-primary btn-md d-flex align-items-center"> <i
-						class="fas fa-user-circle me-2"></i><span
-						th:text="#{header.my_account}"></span>
-					</a> <a th:href="@{/customer/orders/list}"
-						class="btn btn-outline-primary btn-md d-flex align-items-center">
-						<i class="fas fa-box me-2"></i><span th:text="#{header.my_orders}"></span>
-					</a> <a th:href="@{/customer/wishlist}"
-						class="btn btn-outline-primary btn-md d-flex align-items-center">
-						<i class="fas fa-heart me-2"></i><span
-						th:text="#{header.wishlist}"></span>
-					</a> <a th:href="@{/customer/carts}"
-						class="btn btn-outline-primary btn-md d-flex align-items-center">
-						<i class="fas fa-shopping-bag me-2"></i><span
-						th:text="#{header.cart}"></span>
-					</a>
-				</div>
-			</div>
-		</div>
-
 		<div class="pastel-gradient pb-3">
 			<div class="py-3">
 				<div
 					th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
+			</div>
+
+			<div class="container">
+				<div th:replace="~{pages/home/promotion :: promotion-section}"></div>
 			</div>
 
 			<div class="container">
@@ -82,6 +47,60 @@
 			</div>
 		</div>
 	</div>
+
+	<div layout:fragment="modals">
+
+		<div class="modal fade" id="promoDetailsModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content glass-modal position-relative">
+
+					<button type="button" class="btn-close-custom"
+						data-bs-dismiss="modal" aria-label="Close">
+						<i class="fas fa-times"></i>
+					</button>
+
+					<div class="modal-body p-0">
+						<div class="modal-hero">
+							<img th:src="${promotion.promotionBannerImage}" alt="Promotion"
+								class="img-fluid">
+						</div>
+
+						<div class="p-4">
+							<span class="badge bg-light text-dark mb-2"
+								th:text="${promotion.promotionStatusDesc}">Active</span>
+							<h4 class="fw-bold mb-3"
+								th:text="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}"></h4>
+							<p class="text-muted mb-4"
+								th:text="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}"></p>
+
+							<div class="text-secondary small mb-4"
+								th:utext="${#locale.language == 'mm'} ? ${promotion.longDescriptionMm} : ${promotion.longDescription}"></div>
+
+							<div class="row g-3 border-top pt-3 mb-4">
+								<div class="col-6">
+									<small class="text-uppercase text-muted d-block"
+										style="font-size: 0.65rem;">Start Date</small> <span
+										class="fw-medium" th:text="${promotion.startTimeDesc}"></span>
+								</div>
+								<div class="col-6">
+									<small class="text-uppercase text-muted d-block"
+										style="font-size: 0.65rem;">End Date</small> <span
+										class="fw-medium" th:text="${promotion.endTimeDesc}"></span>
+								</div>
+							</div>
+
+							<a th:href="@{'/promotion/detail/' + ${promotion.id}}"
+								class="promo-btn w-100 text-center d-block" th:text="#{promotion.btn.explore}"> Explore
+								Collection </a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
 	<div layout:fragment="scripts">
 		<script th:src="@{/plugins/carousel/owl.carousel.min.js}"></script>
 		<script>

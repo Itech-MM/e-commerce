@@ -92,10 +92,10 @@ public class ProductController {
 				ProductDTO product = this.productService.getProductById(id);
 				ItemDTO item = new ItemDTO();
 				if (CommonValidators.validLong(itemId)) {
-					item = this.itemService.getItemDetail(itemId, null);
+					item = this.itemService.getItemDetail(itemId, null, false);
 				}
 
-				List<ItemDTO> productItemList = this.itemService.getAllProductItem(id);
+				List<ItemDTO> productItemList = this.itemService.getAllProductItem(id, false);
 
 				ProductSearchDTO relatedProductSearch = new ProductSearchDTO();
 				relatedProductSearch.setStatus(ActiveStatus.ACTIVE.getCode());
@@ -144,7 +144,7 @@ public class ProductController {
 		searchDTO.setNewArrivalStatus(ActiveStatus.ACTIVE.getCode());
 		searchDTO.setPageNo(1);
 		
-		SearchResultDTO<ItemDTO> items = this.itemService.searchItems(searchDTO);
+		SearchResultDTO<ItemDTO> items = this.itemService.searchItems(searchDTO, false);
 		
 		model.addAttribute("itemList", items);
 		model.addAttribute("searchDTO", searchDTO);
@@ -156,7 +156,7 @@ public class ProductController {
 	public ResponseEntity<?> getItemDetail(@RequestParam Long itemId, @RequestParam(required = false) Long shopId) {
 
 		try {
-			ItemDTO item = this.itemService.getItemDetail(itemId, shopId);
+			ItemDTO item = this.itemService.getItemDetail(itemId, shopId, false);
 			if (!CommonValidators.isValidObject(item)) {
 				return ResponseEntity.internalServerError().body(messageSource.getMessage("error.item.get_detail_error",
 						null, "An error occurred", LocaleContextHolder.getLocale()));
@@ -177,7 +177,7 @@ public class ProductController {
 			searchDTO.setProductId(productId);
 			searchDTO.setColorId(colorId);
 			searchDTO.setLimit(100);
-			SearchResultDTO<ItemDTO> searchResult = this.itemService.searchItems(searchDTO);
+			SearchResultDTO<ItemDTO> searchResult = this.itemService.searchItems(searchDTO, false);
 			
 			return ResponseEntity.ok(searchResult.getResults());
 		}catch (Exception e) {

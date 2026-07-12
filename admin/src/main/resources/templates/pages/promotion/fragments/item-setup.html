@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+	<div th:fragment="itemSetupContent">
+		<div class="card mb-4 border-0 shadow-sm">
+			<div class="card-header bg-white py-3">
+				<h6 class="card-title mb-0 fw-bold text-dark">
+					<i class="fas fa-search me-2 text-primary"></i>Filter System Shop
+					Inventory Items
+				</h6>
+			</div>
+			<div class="card-body">
+				<form id="bulkSearchForm">
+					<div class="row g-3">
+						<div class="col-md-4">
+							<label class="form-label fw-bold small text-dark">Item
+								Name / Code</label> <input type="text" id="bulkSearchTerm"
+								class="form-control" placeholder="Search item tag identifier...">
+						</div>
+						<div class="col-md-4">
+							<label class="form-label fw-bold small text-dark">Category
+								Context</label> <select id="bulkProductCategoryId" class="form-select">
+								<option value="">All Categories</option>
+								<th:block th:each="category : ${productCategoryList}">
+									<optgroup th:label="${category.name}">
+										<option th:value="${category.id}"
+											th:text="${'● ' + category.name}"></option>
+										<th:block th:each="sub1 : ${category.subCategories}">
+											<option th:value="${sub1.id}"
+												th:text="${'  └─ ' + sub1.name}"></option>
+											<th:block th:each="sub2 : ${sub1.subCategories}">
+												<option th:value="${sub2.id}"
+													th:text="${'    └─ ' + sub2.name}"></option>
+											</th:block>
+										</th:block>
+									</optgroup>
+								</th:block>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label class="form-label fw-bold small text-dark">Page
+								Capacity</label> <select id="bulkLimit" class="form-select">
+								<option value="10">10</option>
+								<option value="25">25</option>
+								<option value="50">50</option>
+							</select>
+						</div>
+						<div class="col-md-2 d-flex align-items-end">
+							<button type="button" id="bulkSearchBtn"
+								class="btn btn-primary w-100 fw-bold">
+								<i class="fas fa-search me-1"></i> Search Items
+							</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div class="card border-0 shadow-sm">
+			<div
+				class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+				<h6 class="card-title mb-0 fw-bold text-dark">
+					<i class="fas fa-th-list me-2 text-primary"></i>Available Inventory
+					Assignment Matrix
+				</h6>
+				<button type="button" id="bulkAddSelectedBtn"
+					class="btn btn-success px-4 fw-bold" disabled>
+					<i class="fas fa-plus-circle me-1"></i> Add Selected Items to
+					Promotion
+				</button>
+			</div>
+			<div class="card-body">
+				<div id="bulkLoadingSpinner" class="text-center d-none py-5">
+					<div class="spinner-border text-primary" role="status"></div>
+					<p class="mt-2 text-muted small">Loading warehouse item data
+						stream...</p>
+				</div>
+
+				<div class="table-responsive" id="bulkTableContainer">
+					<table class="table table-hover align-middle" id="bulkItemsTable">
+						<thead class="table-light text-dark fw-bold">
+							<tr>
+								<th style="width: 40px;"><input type="checkbox"
+									id="bulkSelectAll"></th>
+								<th style="width: 60px;">No.</th>
+								<th>Item Identity Name</th>
+								<th>Identity Code</th>
+								<th>Original Price</th>
+								<th>Standard Sell Price</th>
+								<th style="width: 180px;">Reward Rule Type</th>
+								<th style="width: 160px;">Configurations</th>
+								<th style="width: 110px;">Display Order</th>
+							</tr>
+						</thead>
+						<tbody id="bulkItemsTableBody"></tbody>
+					</table>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center mt-4">
+					<div class="text-muted small" id="bulkPageInfo">Page 1 of 1</div>
+					<nav>
+						<ul id="bulkPagination" class="pagination pagination-sm mb-0"></ul>
+					</nav>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</body>
+</html>

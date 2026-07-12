@@ -79,6 +79,15 @@ public class ItemDTO extends CommonDTO {
 	private String brandName;
 	private String brandNameMm;
 	private String brandLogo;
+	
+	private boolean hasPromotion;
+	private String promotionLabel;
+	private Integer discountPercent;
+	private BigDecimal discountAmount;
+	private String discountAmountDesc;
+	private Integer rewardType;
+	private String freeGiftSku;
+	private Integer freeGiftQuantity;
 
 	public ItemDTO(Item item) {
 		super(item);

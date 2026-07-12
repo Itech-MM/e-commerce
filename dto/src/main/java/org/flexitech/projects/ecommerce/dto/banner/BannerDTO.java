@@ -21,6 +21,8 @@ public class BannerDTO extends CommonDTO {
 	private String name;
 	private MultipartFile image;
 	private String imageUrl;
+	private MultipartFile mobileViewImage;
+	private String mobileViewImageUrl;
 	private Integer type;
 	private String typeDesc;
 
@@ -38,6 +40,7 @@ public class BannerDTO extends CommonDTO {
 		super(b);
 		this.name = b.getName();
 		this.imageUrl = b.getImageUrl();
+		this.mobileViewImageUrl = b.getMobileViewImageUrl();
 		this.type = b.getType();
 		this.typeDesc = BannerType.getDescByCode(type);
 		this.platformType = b.getPlatformType();

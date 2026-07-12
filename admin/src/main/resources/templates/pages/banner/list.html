@@ -1,295 +1,348 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layouts/base-layout}">
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/base-layout}">
 <head>
-    <title th:text="${dto.id != null} ? 'Update Banner' : 'Banner Setup'">Banner Setup</title>
+<title th:text="${dto.id != null} ? 'Update Banner' : 'Banner Setup'">Banner
+	Setup</title>
 </head>
 <body>
-<div layout:fragment="content">
-    <div class="page-header">
-        <h1 class="h3 mb-0 text-gray-800"
-            th:text="${dto.id != null} ? 'Update Banner' : 'Banner Setup'"></h1>
-        <p class="text-muted mb-0"
-           th:text="${dto.id != null} ? 'Update existing banner information' : 'Create a new banner for your site'"></p>
-    </div>
+	<div layout:fragment="content">
+		<div class="page-header">
+			<h1 class="h3 mb-0 text-gray-800"
+				th:text="${dto.id != null} ? 'Update Banner' : 'Banner Setup'"></h1>
+			<p class="text-muted mb-0"
+				th:text="${dto.id != null} ? 'Update existing banner information' : 'Create a new banner for your site'"></p>
+		</div>
 
-    <div th:if="${param.error != null}"
-         class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    <div th:if="${param.success != null}"
-         class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+		<div th:if="${param.error != null}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle me-2"></i> <span
+				th:text="${param.error}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+		<div th:if="${param.success != null}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="fas fa-check-circle me-2"></i> <span
+				th:text="${param.success}"></span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
 
-    <div class="row justify-content-start">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-white py-3">
-                    <h6 class="card-title mb-0">
-                        <i class="fas fa-image me-2 text-primary"></i>
-                        <span th:text="${dto.id != null} ? 'Update Banner' : 'Create New Banner'"></span>
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <form th:action="@{/banners}" th:object="${dto}" method="post"
-                          enctype="multipart/form-data" id="bannerForm" class="needs-validation">
-                        <input type="hidden" th:field="*{id}">
+		<div class="row justify-content-start">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-image me-2 text-primary"></i> <span
+								th:text="${dto.id != null} ? 'Update Banner' : 'Create New Banner'"></span>
+						</h6>
+					</div>
+					<div class="card-body">
+						<form th:action="@{/banners}" th:object="${dto}" method="post"
+							enctype="multipart/form-data" id="bannerForm"
+							class="needs-validation">
+							<input type="hidden" th:field="*{id}">
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="name" class="form-label fw-bold small text-dark">
-                                    Banner Name <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" th:field="*{name}" class="form-control"
-                                       id="name" placeholder="Enter banner name" required>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                            </div>
+							<div class="row mb-3">
+								<div class="col-md-6">
+									<label for="name" class="form-label fw-bold small text-dark">
+										Banner Name <span class="text-danger">*</span>
+									</label> <input type="text" th:field="*{name}" class="form-control"
+										id="name" placeholder="Enter banner name" required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+								</div>
 
-                            <div class="col-md-6">
-                                <label for="sequence" class="form-label fw-bold small text-dark">
-                                    Sequence <span class="text-danger">*</span>
-                                </label>
-                                <input type="number" th:field="*{sequence}" class="form-control"
-                                       id="sequence" placeholder="Display order" required>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('sequence')}" th:errors="*{sequence}"></div>
-                            </div>
-                        </div>
+								<div class="col-md-6">
+									<label for="sequence"
+										class="form-label fw-bold small text-dark"> Sequence <span
+										class="text-danger">*</span>
+									</label> <input type="number" th:field="*{sequence}"
+										class="form-control" id="sequence" placeholder="Display order"
+										required>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('sequence')}"
+										th:errors="*{sequence}"></div>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-4">
-                                <label for="type" class="form-label fw-bold small text-dark">
-                                    Banner Type <span class="text-danger">*</span>
-                                </label>
-                                <select th:field="*{type}" class="form-select" id="type" required>
-                                    <option value="">Select Type</option>
-                                    <option th:each="type : ${typeList}"
-                                            th:value="${type.code}" th:text="${type.desc}"></option>
-                                </select>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
-                            </div>
+							<div class="row mb-3">
+								<div class="col-md-4">
+									<label for="type" class="form-label fw-bold small text-dark">
+										Banner Type <span class="text-danger">*</span>
+									</label> <select th:field="*{type}" class="form-select" id="type"
+										required>
+										<option value="">Select Type</option>
+										<option th:each="type : ${typeList}" th:value="${type.code}"
+											th:text="${type.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+								</div>
 
-                            <div class="col-md-4">
-                                <label for="platformType" class="form-label fw-bold small text-dark">
-                                    Platform Type <span class="text-danger">*</span>
-                                </label>
-                                <select th:field="*{platformType}" class="form-select" id="platformType" required>
-                                    <option value="">Select Platform</option>
-                                    <option th:each="pt : ${platformTypeList}"
-                                            th:value="${pt.code}" th:text="${pt.desc}"></option>
-                                </select>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('platformType')}" th:errors="*{platformType}"></div>
-                            </div>
+								<div class="col-md-4">
+									<label for="platformType"
+										class="form-label fw-bold small text-dark"> Platform
+										Type <span class="text-danger">*</span>
+									</label> <select th:field="*{platformType}" class="form-select"
+										id="platformType" required>
+										<option value="">Select Platform</option>
+										<option th:each="pt : ${platformTypeList}"
+											th:value="${pt.code}" th:text="${pt.desc}"></option>
+									</select>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('platformType')}"
+										th:errors="*{platformType}"></div>
+								</div>
 
-                            <div class="col-md-4" id="productFieldContainer" style="display: none;">
-                                <label for="productId" class="form-label fw-bold small text-dark">
-                                    Associated Product
-                                </label>
-                                <select th:field="*{productId}" class="form-select" id="productId">
-                                    <option value="">Search for a product...</option>
-                                </select>
-                            </div>
-                        </div>
+								<div class="col-md-4" id="productFieldContainer"
+									style="display: none;">
+									<label for="productId"
+										class="form-label fw-bold small text-dark"> Associated
+										Product </label> <select th:field="*{productId}" class="form-select"
+										id="productId">
+										<option value="">Search for a product...</option>
+									</select>
+								</div>
+							</div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6" id="linkFieldContainer" style="display: none;">
-                                <label for="link" class="form-label fw-bold small text-dark">
-                                    Link URL
-                                </label>
-                                <input type="url" th:field="*{link}" class="form-control"
-                                       id="link" placeholder="https://example.com">
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('link')}" th:errors="*{link}"></div>
-                            </div>
+							<div class="row mb-3">
+								<div class="col-md-6" id="linkFieldContainer"
+									style="display: none;">
+									<label for="link" class="form-label fw-bold small text-dark">
+										Link URL </label> <input type="url" th:field="*{link}"
+										class="form-control" id="link"
+										placeholder="https://example.com">
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('link')}" th:errors="*{link}"></div>
+								</div>
 
-                            <div class="col-md-6">
-                                <label for="imageFile" class="form-label fw-bold small text-dark">
-                                    Banner Image
-                                </label>
-                                <input type="file" th:field="*{image}" class="form-control"
-                                       id="imageFile" accept="image/*">
-                                <div class="form-text text-muted small">
-                                    Allowed: JPG, PNG, GIF, WEBP. Max size: 5MB
-                                </div>
-                                <div class="form-text text-danger small"
-                                     th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></div>
 
-                                <div th:if="${dto.imageUrl != null}" class="mt-2">
-                                    <label class="form-label fw-bold small text-dark">Current Image:</label>
-                                    <div class="border rounded p-2 bg-light" style="width: fit-content;">
-                                        <img th:src="${dto.imageUrl}" alt="Banner" class="img-thumbnail"
-                                             style="max-height: 80px; max-width: 150px;">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+							</div>
 
-                        <div class="row mt-4">
-                            <div class="col-12 d-flex justify-content-end gap-2">
-                                <a th:if="${dto.id != null}" th:href="@{/banners}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-arrow-left me-1"></i> Cancel
-                                </a>
-                                <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
-                                    <i class="fas fa-redo me-1"></i> Clear
-                                </button>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-save me-1"></i>
-                                    <span th:text="${dto.id != null} ? 'Update Banner' : 'Create Banner'"></span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+							<div class="row mt-4">
+								<div class="col-md-6">
+									<label for="imageFile"
+										class="form-label fw-bold small text-dark"> Banner
+										Image (Desktop) </label> <input type="file" th:field="*{image}"
+										class="form-control" id="imageFile" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></div>
 
-    <div class="row mt-4">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-white py-3">
-                    <h6 class="card-title mb-0">
-                        <i class="fas fa-search me-2 text-primary"></i>Search Banners
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <form id="searchForm" th:object="${searchDTO}">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="searchName" class="form-label fw-bold small text-dark">Name</label>
-                                <input type="text" th:field="*{name}" class="form-control"
-                                       id="searchName" placeholder="Enter banner name">
-                            </div>
-                            <div class="col-md-4">
-                                <label for="searchType" class="form-label fw-bold small text-dark">Type</label>
-                                <select th:field="*{type}" class="form-select" id="searchType">
-                                    <option value="">All</option>
-                                    <option th:each="type : ${typeList}"
-                                            th:value="${type.code}" th:text="${type.desc}"></option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="searchPlatformType" class="form-label fw-bold small text-dark">Platform</label>
-                                <select th:field="*{platformType}" class="form-select" id="searchPlatformType">
-                                    <option value="">All</option>
-                                    <option th:each="pt : ${platformTypeList}"
-                                            th:value="${pt.code}" th:text="${pt.desc}"></option>
-                                </select>
-                            </div>
-                            <div class="col-12">
-                                <div class="d-flex gap-2">
-                                    <button type="button" id="searchBtn" class="btn btn-primary">
-                                        <i class="fas fa-search me-1"></i> Search
-                                    </button>
-                                    <button type="button" id="resetBtn" class="btn btn-outline-secondary">
-                                        <i class="fas fa-redo me-1"></i> Reset
-                                    </button>
-                                    <a th:href="@{/banners}" class="btn btn-success ms-auto">
-                                        <i class="fas fa-plus me-1"></i> Add New Banner
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+									<div th:if="${dto.imageUrl != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Image:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.imageUrl}" alt="Banner"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+								</div>
 
-    <div class="row mt-4">
-        <div class="col-lg-12">
-            <div class="card">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="card-title mb-0">
-                        <i class="fas fa-list me-2 text-primary"></i>Banner List
-                    </h6>
-                    <div class="text-muted small" id="resultCount">
-                        Showing <span th:text="${bannerList.pageCount}">0</span> of <span th:text="${bannerList.totalRecords}">0</span> banners
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="loadingSpinner" class="text-center d-none">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2 text-muted">Loading banners...</p>
-                    </div>
+								<div class="col-md-6">
+									<label for="mobileImageFile"
+										class="form-label fw-bold small text-dark"> Mobile
+										View Image </label> <input type="file" th:field="*{mobileViewImage}"
+										class="form-control" id="mobileImageFile" accept="image/*">
+									<div class="form-text text-muted small">Allowed: JPG,
+										PNG, GIF, WEBP. Max size: 5MB</div>
+									<div class="form-text text-danger small"
+										th:if="${#fields.hasErrors('mobileViewImage')}"
+										th:errors="*{mobileViewImage}"></div>
 
-                    <div class="table-responsive" id="tableContainer">
-                        <table class="table table-hover table-striped">
-                            <thead class="table-light">
-                            <tr>
-                                <th>Image</th>
-                                <th>Name</th>
-                                <th>Type</th>
-                                <th>Platform</th>
-                                <th>Link</th>
-                                <th>Sequence</th>
-                                <th>Actions</th>
-                            </tr>
-                            </thead>
-                            <tbody id="bannersTableBody"></tbody>
-                        </table>
-                    </div>
+									<div th:if="${dto.mobileViewImageUrl != null}" class="mt-2">
+										<label class="form-label fw-bold small text-dark">Current
+											Mobile Image:</label>
+										<div class="border rounded p-2 bg-light"
+											style="width: fit-content;">
+											<img th:src="${dto.mobileViewImageUrl}" alt="Mobile Banner"
+												class="img-thumbnail"
+												style="max-height: 80px; max-width: 150px;">
+										</div>
+									</div>
+								</div>
+							</div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-4">
-                        <div class="text-muted small" id="pageInfo">
-                            Page <span th:text="${bannerList.pageNo + 1}">1</span> of <span th:text="${bannerList.totalPage}">1</span>
-                        </div>
-                        <nav>
-                            <ul id="pagination" class="pagination pagination-sm"></ul>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+							<div class="row mt-4">
+								<div class="col-12 d-flex justify-content-end gap-2">
+									<a th:if="${dto.id != null}" th:href="@{/banners}"
+										class="btn btn-outline-secondary"> <i
+										class="fas fa-arrow-left me-1"></i> Cancel
+									</a>
+									<button type="button" class="btn btn-outline-secondary"
+										onclick="clearForm()">
+										<i class="fas fa-redo me-1"></i> Clear
+									</button>
+									<button type="submit" class="btn btn-primary">
+										<i class="fas fa-save me-1"></i> <span
+											th:text="${dto.id != null} ? 'Update Banner' : 'Create Banner'"></span>
+									</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
 
-<div layout:fragment="modals">
-    <div class="modal fade" id="deleteBannerModal" tabindex="-1"
-         aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form th:action="@{/banners/delete}" id="deleteModalForm" method="post">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="deleteItemModalLabel">
-                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Delete
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>
-                            Are you sure you want to delete the banner <strong id="deleteBannerName"></strong>?
-                        </p>
-                        <p class="text-muted small">This action cannot be undone.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="fas fa-times me-1"></i> Cancel
-                        </button>
-                        <button id="confirmDeleteBtn" type="submit" class="btn btn-danger">
-                            <i class="fas fa-trash me-1"></i> Delete
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header bg-white py-3">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-search me-2 text-primary"></i>Search Banners
+						</h6>
+					</div>
+					<div class="card-body">
+						<form id="searchForm" th:object="${searchDTO}">
+							<div class="row g-3">
+								<div class="col-md-4">
+									<label for="searchName"
+										class="form-label fw-bold small text-dark">Name</label> <input
+										type="text" th:field="*{name}" class="form-control"
+										id="searchName" placeholder="Enter banner name">
+								</div>
+								<div class="col-md-4">
+									<label for="searchType"
+										class="form-label fw-bold small text-dark">Type</label> <select
+										th:field="*{type}" class="form-select" id="searchType">
+										<option value="">All</option>
+										<option th:each="type : ${typeList}" th:value="${type.code}"
+											th:text="${type.desc}"></option>
+									</select>
+								</div>
+								<div class="col-md-4">
+									<label for="searchPlatformType"
+										class="form-label fw-bold small text-dark">Platform</label> <select
+										th:field="*{platformType}" class="form-select"
+										id="searchPlatformType">
+										<option value="">All</option>
+										<option th:each="pt : ${platformTypeList}"
+											th:value="${pt.code}" th:text="${pt.desc}"></option>
+									</select>
+								</div>
+								<div class="col-12">
+									<div class="d-flex gap-2">
+										<button type="button" id="searchBtn" class="btn btn-primary">
+											<i class="fas fa-search me-1"></i> Search
+										</button>
+										<button type="button" id="resetBtn"
+											class="btn btn-outline-secondary">
+											<i class="fas fa-redo me-1"></i> Reset
+										</button>
+										<a th:href="@{/banners}" class="btn btn-success ms-auto">
+											<i class="fas fa-plus me-1"></i> Add New Banner
+										</a>
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
 
-<div layout:fragment="scripts">
-    <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div
+						class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+						<h6 class="card-title mb-0">
+							<i class="fas fa-list me-2 text-primary"></i>Banner List
+						</h6>
+						<div class="text-muted small" id="resultCount">
+							Showing <span th:text="${bannerList.pageCount}">0</span> of <span
+								th:text="${bannerList.totalRecords}">0</span> banners
+						</div>
+					</div>
+					<div class="card-body">
+						<div id="loadingSpinner" class="text-center d-none">
+							<div class="spinner-border text-primary" role="status">
+								<span class="visually-hidden">Loading...</span>
+							</div>
+							<p class="mt-2 text-muted">Loading banners...</p>
+						</div>
 
-    <script th:inline="javascript">
+						<div class="table-responsive" id="tableContainer">
+							<table class="table table-hover table-striped">
+								<thead class="table-light">
+									<tr>
+										<th>Image</th>
+										<th>Name</th>
+										<th>Type</th>
+										<th>Platform</th>
+										<th>Link</th>
+										<th>Sequence</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody id="bannersTableBody"></tbody>
+							</table>
+						</div>
+
+						<div
+							class="d-flex justify-content-between align-items-center mt-4">
+							<div class="text-muted small" id="pageInfo">
+								Page <span th:text="${bannerList.pageNo + 1}">1</span> of <span
+									th:text="${bannerList.totalPage}">1</span>
+							</div>
+							<nav>
+								<ul id="pagination" class="pagination pagination-sm"></ul>
+							</nav>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="modals">
+		<div class="modal fade" id="deleteBannerModal" tabindex="-1"
+			aria-labelledby="deleteModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<form th:action="@{/banners/delete}" id="deleteModalForm"
+						method="post">
+						<div class="modal-header">
+							<h5 class="modal-title" id="deleteItemModalLabel">
+								<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+								Delete
+							</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"
+								aria-label="Close"></button>
+						</div>
+						<div class="modal-body">
+							<p>
+								Are you sure you want to delete the banner <strong
+									id="deleteBannerName"></strong>?
+							</p>
+							<p class="text-muted small">This action cannot be undone.</p>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary"
+								data-bs-dismiss="modal">
+								<i class="fas fa-times me-1"></i> Cancel
+							</button>
+							<button id="confirmDeleteBtn" type="submit"
+								class="btn btn-danger">
+								<i class="fas fa-trash me-1"></i> Delete
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script
+			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+
+		<script th:inline="javascript">
         /*<![CDATA[*/
         window.CONTEXT_PATH = /*[[@{/}]]*/ '';
         window.BANNER_TYPE = {
@@ -314,7 +367,7 @@
         /*]]>*/
     </script>
 
-    <script th:src="@{/js/banner/index.js}"></script>
-</div>
+		<script th:src="@{/js/banner/index.js}"></script>
+	</div>
 </body>
 </html>

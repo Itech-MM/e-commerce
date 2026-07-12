@@ -31,15 +31,17 @@ $(() => {
     $('img[src=""]').attr('src', CONTEXT_PATH + "images/product-default-img.png");
 
 
-    const $searchInput = $('#searchInput');
-    const $resultsContainer = $('#autocompleteResults');
+    const $searchInput = $('.searchInput');
+    
 
-    if (!$searchInput.length || !$resultsContainer.length) {
-        return;
-    }
+    $searchInput.on('input', debounce(function() {
+        const $input = $(this);
+        const $resultsContainer = $input.siblings('.autocomplete-results');
 
-    const performSearch = debounce(function() {
-        const query = $(this).val().trim();
+        console.log('Input value:', $input.val());
+        console.log('Container found:', $resultsContainer.length);
+
+        const query = $input.val().trim();
 
         if (query.length < 2) {
             $resultsContainer.hide();
@@ -61,7 +63,7 @@ $(() => {
                         $('<a>', {
                             class: 'dropdown-item py-2 border-bottom px-3 d-flex align-items-center text-decoration-none transition-all',
                             href: CONTEXT_PATH + 'product/detail?id=' + product.id,
-                            html: `<span class="fw-medium text-dark">${productName}</span>`
+                            html: `<span class="fw-medium">${productName}</span>`
                         }).appendTo($resultsContainer);
                     });
                     $resultsContainer.show();
@@ -73,12 +75,10 @@ $(() => {
                 $resultsContainer.hide();
             }
         });
-    }, 300);
-
-    $searchInput.on('input', performSearch);
+    }, 300));
 
     $(document).on('click', function(e) {
-        if (!$(e.target).closest('#searchInput, #autocompleteResults').length) {
+        if (!$(e.target).closest('.searchInput, .autocomplete-results').length) {
             $resultsContainer.hide();
         }
     });

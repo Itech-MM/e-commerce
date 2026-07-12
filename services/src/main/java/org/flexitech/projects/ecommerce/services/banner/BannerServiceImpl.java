@@ -80,6 +80,15 @@ public class BannerServiceImpl implements BannerService {
 			String imagePath = imageUtils.uploadImage(dto.getImage(), "banner", b.getId());
 			b.setImageUrl(imagePath);
 		}
+		
+		if (CommonValidators.isValidObject(dto.getMobileViewImage()) && !dto.getMobileViewImage().isEmpty()) {
+			if (b.getMobileViewImageUrl() != null) {
+				imageUtils.deleteImage(b.getMobileViewImageUrl());
+			}
+
+			String imagePath = imageUtils.uploadImage(dto.getMobileViewImage(), "banner", b.getId());
+			b.setMobileViewImageUrl(imagePath);
+		}
 
 		Banner saved = this.bannerRepository.save(b);
 
@@ -124,6 +133,7 @@ public class BannerServiceImpl implements BannerService {
 	private BannerDTO resolvedImagePath(Banner b) {
 		BannerDTO bb = new BannerDTO(b);
 		bb.setImageUrl(imageUtils.getImageUrl(bb.getImageUrl()));
+		bb.setMobileViewImageUrl(imageUtils.getImageUrl(bb.getMobileViewImageUrl()));
 		return bb;
 	}
 }

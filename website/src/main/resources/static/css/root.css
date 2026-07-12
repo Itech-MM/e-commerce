@@ -71,6 +71,50 @@
     display: none !important;
 }
 
+/* Hero Container */
+.hero-wrapper {
+    position: relative;
+    width: 100%;
+    height: 70vh;
+    /* overflow: hidden; */
+}
+
+.hero-wrapper .carousel, 
+.hero-wrapper .carousel-inner, 
+.hero-wrapper .carousel-item {
+    height: 100%;
+}
+
+.hero-wrapper .carousel-item img {
+    object-fit: cover;
+    height: 100%;
+    width: 100%;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.welcome-card {
+    text-align: center;
+    width: 100%;
+    max-width: 700px;
+}
+
+.welcome-card .btn:hover {
+    color: black;
+}
 
 .bg-primary {
 	background-color: var(--primary-color) !important;
@@ -329,7 +373,7 @@ a:hover {
 	background: var(--primary-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(43, 108, 176, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -348,7 +392,7 @@ a:hover {
 	background: var(--secondary-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(107, 114, 128, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -363,7 +407,7 @@ a:hover {
 	background: var(--success-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -378,7 +422,7 @@ a:hover {
 	background: var(--danger-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -393,7 +437,7 @@ a:hover {
 	background: var(--warning-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(234, 179, 8, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -408,7 +452,7 @@ a:hover {
 	background: var(--info-color);
 	border: none;
 	box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.5rem 1.5rem;
 	transition: all 0.3s ease;
 }
@@ -422,7 +466,7 @@ a:hover {
 .btn-outline-primary {
 	border: 2px solid var(--primary-color);
 	color: var(--primary-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -436,7 +480,7 @@ a:hover {
 .btn-outline-secondary {
 	border: 2px solid var(--secondary-color);
 	color: var(--secondary-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -450,7 +494,7 @@ a:hover {
 .btn-outline-success {
 	border: 2px solid var(--success-color);
 	color: var(--success-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -464,7 +508,7 @@ a:hover {
 .btn-outline-danger {
 	border: 2px solid var(--danger-color);
 	color: var(--danger-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -478,7 +522,7 @@ a:hover {
 .btn-outline-warning {
 	border: 2px solid var(--warning-color);
 	color: var(--warning-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -492,7 +536,7 @@ a:hover {
 .btn-outline-info {
 	border: 2px solid var(--info-color);
 	color: var(--info-color);
-	border-radius: 2rem;
+	border-radius: 3rem;
 	padding: 0.25rem 1rem;
 	transition: all 0.3s ease;
 }
@@ -506,7 +550,7 @@ a:hover {
 .btn-outline-light {
     border: 2px solid var(--light-color);
     color: var(--light-color);
-    border-radius: 2rem;
+    border-radius: 3rem;
     padding: 0.25rem 1rem;
     transition: all 0.3s ease;
 }
@@ -932,7 +976,7 @@ footer a:hover {
 .btn-danger,
 .btn-warning,
 .btn-info {
-	border-radius: 8px;
+	border-radius: 3rem;
 	padding: .4rem .9rem;
 }
 
@@ -943,17 +987,17 @@ footer a:hover {
 .btn-outline-warning,
 .btn-outline-info,
 .btn-outline-light {
-	border-radius: 8px;
+	border-radius: 3rem;
 	padding: .25rem .75rem;
 }
 
 .breadcrumb {
-	border-radius: 8px;
+	border-radius: 3rem;
 	padding: .35rem .75rem;
 }
 
 .alert-info {
-	border-radius: 8px;
+	border-radius: 3rem;
 }
 
 .bg-light.rounded-3 {
@@ -1029,6 +1073,73 @@ footer a:hover {
 	padding: .75rem;
 }
 
+.search-container-wrapper {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border) !important;
+    transition: all 0.3s ease;
+}
+
+.search-container-wrapper:focus-within {
+    box-shadow: 0 0 0 0.25rem rgba(43, 108, 176, 0.15) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.searchInput {
+    color: var(--dark-color) !important;
+    font-weight: 500;
+}
+
+.searchInput::placeholder {
+    color: var(--secondary-color) !important;
+    opacity: 0.6;
+}
+
+.btn-search-submit {
+    background-color: var(--primary-color) !important;
+    border: none !important;
+    transition: transform 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-search-submit:hover {
+    background-color: var(--info-color) !important;
+    transform: scale(1.05);
+}
+
+.btn-search-submit i {
+    color: white !important;
+}
+
+.autocomplete-results {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border) !important;
+    margin-top: 10px !important;
+}
+
+.autocomplete-results .dropdown-item {
+    color: var(--dark-color) !important;
+    transition: background 0.2s ease;
+}
+
+.autocomplete-results .dropdown-item {
+    transition: all 0.2s ease-in-out !important;
+    color: var(--dark-color) !important;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
+.autocomplete-results .dropdown-item:hover {
+    background-color: var(--light-color) !important;
+    color: var(--primary-color) !important;
+    padding-left: 25px !important;
+}
+
+.autocomplete-results .dropdown-item:active {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
 @media (max-width:768px) {
 	.navbar .container {
 		padding-left: .5rem;
@@ -1037,5 +1148,14 @@ footer a:hover {
 
 	.card {
 		margin-bottom: .5rem;
+	}
+	
+	.hero-wrapper{
+		height: 40vh;
+	}
+	
+	.hero-wrapper img{
+		width: auto;
+		height: 100%!important;
 	}
 }
