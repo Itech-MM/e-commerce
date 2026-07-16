@@ -60,6 +60,7 @@ public class ProductController {
 	public String products(@ModelAttribute ProductSearchDTO searchDTO, Model model) {
 
 		searchDTO.setStatus(ActiveStatus.ACTIVE.getCode());
+		searchDTO.setExcludeZeroItem(true);
 
 		try {
 			Pageable pageable = PageRequest.of(0, CommonConstants.ROW_PER_PAGE, Sort.by("sequence").ascending());
@@ -100,6 +101,7 @@ public class ProductController {
 				ProductSearchDTO relatedProductSearch = new ProductSearchDTO();
 				relatedProductSearch.setStatus(ActiveStatus.ACTIVE.getCode());
 				relatedProductSearch.setExcludeId(id);
+				relatedProductSearch.setExcludeZeroItem(true);
 
 				if (product.getProductCategory() != null)
 					relatedProductSearch.setProductCategoryId(product.getProductCategory().getId());

@@ -6,6 +6,7 @@
 <title>Promotion Setup</title>
 <link rel="stylesheet"
 	th:href="@{/plugins/summernote/summernote-bs5.min.css}">
+	<link rel="stylesheet" th:href="@{/plugins/datepicker/flatpickr.min.css}">
 </head>
 <body>
 	<div layout:fragment="content">
@@ -444,6 +445,7 @@
 		<script
 			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
 		<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
+		<script th:src="@{/plugins/datepicker/flatpickr.js}"></script>
 		<script th:if="${promotionDTO.id != null}"
 			th:src="@{/js/promotion/bulk.js}"></script>
 		<script th:if="${promotionDTO.id != null}"
@@ -451,6 +453,18 @@
 			
 		<script  th:inline="javascript">
 			$(document).ready(function(){
+
+				$(".datetime-picker").flatpickr({
+	                enableTime: true,
+	                dateFormat: "Y-m-d H:i",
+	                time_24hr: true,
+	                onReady: function(selectedDates, dateStr, instance) {
+	                    if (instance.element.id === 'endTime') {
+	                        const startPicker = document.getElementById('startTime')._flatpickr;
+	                        instance.set('minDate', startPicker.selectedDates[0]);
+	                    }
+	                }
+	            });
 				
 				$('.summernote-editor').summernote({
 	                height: 250,

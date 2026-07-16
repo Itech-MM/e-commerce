@@ -51,7 +51,7 @@ $(function () {
 			'<div class="item-card glass h-100">' +
 				'<div class="badge-container">' + badgeHtml + '</div>' +
 				'<div class="card-img-top">' +
-					'<a href="/product/detail?id=' + item.productId + '&itemId=' + item.id + '">' +
+					'<a href="'+CONTEXT_PATH+'product/detail?id=' + item.productId + '&itemId=' + item.id + '">' +
 						'<img src="' + item.defaultImage + '" alt="' + displayName + '">' +
 					'</a>' +
 				'</div>' +

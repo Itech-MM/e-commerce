@@ -28,4 +28,6 @@ public class ProductSearchDTO extends CommonSearchDTO{
     private Long productTypeId;
     private List<Long> categoryIds = new ArrayList<>();
     private Long excludeId;
+    
+    private boolean excludeZeroItem;
 }

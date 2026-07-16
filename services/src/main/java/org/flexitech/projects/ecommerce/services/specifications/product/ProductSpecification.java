@@ -4,13 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.item.Item;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 
 public class ProductSpecification {
 
@@ -67,6 +71,19 @@ public class ProductSpecification {
 			}
 			if (searchDTO.getMaxPrice() != null) {
 				predicates.add(builder.lessThanOrEqualTo(root.get("price"), searchDTO.getMaxPrice()));
+			}
+			
+			if (searchDTO.isExcludeZeroItem()) {
+			    Subquery<Long> itemSubquery = query.subquery(Long.class);
+			    Root<Item> itemRoot = itemSubquery.from(Item.class);
+			    itemSubquery.select(itemRoot.get("id"));
+
+			    Predicate belongsToProduct = builder.equal(itemRoot.get("product"), root);
+			    Predicate isActive = builder.equal(itemRoot.get("status"), ActiveStatus.ACTIVE.getCode());
+
+			    itemSubquery.where(builder.and(belongsToProduct, isActive));
+
+			    predicates.add(builder.exists(itemSubquery));
 			}
 
 			return builder.and(predicates.toArray(new Predicate[0]));

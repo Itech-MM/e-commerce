@@ -1,8 +1,10 @@
 package org.flexitech.projects.ecommerce.services.product;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -15,6 +17,7 @@ import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductDTO;
 import org.flexitech.projects.ecommerce.dto.product.ProductSearchDTO;
+import org.flexitech.projects.ecommerce.dto.product_category.ProductCategoryTreeDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.brand.Brand;
 import org.flexitech.projects.ecommerce.persistence.entities.product.Product;
 import org.flexitech.projects.ecommerce.persistence.entities.product_category.ProductCategory;
@@ -151,6 +154,12 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public SearchResultDTO<ProductDTO> searchProduct(ProductSearchDTO searchDTO) throws Exception {
 
+		if (searchDTO.getCategoryIds() != null && !searchDTO.getCategoryIds().isEmpty()) {
+			Set<Long> expandedCategoryIds = ProductCategoryTreeDTO.expandWithDescendants(
+					searchDTO.getCategoryIds(), productCategoryRepository);
+			searchDTO.setCategoryIds(new ArrayList<>(expandedCategoryIds));
+		}
+		
 		Specification<Product> specification = ProductSpecification.searchProducts(searchDTO);
 
 		int pageNo = (searchDTO.getPageNo() != null && searchDTO.getPageNo() > 0) ? searchDTO.getPageNo() - 1 : 0;

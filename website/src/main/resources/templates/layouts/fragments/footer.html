@@ -10,65 +10,54 @@
 			<footer class="glass pt-5 pb-3 mt-auto">
 				<div class="container">
 					<div class="row">
+						<!-- Brand info -->
 						<div class="col-md-3 mb-4">
 							<h5 class="fw-bold" th:text="${shop.displayName}">ShopName</h5>
 							<p th:text="${shop.address}"></p>
 						</div>
+						
+						<!-- Shop Navigation -->
 						<div class="col-md-2 mb-4">
 							<h6>Shop</h6>
 							<ul class="list-unstyled">
-								<li><a th:href="@{/categories}"
-									class="text-decoration-none">Categories</a></li>
-								<li><a th:href="@{/deals}" class="text-decoration-none">Deals</a></li>
-								<li><a th:href="@{/new}" class="text-decoration-none">New
-										arrivals</a></li>
+								<li><a th:href="@{/categories}" class="text-decoration-none">Categories</a></li>
 								<li><a th:href="@{/brands}" class="text-decoration-none">Brands</a></li>
 							</ul>
 						</div>
+						
+						<!-- Legal & Contact (Crucial for Meta App Review) -->
 						<div class="col-md-2 mb-4">
-							<h6>Customer service</h6>
+							<h6>Legal & Support</h6>
 							<ul class="list-unstyled">
-								<li><a th:href="@{/contact}" class="text-decoration-none">Contact
-										us</a></li>
-								<li><a th:href="@{/faq}" class="text-decoration-none">FAQ</a></li>
-								<li><a th:href="@{/shipping}" class="text-decoration-none">Shipping</a></li>
-								<li><a th:href="@{/returns}" class="text-decoration-none">Returns</a></li>
+								<li><a th:href="@{/contact}" class="text-decoration-none">Contact us</a></li>
+								<li><a th:href="@{/privacy}" class="text-decoration-none">Privacy Policy</a></li>
+								<li><a th:href="@{/terms}" class="text-decoration-none">Terms of Service</a></li>
 							</ul>
 						</div>
-						<div class="col-md-2 mb-4">
-							<h6>About</h6>
-							<ul class="list-unstyled">
-								<li><a th:href="@{/about}" class="text-decoration-none">Our
-										story</a></li>
-								<li><a th:href="@{/careers}" class="text-decoration-none">Careers</a></li>
-								<li><a th:href="@{/privacy}" class="text-decoration-none">Privacy</a></li>
-								<li><a th:href="@{/terms}" class="text-decoration-none">Terms</a></li>
-							</ul>
-						</div>
+
+						<!-- Spacing Column -->
+						<div class="col-md-2 mb-4"></div>
+						
+						<!-- Social & Payments -->
 						<div class="col-md-3 mb-4">
 							<h6>Follow us</h6>
 							<div class="d-flex gap-3">
-								<a href="#" class="text-decoration-none"><i
-									class="fab fa-facebook-f fa-lg"></i></a> <a href="#"
-									class="text-decoration-none"><i
-									class="fab fa-twitter fa-lg"></i></a> <a href="#"
-									class="text-decoration-none"><i
-									class="fab fa-instagram fa-lg"></i></a> <a href="#"
-									class="text-decoration-none"><i
-									class="fab fa-pinterest fa-lg"></i></a>
+								<a href="#" class="text-decoration-none"><i class="fab fa-facebook-f fa-lg"></i></a> 
+								<a href="#" class="text-decoration-none"><i class="fab fa-instagram fa-lg"></i></a>
 							</div>
-							<div class="mt-3">
+							<!-- <div class="mt-4">
 								<h6>Payment methods</h6>
-								<i class="fab fa-cc-visa fa-2x me-2"></i> <i
-									class="fab fa-cc-mastercard fa-2x me-2"></i> <i
-									class="fab fa-cc-paypal fa-2x"></i>
-							</div>
+								<i class="fab fa-cc-visa fa-2x me-2 text-secondary"></i> 
+								<i class="fab fa-cc-mastercard fa-2x me-2 text-secondary"></i> 
+								<i class="fab fa-cc-paypal fa-2x text-secondary"></i>
+							</div> -->
 						</div>
 					</div>
-					<hr class="border-secondary">
-					<div class="text-center small">
-						&copy; 2025 <span th:text="${shop.displayName}">Shop</span>. All
-						rights reserved.
+					
+					<hr class="border-secondary opacity-25">
+					
+					<div class="text-center small text-muted">
+						&copy; <span th:text="${#calendars.year(#calendars.createNow())}">2026</span> <span th:text="${shop.displayName}">Shop</span>. All rights reserved.
 					</div>
 				</div>
 			</footer>

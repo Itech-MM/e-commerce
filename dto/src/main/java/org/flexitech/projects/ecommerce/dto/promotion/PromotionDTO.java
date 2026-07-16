@@ -38,12 +38,12 @@ public class PromotionDTO extends CommonDTO {
 	
 	private String promotionStatusDesc;
 	
-	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
 	private Date startTime;
 	
 	private String startTimeDesc;
 
-	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
 	private Date endTime;
 
 	private String endTimeDesc;
