@@ -80,7 +80,7 @@ public class HomeController {
 			model.addAttribute("bestSellerItemList", bestSellerItemList.getResults());
 			model.addAttribute("shopList", shopList);
 			
-			model.addAttribute("promotion", promotionService.getActivePromotionForHome());
+			model.addAttribute("promotions", promotionService.getActivePromotionsForHome());
 		} catch (Exception e) {
 			log.error("Error on home page :: {}", ExceptionUtils.getStackTrace(e));
 		}

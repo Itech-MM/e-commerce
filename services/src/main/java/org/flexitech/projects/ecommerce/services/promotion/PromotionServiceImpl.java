@@ -252,12 +252,19 @@ public class PromotionServiceImpl implements PromotionService {
 	}
 
 	@Override
-	public PromotionDTO getActivePromotionForHome() {
-		Pageable topOne = PageRequest.of(0, 1);
-		List<Promotion> activePromos = promotionRepository.findActiveHomePromotions(new Date(), topOne);
-		if(!CommonValidators.validList(activePromos)) {
-			return null;
-		}
-		return convertToDtoWithResolvedImages(activePromos.get(0));
+	public List<PromotionDTO> getActivePromotionsForHome() {
+	    int limit = CommonConstants.HOME_PROMOTION_DISPLAY_LIMIT;
+	    
+	    Pageable pageable = PageRequest.of(0, limit); 
+	    
+	    List<Promotion> activePromos = promotionRepository.findActiveHomePromotions(new Date(), pageable);
+	    
+	    if(!CommonValidators.validList(activePromos)) {
+	        return null;
+	    }
+	    
+	    return activePromos.stream()
+	            .map(this::convertToDtoWithResolvedImages)
+	            .collect(Collectors.toList());
 	}
 }

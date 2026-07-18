@@ -42,7 +42,7 @@
 				<div class="card border-0 shadow-sm">
 					<div class="card-body p-4">
 						<form th:action="@{/promotion/save}" th:object="${promotionDTO}"
-							method="post" enctype="multipart/form-data">
+							method="post" enctype="multipart/form-data" class="needs-validation">
 							<input type="hidden" th:field="*{id}" id="promotionId" />
 
 							<div class="section-header mb-4">

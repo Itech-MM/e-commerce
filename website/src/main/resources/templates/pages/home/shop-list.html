@@ -6,86 +6,78 @@
 </head>
 <body>
 <th:block th:fragment="shop-list" th:if="${shopList != null and not #lists.isEmpty(shopList)}">
-    <div class="shop-list-section mb-4">
-        <div class="section-header py-4 justify-content-center">
-            <h5 class="title-text text-center" th:text="#{shop.our.shop}">Our Shops</h5>
-        </div>
+    <section class="shop-section py-3">
+        <div class="container">
+            <div class="text-center mb-3">
+                <h4 class="section-title text-uppercase fw-bold tracking-wide" th:text="#{shop.our.shop}">Our Shops</h4>
+                <div class="title-divider mx-auto"></div>
+            </div>
 
-        <div class="carousel-container">
-            <div class="shop-carousel owl-carousel">
-                <div th:each="shop : ${shopList}" class="shop-card bg-white">
-                    <div class="shop-card-inner">
-                        <div class="shop-info">
-                            <div class="shop-logo">
-                                <img th:src="${shop.logo != null ? shop.logo : '/images/default-shop-logo.png'}"
-                                     th:alt="${shop.displayName != null ? shop.displayName : shop.name}">
-                            </div>
-                            <div class="shop-details">
-                                <h5 class="shop-name" th:text="${shop.displayName != null ? shop.displayName : shop.name}">Shop Name</h5>
-                                <p class="shop-address" th:if="${shop.address != null}">
-                                    <i class="fas fa-map-marker-alt me-1"></i> <span th:text="${shop.address}"></span>
-                                </p>
-                                <p class="shop-contact" th:if="${shop.contactPhone != null}">
-                                    <i class="fas fa-phone-alt me-1"></i> <span th:text="${shop.contactPhone}"></span>
-                                </p>
-                                <p class="shop-contact" th:if="${shop.contactPerson != null}">
-                                    <i class="fas fa-user me-1"></i> <span th:text="${shop.contactPerson}"></span>
-                                </p>
+            <div class="carousel-container position-relative">
+                <div class="shop-carousel owl-carousel">
+                    <div th:each="shop : ${shopList}" class="shop-card-wrapper p-3">
+                        
+                        <div class="glass-bg-card" 
+                             th:style="${shop.detailImage1 != null ? '--card-bg-img: url(' + shop.detailImage1 + ');' : ''} ">
+                            
+                            <div class="profile-overlay-pane">
+                                <span th:if="${shop.defaultShop}" class="shop-main-badge mb-3">
+                                    <i class="fas fa-star me-1"></i> Main Store
+                                </span>
 
-								<div class="shop-badge" th:if="${shop.defaultShop}">
-                                    <span class="badge bg-success"><i class="fas fa-star me-1"></i>Main Shop</span>
-                                </div>
-
-                                <div class="shop-social-links" th:if="${shop.facebookLink != null or shop.instagramLink != null or shop.tiktokLink != null or shop.viberPhoneNumber != null}">
-                                    <span class="social-label">Follow us:</span>
-                                    <div class="social-icons">
-                                        <a th:if="${shop.facebookLink != null}" th:href="${shop.facebookLink}" target="_blank" class="social-icon facebook" title="Facebook">
-                                            <i class="fab fa-facebook-f"></i>
-                                        </a>
-                                        <a th:if="${shop.instagramLink != null}" th:href="${shop.instagramLink}" target="_blank" class="social-icon instagram" title="Instagram">
-                                            <i class="fab fa-instagram"></i>
-                                        </a>
-                                        <a th:if="${shop.tiktokLink != null}" th:href="${shop.tiktokLink}" target="_blank" class="social-icon tiktok" title="TikTok">
-                                            <i class="fab fa-tiktok"></i>
-                                        </a>
-                                        <a th:if="${shop.viberPhoneNumber != null}" th:href="'viber://chat?number=' + ${shop.viberPhoneNumber}" class="social-icon viber" title="Viber">
-                                            <i class="fab fa-viber"></i>
-                                        </a>
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <div class="shop-logo-container">
+                                        <img th:src="${shop.logo != null ? shop.logo : '/images/default-shop-logo.png'}"
+                                             th:alt="${shop.displayName != null ? shop.displayName : shop.name}">
+                                    </div>
+                                    <div>
+                                        <h4 class="shop-name-text m-0" th:text="${shop.displayName != null ? shop.displayName : shop.name}">Shop Name</h4>
+                                        <p class="shop-host-text m-0" th:if="${shop.contactPerson != null}" th:text="${shop.contactPerson}">Contact</p>
                                     </div>
                                 </div>
 
-                                <div class="shop-map-link" th:if="${shop.mapUrl != null}">
-                                    <a th:href="${shop.mapUrl}" target="_blank" class="btn btn-sm btn-outline-secondary mt-2">
-                                        <i class="fas fa-map-marked-alt me-1"></i> View on Map
+                                <div class="shop-info-links mb-4">
+                                    <div class="info-link-row" th:if="${shop.address != null}">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span th:text="${shop.address}">Address</span>
+                                    </div>
+                                    <div class="info-link-row" th:if="${shop.contactPhone != null}">
+                                        <i class="fas fa-phone-alt"></i>
+                                        <span th:text="${shop.contactPhone}">Phone</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto pt-3 d-flex align-items-center justify-content-between border-top-glass">
+                                    <div class="social-links-row" th:if="${shop.facebookLink != null or shop.instagramLink != null or shop.tiktokLink != null or shop.viberPhoneNumber != null}">
+                                        <a th:if="${shop.facebookLink != null}" th:href="${shop.facebookLink}" target="_blank" class="glass-media-btn" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                                        <a th:if="${shop.instagramLink != null}" th:href="${shop.instagramLink}" target="_blank" class="glass-media-btn" title="Instagram"><i class="fab fa-instagram"></i></a>
+                                        <a th:if="${shop.tiktokLink != null}" th:href="${shop.tiktokLink}" target="_blank" class="glass-media-btn" title="TikTok"><i class="fab fa-tiktok"></i></a>
+                                        <a th:if="${shop.viberPhoneNumber != null}" th:href="'viber://chat?number=' + ${shop.viberPhoneNumber}" class="glass-media-btn" title="Viber"><i class="fab fa-viber"></i></a>
+                                    </div>
+                                    
+                                    <a th:if="${shop.mapUrl != null}" th:href="${shop.mapUrl}" target="_blank" class="glass-map-btn">
+                                        Locate <i class="fas fa-arrow-right ms-1"></i>
                                     </a>
                                 </div>
-
-                                
                             </div>
-                        </div>
 
-                        <div class="shop-images px-4">
-                            <div th:if="${shop.detailImage1 != null or shop.detailImage2 != null or shop.detailImage3 != null}"
-                                 class="photo-album">
-                                <div class="album-grid">
-                                    <div th:each="img : ${ {shop.detailImage1, shop.detailImage2, shop.detailImage3} }"
-                                         th:if="${img != null}"
-                                         class="album-thumb">
-                                        <img th:src="${img}" alt="Shop detail image">
+                            <div class="gallery-side-pane">
+                                <div th:if="${shop.detailImage2 != null or shop.detailImage3 != null}" class="remaining-thumbs">
+                                    <div th:if="${shop.detailImage2 != null}" class="normal-img-node">
+                                        <img th:src="${shop.detailImage2}" alt="Showcase View">
+                                    </div>
+                                    <div th:if="${shop.detailImage3 != null}" class="normal-img-node">
+                                        <img th:src="${shop.detailImage3}" alt="Interior View">
                                     </div>
                                 </div>
                             </div>
-                            <div th:if="${shop.detailImage1 == null and shop.detailImage2 == null and shop.detailImage3 == null}"
-                                 class="no-image-placeholder">
-                                <i class="fas fa-store fa-3x text-muted"></i>
-                                <p class="small text-muted">No images</p>
-                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 </th:block>
 </body>
 </html>

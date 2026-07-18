@@ -1,0 +1,169 @@
+.mega-menu-wrapper {
+	position: static !important;
+}
+
+.mega-menu {
+	width: 100%;
+	left: 0;
+	right: 0;
+	
+	/* margin-top: 15px !important; */
+}
+
+.mega-menu-container {
+	padding: 1rem;
+	
+	overflow: hidden;
+	min-height: 400px;
+}
+
+.mega-menu-tabs {
+	background-color: transparent;
+	height: 100%;
+	border-right: 1px solid var(--border-color);
+}
+
+.mega-menu-tabs .nav-link {
+	color: var(--dark-color);
+	border-radius: 0;
+	padding: 1rem 1.5rem;
+	border-left: 4px solid transparent;
+	font-weight: 500;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	transition: all 0.2s ease-in-out;
+}
+
+.mega-menu-tabs .nav-link:hover {
+	background-color: var(--card-bg);
+	color: var(--primary-color);
+}
+
+.mega-menu-tabs .nav-link.active {
+	background-color: var(--light-color);
+	color: var(--primary-color);
+	border-left-color: var(--primary-color);
+	box-shadow: -2px 0 10px var(--shadow-color);
+}
+
+.menu-category-card {
+	background: var(--light-color);
+	border: 1px solid var(--border-color);
+	padding: 1rem;
+	border-radius: 1rem;
+	transition: all 0.3s ease;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.menu-category-card:hover {
+	transform: translateY(-5px);
+	border-color: var(--primary-color);
+	box-shadow: 0 8px 20px var(--shadow-color);
+}
+
+.category-img-wrapper {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	background: var(--light-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 0.75rem;
+	overflow: hidden;
+	padding: 5px;
+	border: 2px solid transparent;
+	transition: all 0.3s ease;
+}
+
+.menu-category-card:hover .category-img-wrapper {
+	border-color: var(--primary-color);
+}
+
+.category-img-wrapper img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	border-radius: 50%;
+}
+
+.menu-category-card-title {
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--dark-color);
+	text-align: center;
+}
+
+.mobile-category-accordion .accordion-item {
+	background: transparent;
+	border: none;
+	margin-bottom: 0.5rem;
+}
+
+.mobile-category-accordion .accordion-button {
+	background: var(--light-color);
+	border-radius: 1rem !important;
+	padding: 0.75rem 1rem;
+	box-shadow: 0 2px 8px var(--shadow-color);
+	color: var(--dark-color);
+	font-weight: 600;
+}
+
+.mobile-category-accordion .accordion-button:not(.collapsed) {
+	background: var(--card-bg);
+	color: var(--primary-color);
+	box-shadow: none;
+}
+
+.mobile-category-accordion .accordion-button::after {
+	background-size: 1rem;
+}
+
+.mobile-sub-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: var(--card-bg);
+	padding: 0.75rem;
+	border-radius: 0.75rem;
+	border: 1px solid var(--border-color);
+	text-align: center;
+	height: 100%;
+	transition: all 0.2s ease;
+}
+
+.mobile-sub-card:active {
+	background: var(--card-bg);
+	border-color: var(--primary-color);
+}
+
+.mobile-sub-card img {
+	width: 45px;
+	height: 45px;
+	object-fit: contain;
+	margin-bottom: 0.5rem;
+}
+
+.mega-menu-content-scroll {
+	max-height: 450px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.mega-menu-content-scroll::-webkit-scrollbar {
+	width: 6px;
+}
+
+.mega-menu-content-scroll::-webkit-scrollbar-track {
+	background: var(--light-bg);
+}
+
+.mega-menu-content-scroll::-webkit-scrollbar-thumb {
+	background: var(--secondary-color);
+	border-radius: 4px;
+}

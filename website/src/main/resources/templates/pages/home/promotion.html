@@ -1,85 +1,86 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Promotion Fragment</title>
+    <meta charset="UTF-8">
+    <title>Promotion Section</title>
 </head>
 <body>
 
-	<div th:fragment="promotion-section" th:if="${promotion != null}"
-		class="promo-section">
-		<div class="promo-wrapper"
-			th:style="'background-image: url(' + ${promotion.promotionBannerImage} + ');'">
-			<div class="content-side">
-				<div class="promo-card">
-					<div class="promo-badge" th:text="#{promotion.limited_time}">Limited
-						Time Offer</div>
-					<h2 class="promo-title"
-						th:text="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}"></h2>
-					<p class="promo-desc"
-						th:text="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}"></p>
-					<div class="btn-group">
-						<a th:href="@{'/promotion/detail/' + ${promotion.id}}"
-							class="promo-btn" th:text="#{promotion.btn.explore}">Explore
-							Collection</a> <a href="#" class="promo-btn secondary"
-							data-bs-toggle="modal" data-bs-target="#promoDetailsModal"
-							th:text="#{promotion.btn.details}">View Details</a>
-					</div>
-				</div>
-			</div>
-			<div class="countdown-side">
-				<div class="countdown-container"
-					th:data-end-time="${promotion.promotionEndTimeMillisecond}">
-					<div class="countdown-label" th:text="#{promotion.ends_in}">PROMOTION
-						ENDS IN</div>
-					<div class="days-display">
-						<span class="days-digit" id="days">00</span> <span
-							class="days-label" th:text="#{promotion.days}">DAYS
-							REMAINING</span>
-					</div>
-					<div class="timer-display">
-						<div class="time-unit">
-							<span class="digit" id="hours">00</span> <span class="label"
-								th:text="#{time.hours}">HOURS</span>
-						</div>
-						<div class="separator">:</div>
-						<div class="time-unit">
-							<span class="digit" id="minutes">00</span> <span class="label"
-								th:text="#{time.mins}">MINS</span>
-						</div>
-						<div class="separator">:</div>
-						<div class="time-unit">
-							<span class="digit" id="seconds">00</span> <span class="label"
-								th:text="#{time.secs}">SECS</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<script>
-        function startCountdown() {
-            const container = document.querySelector('.countdown-container');
-            if (!container) return;
-            const endTime = parseInt(container.getAttribute('data-end-time'));
-            const timer = setInterval(() => {
-                const now = new Date().getTime();
-                const distance = endTime - now;
-                if (distance < 0) {
-                    clearInterval(timer);
-                    return;
-                }
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                document.getElementById("days").innerText = days.toString().padStart(2, '0');
-                document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
-                document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
-                document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
-            }, 1000);
-        }
-        document.addEventListener('DOMContentLoaded', startCountdown);
-    </script>
-	</div>
+    <div th:fragment="promotion-section" th:if="${promotions != null and not #lists.isEmpty(promotions)}" class="promo-section">
+        
+        <div id="promotionAutoCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-touch="true">
+            
+            <div class="carousel-indicators mb-4">
+                <button th:each="promotion, stat : ${promotions}" 
+                        type="button" 
+                        data-bs-target="#promotionAutoCarousel" 
+                        th:data-bs-slide-to="${stat.index}" 
+                        th:class="${stat.first} ? 'active' : ''" 
+                        th:aria-current="${stat.first} ? 'true' : 'false'" 
+                        th:aria-label="'Promotion ' + ${stat.count}">
+                </button>
+            </div>
 
+            <div class="carousel-inner">
+                <div th:each="promotion, stat : ${promotions}" 
+                     th:class="'carousel-item ' + (${stat.first} ? 'active' : '')">
+                     
+                    <div class="promo-wrapper" th:style="'background-image: url(' + ${promotion.promotionBannerImage} + ');'">
+                        
+                        <div class="content-side">
+                            <div class="promo-card">
+                                <div class="promo-badge" th:text="#{promotion.limited_time}">Limited Time Offer</div>
+                                <h2 class="promo-title" th:text="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}"></h2>
+                                <p class="promo-desc" th:text="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}"></p>
+                                <div class="btn-group">
+                                    <a th:href="@{'/promotion/detail/' + ${promotion.id}}" class="promo-btn" th:text="#{promotion.btn.explore}">Explore Collection</a> 
+                                    
+                                    <a href="#" class="promo-btn secondary" 
+                                       data-bs-toggle="modal" 
+                                       data-bs-target="#promoDetailsModal" 
+                                       th:data-id="${promotion.id}"
+                                       th:data-name="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}"
+                                       th:data-short="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}"
+                                       th:data-long="${#locale.language == 'mm'} ? ${promotion.longDescriptionMm} : ${promotion.longDescription}"
+                                       th:data-image="${promotion.promotionBannerImage}"
+                                       th:data-status="${promotion.promotionStatusDesc}"
+                                       th:data-start="${promotion.startTimeDesc}"
+                                       th:data-end="${promotion.endTimeDesc}"
+                                       th:text="#{promotion.btn.details}">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="countdown-side">
+                            <div class="countdown-container" th:data-end-time="${promotion.promotionEndTimeMillisecond}">
+                                <div class="countdown-label" th:text="#{promotion.ends_in}">PROMOTION ENDS IN</div>
+                                <div class="days-display">
+                                    <span class="days-digit countdown-days">00</span> 
+                                    <span class="days-label" th:text="#{promotion.days}">DAYS REMAINING</span>
+                                </div>
+                                <div class="timer-display">
+                                    <div class="time-unit">
+                                        <span class="digit countdown-hours">00</span> 
+                                        <span class="label" th:text="#{time.hours}">HOURS</span>
+                                    </div>
+                                    <div class="separator">:</div>
+                                    <div class="time-unit">
+                                        <span class="digit countdown-minutes">00</span> 
+                                        <span class="label" th:text="#{time.mins}">MINS</span>
+                                    </div>
+                                    <div class="separator">:</div>
+                                    <div class="time-unit">
+                                        <span class="digit countdown-seconds">00</span> 
+                                        <span class="label" th:text="#{time.secs}">SECS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
+</html>

@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.DateUtils;
 import org.flexitech.projects.ecommerce.dto.promotion.PromotionSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.promotion.Promotion;
@@ -46,6 +47,16 @@ public class PromotionSpecification {
 			if (CommonValidators.validInteger(searchDTO.getPromotionStatus())) {
 				predicates.add(criteriaBuilder.equal(root.get("promotionStatus"), searchDTO.getPromotionStatus()));
 			}
+			
+			if (CommonValidators.validInteger(searchDTO.getOnlyActivePromotionStatus())) {
+	            Date now = new Date();
+	            
+	            predicates.add(criteriaBuilder.equal(root.get("promotionStatus"), ActiveStatus.ACTIVE.getCode()));
+	            
+	            predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("startTime"), now));
+	            
+	            predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("endTime"), now));
+	        }
 
 			return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
 		};

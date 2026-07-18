@@ -1,4 +1,4 @@
-package org.flexitech.projects.ecommerce.website.controllers;
+package org.flexitech.projects.ecommerce.website.controllers.promotion;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.RewardType;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -14,6 +15,7 @@ import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.promotion.PromotionDTO;
 import org.flexitech.projects.ecommerce.dto.promotion.PromotionItemDTO;
 import org.flexitech.projects.ecommerce.dto.promotion.PromotionItemSearchDTO;
+import org.flexitech.projects.ecommerce.dto.promotion.PromotionSearchDTO;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.flexitech.projects.ecommerce.services.product_category.ProductCategoryService;
 import org.flexitech.projects.ecommerce.services.promotion.PromotionItemService;
@@ -37,11 +39,29 @@ public class PromotionController {
 	private final PromotionItemService promotionItemService;
 	private final ItemService itemService;
 	private final ProductCategoryService productCategoryService;
+	
+	@GetMapping
+	public String list(
+			@RequestParam(defaultValue = "1") int pageNo,
+			@RequestParam(defaultValue = "" + CommonConstants.ROW_PER_PAGE) int limit,
+			Model model) {
+		
+		PromotionSearchDTO searchDTO = new PromotionSearchDTO();
+		searchDTO.setPageNo(pageNo);
+		searchDTO.setLimit(limit);
+		searchDTO.setOnlyActivePromotionStatus(1); 
 
-	private static final int DEFAULT_PAGE_SIZE = 12;
+		SearchResultDTO<PromotionDTO> promotionResult = promotionService.searchPromotions(searchDTO);
+
+		model.addAttribute("promotionResult", promotionResult);
+		model.addAttribute("promotions", promotionResult.getResults());
+		model.addAttribute("currentPage", pageNo);
+		
+		return "pages/promotion/list";
+	}
 
 	@GetMapping("/detail/{id}")
-	public String detail(@PathVariable("id") Long id, Model model) {
+	public String detail(@PathVariable Long id, Model model) {
 
 		PromotionDTO promotion = promotionService.getPromotionById(id);
 		if (promotion == null) {
@@ -51,7 +71,7 @@ public class PromotionController {
 		PromotionItemSearchDTO searchDTO = new PromotionItemSearchDTO();
 		searchDTO.setPromotionId(id);
 		searchDTO.setPageNo(1);
-		searchDTO.setLimit(DEFAULT_PAGE_SIZE);
+		searchDTO.setLimit(CommonConstants.ROW_PER_PAGE);
 
 		SearchResultDTO<PromotionItemDTO> promotionItemResult = promotionItemService.searchPromotionItems(searchDTO);
 		List<ItemDTO> itemList = resolveItems(promotionItemResult.getResults());
@@ -71,7 +91,7 @@ public class PromotionController {
 			@RequestParam(value = "rewardType", required = false) Integer rewardType,
 			@RequestParam(value = "name", required = false) String name,
 			@RequestParam(value = "page", defaultValue = "0") int page,
-			@RequestParam(value = "size", defaultValue = "" + DEFAULT_PAGE_SIZE) int size) {
+			@RequestParam(value = "size", defaultValue = "" + CommonConstants.ROW_PER_PAGE) int size) {
 
 		PromotionItemSearchDTO searchDTO = new PromotionItemSearchDTO();
 		searchDTO.setPromotionId(promotionId);

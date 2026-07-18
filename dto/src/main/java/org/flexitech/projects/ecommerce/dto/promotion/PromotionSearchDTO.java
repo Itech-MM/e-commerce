@@ -14,4 +14,5 @@ public class PromotionSearchDTO extends CommonSearchDTO{
 	private String startTime;
 	private String endTime;
 	private Integer promotionStatus;
+	private Integer onlyActivePromotionStatus;
 }

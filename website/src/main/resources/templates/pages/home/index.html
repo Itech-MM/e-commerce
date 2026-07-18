@@ -8,6 +8,7 @@
 
 <th:block layout:fragment="page-css">
 	<link rel="stylesheet" type="text/css" th:href="@{/css/promotion.css}">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/shop.css}">
 </th:block>
 
 </head>
@@ -23,11 +24,11 @@
 				<div
 					th:replace="~{pages/home/popular-categories :: popular-categories}"></div>
 			</div>
-			<div class="container" th:if="${promotion ne null}">
-				<div
-					th:replace="${promotion ne null} ? ~{pages/home/promotion :: promotion-section} : _"></div>
+			<div class="container"
+				th:if="${promotions != null and not #lists.isEmpty(promotions)}">
+				<div th:replace="~{pages/home/promotion :: promotion-section}"></div>
 			</div>
-			
+
 
 			<div class="container">
 				<div th:replace="~{pages/home/new-arrivals :: new-arrival-items}"></div>
@@ -61,37 +62,33 @@
 						<i class="fas fa-times"></i>
 					</button>
 
-					<div class="modal-body p-0" th:if="${promotion ne null}">
+					<div class="modal-body p-0">
 						<div class="modal-hero">
-							<img th:src="${promotion.promotionBannerImage}" alt="Promotion"
+							<img id="modalPromoImage" src="" alt="Promotion"
 								class="img-fluid">
 						</div>
 
 						<div class="p-4">
-							<span class="badge bg-light text-dark mb-2"
-								th:text="${promotion.promotionStatusDesc}">Active</span>
-							<h4 class="fw-bold mb-3"
-								th:text="${#locale.language == 'mm'} ? ${promotion.nameMm} : ${promotion.name}"></h4>
-							<p class="text-muted mb-4"
-								th:text="${#locale.language == 'mm'} ? ${promotion.shortDescriptionMm} : ${promotion.shortDescription}"></p>
+							<span id="modalPromoStatus" class="badge bg-light text-dark mb-2"></span>
+							<h4 id="modalPromoName" class="fw-bold mb-3"></h4>
+							<p id="modalPromoShort" class="text-muted mb-4"></p>
 
-							<div class="text-secondary small mb-4"
-								th:utext="${#locale.language == 'mm'} ? ${promotion.longDescriptionMm} : ${promotion.longDescription}"></div>
+							<div id="modalPromoLong" class="text-secondary small mb-4"></div>
 
 							<div class="row g-3 border-top pt-3 mb-4">
 								<div class="col-6">
 									<small class="text-uppercase text-muted d-block"
 										style="font-size: 0.65rem;">Start Date</small> <span
-										class="fw-medium" th:text="${promotion.startTimeDesc}"></span>
+										id="modalPromoStart" class="fw-medium"></span>
 								</div>
 								<div class="col-6">
 									<small class="text-uppercase text-muted d-block"
 										style="font-size: 0.65rem;">End Date</small> <span
-										class="fw-medium" th:text="${promotion.endTimeDesc}"></span>
+										id="modalPromoEnd" class="fw-medium"></span>
 								</div>
 							</div>
 
-							<a th:href="@{'/promotion/detail/' + ${promotion.id}}"
+							<a id="modalPromoLink" href="#"
 								class="promo-btn w-100 text-center d-block"
 								th:text="#{promotion.btn.explore}"> Explore Collection </a>
 						</div>
@@ -136,8 +133,89 @@
 					});
 				}); */
 			});
+			
+			
 		</script>
 		<script type="text/javascript" th:src="@{/js/home/home.js}"></script>
+		<script th:if="${promotions != null and not #lists.isEmpty(promotions)}">
+        $(document).ready(function() {
+
+        	var $carousel = $('#promotionAutoCarousel');
+        	var startX, isDragging = false;
+
+        	$carousel.on('mousedown', '.carousel-inner', function(e) {
+        	    if ($(e.target).closest('.promo-btn, .carousel-indicators, button').length) {
+        	        return;
+        	    }
+        	    isDragging = true;
+        	    startX = e.pageX;
+        	});
+
+        	$(document).on('mouseup mouseleave', function() {
+        	    if (!isDragging) return;
+        	    isDragging = false;
+        	});
+
+        	$carousel.on('mousemove', '.carousel-inner', function(e) {
+        	    if (!isDragging) return;
+        	    e.preventDefault();
+        	    
+        	    var currentX = e.pageX;
+        	    var diff = startX - currentX;
+
+        	    if (Math.abs(diff) > 60) {
+        	        if (diff > 0) {
+        	            $carousel.carousel('next');
+        	        } else {
+        	            $carousel.carousel('prev');
+        	        }
+        	        isDragging = false;
+        	    }
+        	});
+        	
+            function startCountdowns() {
+                var $containers = $('.countdown-container');
+                if ($containers.length === 0) return;
+
+                setInterval(function() {
+                    var now = new Date().getTime();
+
+                    $containers.each(function() {
+                        var $container = $(this);
+                        var endTime = parseInt($container.attr('data-end-time'));
+                        var distance = endTime - now;
+
+                        if (distance < 0) return; 
+
+                        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                        $container.find(".countdown-days").text(days.toString().padStart(2, '0'));
+                        $container.find(".countdown-hours").text(hours.toString().padStart(2, '0'));
+                        $container.find(".countdown-minutes").text(minutes.toString().padStart(2, '0'));
+                        $container.find(".countdown-seconds").text(seconds.toString().padStart(2, '0'));
+                    });
+                }, 1000);
+            }
+
+            startCountdowns();
+
+            $('#promoDetailsModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                
+                $('#modalPromoImage').attr('src', button.data('image'));
+                $('#modalPromoStatus').text(button.data('status'));
+                $('#modalPromoName').text(button.data('name'));
+                $('#modalPromoShort').text(button.data('short'));
+                $('#modalPromoLong').html(button.data('long'));
+                $('#modalPromoStart').text(button.data('start'));
+                $('#modalPromoEnd').text(button.data('end'));
+                $('#modalPromoLink').attr('href', CONTEXT_PATH + 'promotion/detail/' + button.data('id'));
+            });
+        });
+        </script>
 	</div>
 </body>
 </html>

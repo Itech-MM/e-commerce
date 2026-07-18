@@ -6,42 +6,12 @@
 <title th:text="#{header.products}">Products</title>
 <th:block layout:fragment="page-css">
 	<link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
-	<link rel="stylesheet" type="text/css"
-		th:href="@{/css/product-category-chips.css}">
+	<link rel="stylesheet" type="text/css" th:href="@{/css/product-category-chips.css}">
 	<style>
-.selection-container {
-	max-height: 300px;
-	overflow: auto;
-}
-
-.products-grid .item-card {
-	width: auto;
-}
-
-.banner .carousel-item {
-	height: 300px;
-}
-
-.card-img-top {
-	justify-content: center;
-}
-
-.banner .carousel-item img {
-	height: 100%;
-}
-
-.products-grid .item-card {
-	height: 100%;
-}
-
-@media ( max-width : 768px) {
-	.card-img-top {
-		justify-content: center;
-	}
-	.popular-categories-section .items-row {
-		gap: 0.1rem !important;
-	}
-}
+.selection-container { max-height: 300px; overflow: auto; }
+.subcategory-group { display: none; }
+.subcategory-group.active-group { display: block; }
+.category-chips-row { display: flex; overflow-x: auto; gap: 0.5rem; padding-bottom: 0.5rem; margin-bottom: 1rem; scroll-behavior: smooth; }
 </style>
 </th:block>
 </head>
@@ -55,115 +25,74 @@
 						<input type="hidden" id="pageNoInput" th:field="*{pageNo}">
 
 						<div class="input-group mb-3">
-							<input type="search" class="form-control"
-								th:placeholder="#{header.search_placeholder}"
-								placeholder="Search products..." th:field="*{name}"
-								aria-label="Search">
-							<button class="btn btn-outline-primary" type="submit">
-								<i class="fas fa-search"></i>
-							</button>
+							<input type="search" class="form-control" th:placeholder="#{header.search_placeholder}" placeholder="Search products..." th:field="*{name}">
+							<button class="btn btn-outline-primary" type="submit"><i class="fas fa-search"></i></button>
 						</div>
 
 						<div class="mb-3">
-							<label class="form-label fw-bold"
-								th:text="#{label.product.price_range}">Price Range</label>
+							<label class="form-label fw-bold" th:text="#{label.product.price_range}">Price Range</label>
 							<div class="d-flex gap-2">
-								<input type="number" class="form-control"
-									th:placeholder="#{label.product.min_price}" placeholder="Min"
-									step="0.01" th:field="*{minPrice}"> <input
-									type="number" class="form-control"
-									th:placeholder="#{label.product.max_price}" placeholder="Max"
-									step="0.01" th:field="*{maxPrice}">
+								<input type="number" class="form-control" th:placeholder="#{label.product.min_price}" placeholder="Min" step="0.01" th:field="*{minPrice}"> 
+								<input type="number" class="form-control" th:placeholder="#{label.product.max_price}" placeholder="Max" step="0.01" th:field="*{maxPrice}">
 							</div>
 						</div>
 
-						<div class="overflow">
-							<div class="border border-1 p-2 rounded-3">
-								<strong th:text="#{label.product.brands}">Brands</strong>
-								<div class="selection-container p-2">
-									<div class="form-check" th:each="brand : ${brandList}">
-										<input class="form-check-input" type="checkbox"
-											th:id="'brand_' + ${brand.id}" th:value="${brand.id}"
-											th:field="*{brandIds}" /> <label class="form-check-label"
-											th:for="'brand_' + ${brand.id}"
-											th:text="${#locale.language == 'mm'? brand.nameMM : brand.name}"></label>
-									</div>
+						<div class="border border-1 p-2 rounded-3 mb-3">
+							<strong th:text="#{label.product.brands}">Brands</strong>
+							<div class="selection-container p-2">
+								<div class="form-check" th:each="brand : ${brandList}">
+									<input class="form-check-input" type="checkbox" th:id="'brand_' + ${brand.id}" th:value="${brand.id}" th:field="*{brandIds}" /> 
+									<label class="form-check-label" th:for="'brand_' + ${brand.id}" th:text="${#locale.language == 'mm'? brand.nameMM : brand.name}"></label>
 								</div>
 							</div>
 						</div>
 
 						<div class="d-flex gap-2 mt-3">
-							<a th:href="@{/product}" class="btn btn-secondary flex-fill"
-								th:text="#{label.product.reset}">Reset</a>
-							<button type="submit" class="btn btn-primary flex-fill"
-								th:text="#{label.product.apply_filters}">Apply Filters</button>
+							<a th:href="@{/product}" class="btn btn-secondary flex-fill" th:text="#{label.product.reset}">Reset</a>
+							<button type="submit" class="btn btn-primary flex-fill" th:text="#{label.product.apply_filters}">Apply Filters</button>
 						</div>
 					</form>
 				</div>
 				<div class="col-md-8">
-
-					<!-- <div th:replace="~{pages/home/banner :: banner}"></div> -->
-
-					<div class="category-chips-wrapper mb-3"
-						th:if="${categoryTree != null and not #lists.isEmpty(categoryTree)}">
-						<div class="category-chips-row" id="categoryChipsScroll">
+					<div class="category-chips-wrapper mb-3" th:if="${categoryTree != null}">
+						<div class="category-chips-row">
 							<a href="#" class="category-chip" data-catid="all"
-								th:classappend="${searchDTO.categoryIds == null or #lists.isEmpty(searchDTO.categoryIds)} ? ' active' : ''">
-								<span class="chip-icon chip-icon-all"><i
-									class="fas fa-border-all"></i></span> <span class="chip-label"
-								th:text="#{label.all}">All</span>
+							   th:classappend="${searchDTO.categoryIds == null or #lists.isEmpty(searchDTO.categoryIds)} ? ' active' : ''">
+								<span class="chip-icon chip-icon-all"><i class="fas fa-border-all"></i></span>
+								<span class="chip-label" th:text="#{label.all}">All</span>
 							</a>
-							<th:block th:each="category : ${categoryTree}">
-								<a href="#" class="category-chip" th:data-catid="${category.id}"
-									th:classappend="${searchDTO.categoryIds != null and #lists.contains(searchDTO.categoryIds, category.id)} ? ' active' : ''">
-									<span class="chip-icon"
-									th:if="${category.iconImage != null and !#strings.isEmpty(category.iconImage)}">
-										<img th:src="${category.iconImage}" th:alt="${category.name}">
-								</span> <span class="chip-label"
-									th:text="${#locale.language == 'mm'? category.nameMm : category.name}">Category</span>
-								</a>
-							</th:block>
+							<a href="#" class="category-chip" th:each="cat : ${categoryTree}"
+							   th:data-catid="${cat.id}"
+							   th:classappend="${searchDTO.categoryIds != null and #lists.contains(searchDTO.categoryIds, cat.id)} ? ' active' : ''">
+								<span class="chip-icon" th:if="${cat.iconImage != null and !#strings.isEmpty(cat.iconImage)}">
+									<img th:src="${cat.iconImage}" th:alt="${cat.name}">
+								</span>
+								<span class="chip-label" th:text="${#locale.language == 'mm'? cat.nameMm : cat.name}">Category</span>
+							</a>
 						</div>
 
-						<div class="subcategory-chips-row" id="subCategoryChipsScroll">
-							<th:block th:each="category : ${categoryTree}">
-								<div class="subcategory-group" th:data-parentid="${category.id}"
-									th:if="${not #lists.isEmpty(category.subCategories)}">
-									<th:block th:each="sub : ${category.subCategories}">
-										<a href="#" class="category-chip subcategory-chip"
-											th:data-catid="${sub.id}"
-											th:classappend="${searchDTO.categoryIds != null and #lists.contains(searchDTO.categoryIds, sub.id)} ? ' active' : ''">
-											<span class="chip-icon chip-icon-sm"
-											th:if="${sub.iconImage != null and !#strings.isEmpty(sub.iconImage)}">
+						<th:block th:fragment="renderSubcategories(categories)">
+							<th:block th:each="cat : ${categories}" th:if="${not #lists.isEmpty(cat.subCategories)}">
+								<div class="subcategory-group" th:data-parentid="${cat.id}">
+									<div class="category-chips-row">
+										<a href="#" class="category-chip" th:each="sub : ${cat.subCategories}"
+										   th:data-catid="${sub.id}"
+										   th:classappend="${searchDTO.categoryIds != null and #lists.contains(searchDTO.categoryIds, sub.id)} ? ' active' : ''">
+											<span class="chip-icon" th:if="${sub.iconImage != null and !#strings.isEmpty(sub.iconImage)}">
 												<img th:src="${sub.iconImage}" th:alt="${sub.name}">
-										</span> <span class="chip-label"
-											th:text="${#locale.language == 'mm'? sub.nameMm : sub.name}">Subcategory</span>
+											</span>
+											<span class="chip-label" th:text="${#locale.language == 'mm'? sub.nameMm : sub.name}">Category</span>
 										</a>
-									</th:block>
+									</div>
+									<th:block th:insert="~{this :: renderSubcategories(categories=${cat.subCategories})}"></th:block>
 								</div>
 							</th:block>
-						</div>
+						</th:block>
+						<th:block th:insert="~{this :: renderSubcategories(categories=${categoryTree})}"></th:block>
 					</div>
 
-					<div class="mt-3"
-						th:if="${productList != null and not #lists.isEmpty(productList.results)}">
+					<div class="mt-3" th:if="${productList != null and not #lists.isEmpty(productList.results)}">
 						<div th:replace="~{pages/product/product-list :: product-list}"></div>
-					</div>
-
-					<div class="text-center py-5 my-3"
-						th:unless="${productList != null and not #lists.isEmpty(productList.results)}">
-						<div
-							class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-							style="width: 72px; height: 72px; background: rgba(43, 108, 176, 0.08);">
-							<i class="fas fa-box-open fa-lg"
-								style="color: var(--primary-color);"></i>
-						</div>
-						<p class="fw-semibold mb-1" style="color: var(--dark-color);"
-							th:text="#{label.product.no_products_found}">No products
-							found</p>
-						<p class="text-muted small mb-0"
-							th:text="#{label.product.no_products_hint}">Try adjusting
-							your filters or search term</p>
 					</div>
 				</div>
 			</div>
@@ -171,109 +100,46 @@
 	</div>
 
 	<div layout:fragment="scripts">
-		<script
-			th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
+		<script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
 		<script th:inline="javascript">
-			$(document)
-					.ready(
-							function() {
-								var totalPages = /*[[${productList.totalPage}]]*/1;
-								var currentPage = /*[[${searchDTO.pageNo != null ? searchDTO.pageNo : 1}]]*/1;
-
-								if (totalPages > 1) {
-									$('#pagination').twbsPagination({
-										totalPages : totalPages,
-										startPage : currentPage,
-										visiblePages : 5,
-										initiateStartPageClick : false,
-										onPageClick : function(event, page) {
-											$('#pageNoInput').val(page);
-											$('#productSearchForm').submit();
-										}
-									});
-								}
-							});
-		</script>
-		<script th:inline="javascript">
-			function buildCategoryChipUrl(categoryId) {
-				var params = new URLSearchParams(window.location.search);
-				params.delete('categoryIds');
-				params.delete('pageNo');
-				if (categoryId) {
-					params.append('categoryIds', categoryId);
-				}
-				var query = params.toString();
-				return window.location.pathname + (query ? '?' + query : '');
-			}
-		
 			$(function() {
-				var $topRow = $('#categoryChipsScroll');
-				var $subRow = $('#subCategoryChipsScroll');
-		
-				if ($topRow.length === 0 || $subRow.length === 0) {
-					return;
-				}
-		
-				function showSubgroup(parentId) {
-					$subRow.find('.subcategory-group').each(function() {
-						var $group = $(this);
-						if (parentId && $group.data('parentid') == parentId) {
-							$group.addClass('active-group');
-						} else {
-							$group.removeClass('active-group');
-						}
-					});
-				}
-		
 				function scrollChipIntoView($row, $chip) {
-					if ($chip.length === 0) {
-						return;
-					}
-		
+					if ($chip.length === 0) return;
 					var rowEl = $row.get(0);
 					var rowWidth = $row.outerWidth();
 					var chipLeft = $chip.position().left + rowEl.scrollLeft;
 					var chipWidth = $chip.outerWidth();
 					var targetScroll = chipLeft - (rowWidth / 2) + (chipWidth / 2);
-		
-					$row.stop(true).animate({
-						scrollLeft : Math.max(0, targetScroll)
-					}, 350);
+					$row.stop(true).animate({ scrollLeft: Math.max(0, targetScroll) }, 350);
 				}
-		
-				$topRow.on('click', '.category-chip', function(e) {
-					e.preventDefault();
-					var catId = $(this).data('catid');
-					window.location.href = buildCategoryChipUrl(catId === 'all' ? null : catId);
-				});
-		
-				$subRow.on('click', '.category-chip', function(e) {
-					e.preventDefault();
-					var catId = $(this).data('catid');
-					window.location.href = buildCategoryChipUrl(catId);
-				});
-		
-				var $activeParent = $topRow.find('.category-chip.active[data-catid]');
-				var $activeSub = $subRow.find('.category-chip.active');
-		
-				if ($activeSub.length > 0) {
-					var $parentGroup = $activeSub.closest('.subcategory-group');
-					var parentId = $parentGroup.data('parentid');
-		
-					showSubgroup(parentId);
-		
-					var $matchingParentChip = $topRow.find('.category-chip[data-catid="' + parentId + '"]');
-					$matchingParentChip.addClass('active');
-		
-					scrollChipIntoView($topRow, $matchingParentChip);
-		
-					setTimeout(function() {
-						scrollChipIntoView($subRow, $activeSub);
-					}, 50);
-				} else if ($activeParent.length > 0) {
-					showSubgroup($activeParent.data('catid'));
-					scrollChipIntoView($topRow, $activeParent);
+
+				function buildCategoryChipUrl(categoryId) {
+					var params = new URLSearchParams(window.location.search);
+					params.delete('categoryIds');
+					params.delete('pageNo');
+					if (categoryId && categoryId !== 'all') params.append('categoryIds', categoryId);
+					return window.location.pathname + (params.toString() ? '?' + params.toString() : '');
 				}
+
+				$('.category-chips-wrapper').on('click', '.category-chip', function(e) {
+					e.preventDefault();
+					window.location.href = buildCategoryChipUrl($(this).data('catid'));
+				});
+
+				function showSubgroup(parentId) {
+					$('.subcategory-group').removeClass('active-group');
+					$('.subcategory-group[data-parentid="' + parentId + '"]').addClass('active-group');
+				}
+
+				$('.category-chip.active').each(function() {
+					var $chip = $(this);
+					var $row = $chip.closest('.category-chips-row');
+					
+					showSubgroup($chip.data('catid'));
+					scrollChipIntoView($row, $chip);
+				});
+                
+                $('.category-chip.active').parents('.subcategory-group').addClass('active-group');
 			});
 		</script>
 	</div>

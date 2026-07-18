@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
 <meta charset="UTF-8">
 <title>Header Fragment</title>
@@ -27,363 +26,270 @@
 }
 </style>
 
-		<th:block th:fragment="categoryTreeNodes(categories)">
-			<th:block th:each="category : ${categories}">
-				<li class="category-item">
-					<div class="d-flex align-items-center">
-						<a class="dropdown-item flex-grow-1"
-							th:href="@{/product(categoryIds=${category.id})}"
-							th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></a>
-						<th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-							<span class="toggle-submenu px-2" role="button"
-								data-toggle="children"> <i class="fas fa-chevron-right"></i>
-							</span>
-						</th:block>
-					</div> <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-						<ul class="list-unstyled ps-3 submenu">
-							<th:block
-								th:replace="~{this :: categoryTreeNodes (categories=${category.subCategories})}"></th:block>
-						</ul>
-					</th:block>
-				</li>
-			</th:block>
-		</th:block>
-
 		<th:block th:fragment="modalCategoryTree(categories)">
 			<th:block th:each="category : ${categories}">
 				<li class="mb-2">
 					<div class="form-check custom-checkbox">
-						<input class="form-check-input" type="checkbox"
-							th:id="'modal_cat_' + ${category.id}" th:value="${category.id}"
-							name="categoryIds" /> <label class="form-check-label ms-1"
-							th:for="'modal_cat_' + ${category.id}"
-							th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></label>
-					</div> <th:block th:if="${not #lists.isEmpty(category.subCategories)}">
-						<ul
-							class="list-unstyled ms-4 mt-2 border-start ps-3 border-2 border-light">
-							<th:block
-								th:insert="~{this :: modalCategoryTree (categories=${category.subCategories})}"></th:block>
+						<input class="form-check-input" type="checkbox" th:id="'modal_cat_' + ${category.id}" th:value="${category.id}" name="categoryIds" /> 
+						<label class="form-check-label ms-1" th:for="'modal_cat_' + ${category.id}" th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></label>
+					</div> 
+					<th:block th:if="${not #lists.isEmpty(category.subCategories)}">
+						<ul class="list-unstyled ms-4 mt-2 border-start ps-3 border-2 border-light">
+							<th:block th:insert="~{this :: modalCategoryTree (categories=${category.subCategories})}"></th:block>
 						</ul>
 					</th:block>
 				</li>
 			</th:block>
 		</th:block>
 
-		<div class="bg-gradient-ocean py-1 block w-100">
-			<div
-				class="container d-flex align-items-center justify-content-between">
+		<div class="pastel-gradient py-1 block w-100">
+			<div class="container d-flex align-items-center justify-content-between">
 				<div class="d-flex align-items-center gap-3">
-					<a th:if="${not #strings.isEmpty(shop.facebookLink)}"
-						th:href="${shop.facebookLink}"
-						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all">
-						<i class="fab fa-facebook-f fa-sm"></i> <small
-						th:text="#{header.facebook}" class="ms-1 d-none d-sm-inline">Facebook</small>
-					</a> <a th:if="${not #strings.isEmpty(shop.tiktokLink)}"
-						th:href="${shop.tiktokLink}"
-						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all">
-						<i class="fab fa-tiktok fa-sm"></i> <small
-						th:text="#{header.tiktok}" class="ms-1 d-none d-sm-inline">Tiktok</small>
-					</a> <a th:if="${not #strings.isEmpty(shop.instagramLink)}"
-						th:href="${shop.instagramLink}"
-						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all">
-						<i class="fab fa-instagram"></i> <small
-						th:text="#{header.instagram}" class="ms-1 d-none d-sm-inline">Instagram</small>
+					<a th:if="${not #strings.isEmpty(shop.facebookLink)}" th:href="${shop.facebookLink}" class="text-decoration-none  opacity-75 hover-opacity-100 transition-all">
+						<i class="fab fa-facebook-f fa-sm"></i> 
+						<small th:text="#{header.facebook}" class="ms-1 d-none d-sm-inline">Facebook</small>
+					</a> 
+					<a th:if="${not #strings.isEmpty(shop.tiktokLink)}" th:href="${shop.tiktokLink}" class="text-decoration-none  opacity-75 hover-opacity-100 transition-all">
+						<i class="fab fa-tiktok fa-sm"></i> 
+						<small th:text="#{header.tiktok}" class="ms-1 d-none d-sm-inline">Tiktok</small>
+					</a> 
+					<a th:if="${not #strings.isEmpty(shop.instagramLink)}" th:href="${shop.instagramLink}" class="text-decoration-none  opacity-75 hover-opacity-100 transition-all">
+						<i class="fab fa-instagram"></i> 
+						<small th:text="#{header.instagram}" class="ms-1 d-none d-sm-inline">Instagram</small>
 					</a>
 				</div>
 				<div class="d-flex align-items-center gap-3">
-					<a th:href="@{?lang=mm}"
-						class="text-decoration-none d-flex text-white opacity-75 hover-opacity-100 transition-all align-items-center gap-2">
-						<img alt="myanmar" th:src="@{/images/flags/mm-flag.png}"
-						height="16" class="rounded-sm"> <small
-						th:text="#{header.myanmar}" class="fw-medium">Myanmar</small>
-					</a> <a th:href="@{?lang=en}"
-						class="text-decoration-none text-white opacity-75 hover-opacity-100 transition-all d-flex align-items-center gap-2">
-						<img alt="english" th:src="@{/images/flags/en-flag.png}"
-						height="16" class="rounded-sm"> <small
-						th:text="#{header.english}" class="fw-medium">English</small>
+					<a th:href="@{?lang=mm}" class="text-decoration-none d-flex  opacity-75 hover-opacity-100 transition-all align-items-center gap-2">
+						<img alt="myanmar" th:src="@{/images/flags/mm-flag.png}" height="16" class="rounded-sm"> 
+						<small th:text="#{header.myanmar}" class="fw-medium">Myanmar</small>
+					</a> 
+					<a th:href="@{?lang=en}" class="text-decoration-none  opacity-75 hover-opacity-100 transition-all d-flex align-items-center gap-2">
+						<img alt="english" th:src="@{/images/flags/en-flag.png}" height="16" class="rounded-sm"> 
+						<small th:text="#{header.english}" class="fw-medium">English</small>
 					</a>
 				</div>
 			</div>
 		</div>
 
-		<nav
-			class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column border-bottom-0"
-			style="z-index: 1020;">
-			<div class="container py-2">
+		<nav class="navbar navbar-expand-lg glass sticky-top block p-0 flex-column border-bottom-0" style="z-index: 1020;">
+			<div class="container py-2 position-relative">
 				<div class="d-flex align-items-center w-100">
 
-					<a
-						class="navbar-brand title-text fw-bold d-flex align-items-center me-auto"
-						th:href="@{/}"> <span class="logo-container me-2 shadow-sm">
+					<a class="navbar-brand title-text fw-bold d-flex align-items-center me-auto" th:href="@{/}"> 
+						<span class="logo-container me-2 shadow-sm">
 							<img alt="shop" th:src="${shop.logo}">
-					</span>
-					<!--  <span th:text="${shop.displayName}"
-						class="fs-5 d-none d-md-inline text-truncate"
-						style="max-width: 200px;">Shop</span> -->
+						</span>
 					</a>
 
 					<div class="d-lg-none d-flex align-items-center gap-1">
-						<a href="#"
-							class="btn btn-light rounded-circle p-0 flex-shrink-0 d-flex align-items-center justify-content-center shadow-sm"
-							style="width: 40px; height: 40px;" data-bs-toggle="modal"
-							data-bs-target="#searchModal" aria-label="Search"> <i
-							class="fas fa-search text-primary"></i>
+						<a href="#" class="btn btn-light rounded-circle p-0 flex-shrink-0 d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px;" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="Search"> 
+							<i class="fas fa-search text-primary"></i>
 						</a>
 
-						<div class="dropdown position-static"
-							sec:authorize="isAuthenticated()">
-							<button
-								class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center border-0"
-								style="width: 40px; height: 40px;" type="button"
-								data-bs-toggle="dropdown" data-bs-display="static"
-								aria-expanded="false" id="notificationDropdownMobile">
-								<i class="fas fa-bell text-secondary"></i> <span
-									id="notificationBadgeMobile"
-									class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white"
-									style="display: none;">0</span>
+						<div class="dropdown position-static" sec:authorize="isAuthenticated()">
+							<button class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center border-0" style="width: 40px; height: 40px;" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" id="notificationDropdownMobile">
+								<i class="fas fa-bell text-secondary"></i> 
+								<span id="notificationBadgeMobile" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white" style="display: none;">0</span>
 							</button>
-							<ul
-								class="dropdown-menu dropdown-menu-end p-0 notification-list border-0 shadow-lg rounded-4 mt-2"
-								id="notificationListMobile"
-								style="max-height: 400px; overflow-y: auto; z-index: 1050;">
-								<li
-									class="dropdown-header bg-light py-3 border-bottom sticky-top rounded-top-4">
+							<ul class="dropdown-menu dropdown-menu-end p-0 notification-list border-0 shadow-lg rounded-4 mt-2" id="notificationListMobile" style="max-height: 400px; overflow-y: auto; z-index: 1050;">
+								<li class="dropdown-header bg-light py-3 border-bottom sticky-top rounded-top-4">
 									<strong class="text-dark fs-6">Notifications</strong>
 								</li>
 								<th:block th:if="${#lists.isEmpty(notifications)}">
-									<li id="noNotificationsItemMobile"
-										class="dropdown-item text-center text-muted py-4">No new
-										notifications</li>
+									<li id="noNotificationsItemMobile" class="dropdown-item text-center text-muted py-4">No new notifications</li>
 								</th:block>
 								<th:block th:each="n : ${notifications}">
-									<li
-										class="dropdown-item py-3 border-bottom notification-item-mobile transition-all"
-										th:classappend="${n.readStatus == 0 ? 'bg-soft-primary' : ''}"
-										th:data-notificationid="${n.id}"
-										th:data-targetid="${n.targetId}"
-										th:data-ordercode="${n.refCode}">
+									<li class="dropdown-item py-3 border-bottom notification-item-mobile transition-all" th:classappend="${n.readStatus == 0 ? 'bg-soft-primary' : ''}" th:data-notificationid="${n.id}" th:data-targetid="${n.targetId}" th:data-ordercode="${n.refCode}">
 										<div class="d-flex align-items-start">
-											<div
-												class="mt-1 flex-shrink-0 text-danger bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center"
-												style="width: 32px; height: 32px;">
+											<div class="mt-1 flex-shrink-0 text-danger bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
 												<i th:class="${n.iconImage}"></i>
 											</div>
 											<div class="flex-grow-1 ms-3" style="min-width: 0;">
-												<div
-													class="d-flex justify-content-between align-items-center mb-1">
-													<strong th:text="${n.title}" class="text-dark"></strong> <small
-														class="text-muted flex-shrink-0 ms-2"
-														th:text="${receivedDate}"></small>
+												<div class="d-flex justify-content-between align-items-center mb-1">
+													<strong th:text="${n.title}" class="text-dark"></strong> 
+													<small class="text-muted flex-shrink-0 ms-2" th:text="${receivedDate}"></small>
 												</div>
-												<div class="small text-secondary text-break text-truncate"
-													th:text="${n.description}"></div>
+												<div class="small text-secondary text-break text-truncate" th:text="${n.description}"></div>
 											</div>
 										</div>
 									</li>
 								</th:block>
-								<!-- <li class="dropdown-footer bg-light text-center p-3 border-top sticky-top rounded-bottom-4" style="bottom: 0;">
-									<a th:href="@{/customer/notifications}" class="small text-primary fw-bold text-decoration-none">View all notifications</a>
-								</li> -->
 							</ul>
 						</div>
 
 						<div class="nav-item" sec:authorize="isAuthenticated()">
-							<a
-								class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center"
-								style="width: 40px; height: 40px;"
-								th:href="@{/customer/wishlist}"> <i
-								class="fas fa-heart text-danger"></i> <span
-								class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-wishlist"
-								th:text="${totalWishlist}">0</span>
+							<a class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" th:href="@{/customer/wishlist}"> 
+								<i class="fas fa-heart text-danger"></i> 
+								<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-wishlist" th:text="${totalWishlist}">0</span>
 							</a>
 						</div>
 						<div class="nav-item me-1" sec:authorize="isAuthenticated()">
-							<a
-								class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center"
-								style="width: 40px; height: 40px;" th:href="@{/customer/carts}">
-								<i class="fas fa-shopping-bag text-primary"></i> <span
-								class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-cart"
-								th:text="${totalCarts} ?: 0">0</span>
+							<a class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative shadow-sm d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" th:href="@{/customer/carts}">
+								<i class="fas fa-shopping-bag text-primary"></i> 
+								<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-cart" th:text="${totalCarts} ?: 0">0</span>
 							</a>
 						</div>
 
-						<button
-							class="navbar-toggler border-0 shadow-none p-0 flex-shrink-0 bg-light rounded-circle"
-							type="button" data-bs-toggle="offcanvas"
-							data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar"
-							style="width: 40px; height: 40px;">
-							<span class="d-flex align-items-center justify-content-center"><i
-								class="fas fa-bars text-dark"></i></span>
+						<button class="navbar-toggler border-0 shadow-none p-0 flex-shrink-0 bg-light rounded-circle" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" style="width: 40px; height: 40px;">
+							<span class="d-flex align-items-center justify-content-center"><i class="fas fa-bars text-dark"></i></span>
 						</button>
 					</div>
 
-					<div
-						class="d-none d-lg-flex align-items-center justify-content-between flex-grow-1">
-						<ul class="navbar-nav ms-2 mb-0 fw-medium">
-							<li class="nav-item"><a
-								class="nav-link px-3 rounded-pill transition-all" th:href="@{/}"
-								th:text="#{header.home}">Home</a></li>
-							<li class="nav-item dropdown"><a
-								class="nav-link px-3 rounded-pill dropdown-toggle transition-all"
-								href="#" id="categoriesDropdownDesktop" role="button"
-								data-bs-toggle="dropdown" aria-expanded="false"
-								th:text="#{header.categories}">Categories</a>
-								<ul
-									class="dropdown-menu category-menu border-0 shadow-lg rounded-4 mt-2"
-									aria-labelledby="categoriesDropdownDesktop">
-									<th:block
-										th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
-									<li><hr class="dropdown-divider opacity-25"></li>
-									<li><a class="dropdown-item fw-medium text-primary py-2"
-										th:href="@{/product}" th:text="#{header.all_categories}">All
-											categories <i class="fas fa-arrow-right ms-2 fs-7"></i>
-									</a></li>
-								</ul></li>
-							<li class="nav-item"><a
-								class="nav-link px-3 rounded-pill transition-all"
-								th:href="@{/product}" th:text="#{header.products}">Products</a></li>
-							<li class="nav-item"><a
-								class="nav-link px-3 rounded-pill transition-all"
-								th:href="@{/product/new-arrivals}"
-								th:text="#{header.new_arrivals}">New arrivals</a></li>
-							<li class="nav-item"><a
-								class="nav-link px-3 rounded-pill transition-all"
-								th:href="@{/contact}" th:text="#{header.contact}">Contact</a></li>
+					<div class="d-none d-lg-flex align-items-center justify-content-between flex-grow-1">
+						<ul class="navbar-nav ms-2 mb-0 fw-medium position-static">
+							<li class="nav-item"><a class="nav-link px-3 rounded-pill transition-all" th:href="@{/}" th:text="#{header.home}">Home</a></li>
+							
+							<li class="nav-item dropdown mega-menu-wrapper">
+								<a class="nav-link px-3 rounded-pill dropdown-toggle transition-all" href="#" id="categoriesDropdownDesktop" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" th:text="#{header.categories}">Categories</a>
+								
+								<div class="dropdown-menu mega-menu p-0" aria-labelledby="categoriesDropdownDesktop">
+									<div class="">
+										<div class="row g-0 mega-menu-container">
+											<div class="col-md-3 border-end">
+												<div class="nav flex-column nav-pills mega-menu-tabs py-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+													<th:block th:each="category, iterStat : ${categoryTree}">
+														<button class="nav-link" th:classappend="${iterStat.first ? 'active' : ''}" th:id="'cat-tab-' + ${category.id}" data-bs-toggle="pill" th:data-bs-target="'#cat-content-' + ${category.id}" type="button" role="tab" aria-selected="${iterStat.first ? 'true' : 'false'}">
+															<span th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></span>
+															<i class="fas fa-chevron-right fs-7 opacity-50"></i>
+														</button>
+													</th:block>
+													<div class="mt-auto p-3 text-center border-top">
+														<a class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-bold" th:href="@{/product}">
+															<span th:text="#{header.all_categories}">All Categories</span> <i class="fas fa-arrow-right ms-1"></i>
+														</a>
+													</div>
+												</div>
+											</div>
+											
+											<div class="col-md-9 p-4 bg-white">
+												<div class="tab-content mega-menu-content-scroll" id="v-pills-tabContent">
+													<th:block th:each="category, iterStat : ${categoryTree}">
+														<div class="tab-pane fade" th:classappend="${iterStat.first ? 'show active' : ''}" th:id="'cat-content-' + ${category.id}" role="tabpanel" tabindex="0">
+															
+															<div class="d-flex justify-content-between align-items-center mb-4">
+																<h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+																	<img th:if="${category.iconImage != null}" th:src="${category.iconImage}" class="rounded-circle border p-1" style="width: 40px; height: 40px; object-fit: contain;">
+																	<span th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></span>
+																</h5>
+																<a th:href="@{/product(categoryIds=${category.id})}" class="text-primary fw-medium text-decoration-none hover-opacity-75 d-flex align-items-center">
+																	<span th:text="#{label.all}">All</span> <i class="fas fa-long-arrow-alt-right ms-1"></i>
+																</a>
+															</div>
+
+															<div class="row row-cols-3 row-cols-lg-4 g-4" th:if="${not #lists.isEmpty(category.subCategories)}">
+																<th:block th:each="sub : ${category.subCategories}">
+																	<div class="col-md-2">
+																		<a th:href="@{/product(categoryIds=${sub.id})}" class="text-decoration-none">
+																			<div class="menu-category-card">
+																				<div class="category-img-wrapper shadow-sm">
+																					<img th:src="${sub.iconImage != null ? sub.iconImage : '/images/placeholder.png'}" th:alt="${sub.name}">
+																				</div>
+																				<span class="menu-category-card-title text-truncate w-100" th:text="${#locale.language == 'mm'? sub.nameMm : sub.name}"></span>
+																			</div>
+																		</a>
+																	</div>
+																</th:block>
+															</div>
+															
+															<div th:if="${#lists.isEmpty(category.subCategories)}" class="text-center py-5 opacity-50">
+																<i class="fas fa-box-open fs-1 mb-3 text-secondary"></i>
+																<h6 class="fw-normal">Products are available directly in this category.</h6>
+																<a th:href="@{/product(categoryIds=${category.id})}" class="btn btn-primary rounded-pill mt-2 px-4">Browse Products</a>
+															</div>
+
+														</div>
+													</th:block>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</li>
+							
+							<li class="nav-item"><a class="nav-link px-3 rounded-pill transition-all" th:href="@{/product}" th:text="#{header.products}">Products</a></li>
+							<li class="nav-item"><a class="nav-link px-3 rounded-pill transition-all" th:href="@{/promotion}" th:text="#{header.promotions}">Promotions</a></li>
+							<li class="nav-item"><a class="nav-link px-3 rounded-pill transition-all" th:href="@{/product/new-arrivals}" th:text="#{header.new_arrivals}">New arrivals</a></li>
+							<li class="nav-item"><a class="nav-link px-3 rounded-pill transition-all" th:href="@{/contact}" th:text="#{header.contact}">Contact</a></li>
 						</ul>
+						
 						<div class="d-flex align-items-center">
-							<a href="#"
-								class="btn btn-light rounded-circle p-0 flex-shrink-0 me-2 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale"
-								style="width: 40px; height: 40px;" data-bs-toggle="modal"
-								data-bs-target="#searchModal" aria-label="Search"> <i
-								class="fas fa-search text-primary"></i>
+							<a href="#" class="btn btn-light rounded-circle p-0 flex-shrink-0 me-2 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale" style="width: 40px; height: 40px;" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="Search"> 
+								<i class="fas fa-search text-primary"></i>
 							</a>
 
 							<div class="dropdown me-2" sec:authorize="isAuthenticated()">
-								<button
-									class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative dropdown-toggle shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale border-0"
-									style="width: 40px; height: 40px;" type="button"
-									data-bs-toggle="dropdown" aria-expanded="false"
-									id="notificationDropdown">
-									<i class="fas fa-bell text-secondary"></i> <span
-										id="notificationBadge"
-										class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white"
-										style="display: none;">0</span>
+								<button class="btn btn-light rounded-circle p-0 flex-shrink-0 position-relative dropdown-toggle shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale border-0" style="width: 40px; height: 40px;" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notificationDropdown">
+									<i class="fas fa-bell text-secondary"></i> 
+									<span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white" style="display: none;">0</span>
 								</button>
-								<ul
-									class="dropdown-menu dropdown-menu-end p-0 border-0 shadow-lg rounded-4 mt-2"
-									id="notificationList"
-									style="width: 380px; max-height: 450px; overflow-y: auto;">
-									<li
-										class="dropdown-header bg-light py-3 border-bottom sticky-top rounded-top-4">
+								<ul class="dropdown-menu dropdown-menu-end p-0 border-0 shadow-lg rounded-4 mt-2" id="notificationList" style="width: 380px; max-height: 450px; overflow-y: auto;">
+									<li class="dropdown-header bg-light py-3 border-bottom sticky-top rounded-top-4">
 										<strong class="text-dark fs-6">Notifications</strong>
 									</li>
 									<th:block th:if="${#lists.isEmpty(notifications)}">
-										<li id="noNotificationsItem"
-											class="dropdown-item text-center text-muted py-4">No new
-											notifications</li>
+										<li id="noNotificationsItem" class="dropdown-item text-center text-muted py-4">No new notifications</li>
 									</th:block>
 									<th:block th:each="n : ${notifications}">
-										<li
-											class="dropdown-item py-3 border-bottom notification-item transition-all"
-											th:classappend="${n.readStatus == 0 ? 'bg-soft-primary' : ''}"
-											th:data-notificationid="${n.id}"
-											th:data-targetid="${n.targetId}"
-											th:data-ordercode="${n.refCode}">
+										<li class="dropdown-item py-3 border-bottom notification-item transition-all" th:classappend="${n.readStatus == 0 ? 'bg-soft-primary' : ''}" th:data-notificationid="${n.id}" th:data-targetid="${n.targetId}" th:data-ordercode="${n.refCode}">
 											<div class="d-flex align-items-start">
-												<div
-													class="mt-1 flex-shrink-0 bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center"
-													style="width: 36px; height: 36px;"
-													th:classappend="${n.readStatus == 0 ? 'text-danger' : 'text-info'}">
+												<div class="mt-1 flex-shrink-0 bg-white shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" th:classappend="${n.readStatus == 0 ? 'text-danger' : 'text-info'}">
 													<i th:class="${n.iconImage}"></i>
 												</div>
 												<div class="flex-grow-1 ms-3" style="min-width: 0;">
-													<div
-														class="d-flex justify-content-between align-items-center mb-1">
-														<strong th:text="${n.title}" class="text-dark"></strong> <small
-															class="text-muted flex-shrink-0 ms-2"
-															th:text="${receivedDate}"></small>
+													<div class="d-flex justify-content-between align-items-center mb-1">
+														<strong th:text="${n.title}" class="text-dark"></strong> 
+														<small class="text-muted flex-shrink-0 ms-2" th:text="${receivedDate}"></small>
 													</div>
-													<div class="small text-secondary text-break"
-														th:text="${n.description}"></div>
+													<div class="small text-secondary text-break" th:text="${n.description}"></div>
 												</div>
 											</div>
 										</li>
 									</th:block>
-									<!-- <li class="dropdown-footer bg-light text-center p-3 border-top sticky-top rounded-bottom-4" style="bottom: 0;">
-									<a th:href="@{/customer/notifications}" class="small text-primary fw-bold text-decoration-none">View all notifications</a>
-								</li> -->
 								</ul>
 							</div>
 
 							<ul class="navbar-nav align-items-center gap-2">
-								<li
-									class="nav-item d-flex align-items-center bg-light rounded-pill px-2 py-1 shadow-sm"
-									sec:authorize="!isAuthenticated()"><a
-									th:href="@{/register}"
-									class="nav-link px-3 py-1 text-dark hover-primary transition-all rounded-pill"><strong
-										th:text="#{header.register}">Register</strong></a> <span
-									class="text-muted opacity-50 px-1" th:text="#{header.or}">or</span>
-									<a th:href="@{/login}"
-									class="nav-link px-3 py-1 text-primary hover-primary transition-all rounded-pill"><strong
-										th:text="#{header.login}">Login</strong></a></li>
+								<li class="nav-item d-flex align-items-center bg-light rounded-pill px-2 py-1 shadow-sm" sec:authorize="!isAuthenticated()">
+									<a th:href="@{/register}" class="nav-link px-3 py-1 text-dark hover-primary transition-all rounded-pill"><strong th:text="#{header.register}">Register</strong></a> 
+									<span class="text-muted opacity-50 px-1" th:text="#{header.or}">or</span>
+									<a th:href="@{/login}" class="nav-link px-3 py-1 text-primary hover-primary transition-all rounded-pill"><strong th:text="#{header.login}">Login</strong></a>
+								</li>
 
 								<li class="nav-item dropdown" sec:authorize="isAuthenticated()">
-									<a
-									class="nav-link dropdown-toggle profile p-0 d-flex align-items-center"
-									href="#" id="userDropdownDesktop" role="button"
-									data-bs-toggle="dropdown" aria-expanded="false">
-										<div
-											class="btn btn-light rounded-circle p-0 flex-shrink-0 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale"
-											style="width: 40px; height: 40px;">
+									<a class="nav-link dropdown-toggle profile p-0 d-flex align-items-center" href="#" id="userDropdownDesktop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+										<div class="btn btn-light rounded-circle p-0 flex-shrink-0 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale" style="width: 40px; height: 40px;">
 											<i class="fas fa-user text-dark"></i>
 										</div>
-								</a>
-									<ul
-										class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2 p-2"
-										aria-labelledby="userDropdownDesktop">
-										<li><a class="dropdown-item rounded-pill py-2 mb-1"
-											th:href="@{/customer/profile}"><i
-												class="fas fa-user-circle me-2 text-primary"></i> <span
-												th:text="#{header.my_account}">My Account</span></a></li>
-										<li><a class="dropdown-item rounded-pill py-2"
-											th:href="@{/customer/orders/list}"><i
-												class="fas fa-box-open me-2 text-primary"></i> <span
-												th:text="#{header.my_orders}">My Orders</span></a></li>
+									</a>
+									<ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2 p-2" aria-labelledby="userDropdownDesktop">
+										<li><a class="dropdown-item rounded-pill py-2 mb-1" th:href="@{/customer/profile}"><i class="fas fa-user-circle me-2 text-primary"></i> <span th:text="#{header.my_account}">My Account</span></a></li>
+										<li><a class="dropdown-item rounded-pill py-2" th:href="@{/customer/orders/list}"><i class="fas fa-box-open me-2 text-primary"></i> <span th:text="#{header.my_orders}">My Orders</span></a></li>
 										<li><hr class="dropdown-divider opacity-25 my-2"></li>
 										<li>
 											<form th:action="@{/logout}" method="post" class="m-0">
-												<button
-													class="dropdown-item rounded-pill py-2 text-danger fw-medium"
-													type="submit">
-													<i class="fas fa-sign-out-alt me-2"></i> <span
-														th:text="#{header.logout}">Logout</span>
+												<button class="dropdown-item rounded-pill py-2 text-danger fw-medium" type="submit">
+													<i class="fas fa-sign-out-alt me-2"></i> <span th:text="#{header.logout}">Logout</span>
 												</button>
 											</form>
 										</li>
 									</ul>
 								</li>
-								<li class="nav-item" sec:authorize="isAuthenticated()"><a
-									class="nav-link position-relative p-0"
-									th:href="@{/customer/wishlist}">
-										<div
-											class="btn btn-light rounded-circle p-0 flex-shrink-0 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale"
-											style="width: 40px; height: 40px;">
+								<li class="nav-item" sec:authorize="isAuthenticated()">
+									<a class="nav-link position-relative p-0" th:href="@{/customer/wishlist}">
+										<div class="btn btn-light rounded-circle p-0 flex-shrink-0 shadow-sm d-flex align-items-center justify-content-center transition-all hover-scale" style="width: 40px; height: 40px;">
 											<i class="fas fa-heart text-danger"></i>
-										</div> <span
-										class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-wishlist"
-										th:text="${totalWishlist}">0</span>
-								</a></li>
-								<li class="nav-item" sec:authorize="isAuthenticated()"><a
-									class="nav-link position-relative p-0"
-									th:href="@{/customer/carts}">
-										<div
-											class="btn btn-primary rounded-circle shadow d-flex align-items-center justify-content-center transition-all hover-scale p-0 flex-shrink-0"
-											style="width: 40px; height: 40px;">
+										</div> 
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-wishlist" th:text="${totalWishlist}">0</span>
+									</a>
+								</li>
+								<li class="nav-item" sec:authorize="isAuthenticated()">
+									<a class="nav-link position-relative p-0" th:href="@{/customer/carts}">
+										<div class="btn btn-primary rounded-circle shadow d-flex align-items-center justify-content-center transition-all hover-scale p-0 flex-shrink-0" style="width: 40px; height: 40px;">
 											<i class="fas fa-shopping-bag text-white"></i>
-										</div> <span
-										class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-cart"
-										th:text="${totalCarts} ?: 0">0</span>
-								</a></li>
+										</div> 
+										<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-2 border-white total-cart" th:text="${totalCarts} ?: 0">0</span>
+									</a>
+								</li>
 							</ul>
 						</div>
 					</div>
@@ -391,244 +297,205 @@
 			</div>
 		</nav>
 
-		<div class="offcanvas offcanvas-start border-0 shadow-lg glass"
-			tabindex="-1" id="offcanvasNavbar"
-			aria-labelledby="offcanvasNavbarLabel"
-			style="z-index: 2050; border-radius: 0 1.5rem 1.5rem 0; width: 320px;">
+		<div class="offcanvas offcanvas-start border-0 shadow-lg glass" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel" style="z-index: 2050; border-radius: 0 1.5rem 1.5rem 0; width: 340px;">
 			<div class="offcanvas-header border-bottom border-light p-4">
 				<div class="d-flex align-items-center gap-2">
-					<span class="logo-container shadow-sm"
-						style="width: 36px; height: 36px;"> <img alt="shop"
-						th:src="${shop.logo}">
+					<span class="logo-container shadow-sm" style="width: 36px; height: 36px;"> 
+						<img alt="shop" th:src="${shop.logo}">
 					</span>
-					<!-- <h5 class="offcanvas-title title-text mb-0 fs-5"
-						id="offcanvasNavbarLabel" th:text="${shop.displayName}">Menu</h5> -->
 				</div>
-				<button type="button"
-					class="btn-close bg-light rounded-circle p-2 shadow-sm"
-					data-bs-dismiss="offcanvas" aria-label="Close"></button>
+				<button type="button" class="btn-close bg-light rounded-circle p-2 shadow-sm" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 			</div>
 			<div class="offcanvas-body p-4 d-flex flex-column gap-4">
 				<ul class="navbar-nav gap-2 fw-medium">
-					<li class="nav-item"><a
-						class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all"
-						th:href="@{/}" th:text="#{header.home}"><i
-							class="fas fa-home me-3 text-primary opacity-75"></i>Home</a></li>
-					<li class="nav-item dropdown"><a
-						class="nav-link rounded-pill px-4 py-2 hover-bg-light dropdown-toggle transition-all"
-						href="#" id="categoriesDropdownMobile" role="button"
-						data-bs-toggle="dropdown" aria-expanded="false"
-						th:text="#{header.categories}"><i
-							class="fas fa-layer-group me-3 text-primary opacity-75"></i>Categories</a>
-						<ul
-							class="dropdown-menu border-0 shadow-sm rounded-4 ms-3 mt-2 bg-light"
-							aria-labelledby="categoriesDropdownMobile">
-							<th:block
-								th:replace="~{this :: categoryTreeNodes (categories=${categoryTree})}"></th:block>
-							<li><hr class="dropdown-divider opacity-25"></li>
-							<li><a class="dropdown-item fw-medium text-primary py-2"
-								th:href="@{/product}" th:text="#{header.all_categories}">All
-									categories</a></li>
-						</ul></li>
-					<li class="nav-item"><a
-						class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all"
-						th:href="@{/product}" th:text="#{header.products}"><i
-							class="fas fa-box me-3 text-primary opacity-75"></i>Products</a></li>
-					<li class="nav-item"><a
-						class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all"
-						th:href="@{/product/new-arrivals}"
-						th:text="#{header.new_arrivals}"><i
-							class="fas fa-star me-3 text-warning opacity-75"></i>New arrivals</a></li>
-					<li class="nav-item"><a
-						class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all"
-						th:href="@{/contact}" th:text="#{header.contact}"><i
-							class="fas fa-envelope me-3 text-primary opacity-75"></i>Contact</a></li>
+					<li class="nav-item"><a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all" th:href="@{/}" th:text="#{header.home}"><i class="fas fa-home me-3 text-primary opacity-75"></i>Home</a></li>
+					
+					<li class="nav-item w-100">
+						<a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all d-flex justify-content-between align-items-center w-100" data-bs-toggle="collapse" href="#mobileCategoriesCollapse" role="button" aria-expanded="false">
+							<span><!-- <i class="fas fa-layer-group me-3 text-primary opacity-75"></i> --><span th:text="#{header.categories}">Categories</span></span>
+							<i class="fas fa-chevron-down fs-7"></i>
+						</a>
+						
+						<div class="collapse mt-2" id="mobileCategoriesCollapse">
+							<div class="accordion accordion-flush mobile-category-accordion px-2" id="categoryAccordionMobile">
+								
+								<th:block th:each="category, catStat : ${categoryTree}">
+									<div class="accordion-item">
+										<h2 class="accordion-header" th:id="'headingMobileCat' + ${category.id}">
+											<button class="accordion-button collapsed shadow-sm d-flex align-items-center" type="button" data-bs-toggle="collapse" th:data-bs-target="'#collapseMobileCat' + ${category.id}" aria-expanded="false">
+												<img th:if="${category.iconImage != null}" th:src="${category.iconImage}" class="rounded-circle me-3 border p-1" style="width: 28px; height: 28px; object-fit: contain;" alt="">
+												<span th:text="${#locale.language == 'mm'? category.nameMm : category.name}"></span>
+											</button>
+										</h2>
+										
+										<div th:id="'collapseMobileCat' + ${category.id}" class="accordion-collapse collapse" data-bs-parent="#categoryAccordionMobile">
+											<div class="accordion-body p-2 rounded-bottom-4 mb-2">
+												<div class="row g-2" th:if="${not #lists.isEmpty(category.subCategories)}">
+													<th:block th:each="sub : ${category.subCategories}">
+														<div class="col-6">
+															<a th:href="@{/product(categoryIds=${sub.id})}" class="text-decoration-none">
+																<div class="mobile-sub-card">
+																	<img th:src="${sub.iconImage != null ? sub.iconImage : '/images/placeholder.png'}" class="rounded-3 shadow-sm border p-1" alt="">
+																	<small class="text-dark fw-medium mt-1 w-100 text-truncate" th:text="${#locale.language == 'mm'? sub.nameMm : sub.name}"></small>
+																</div>
+															</a>
+														</div>
+													</th:block>
+												</div>
+												<div class="mt-3 text-center">
+													<a th:href="@{/product(categoryIds=${category.id})}" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-bold" th:text="#{label.all}">All</a>
+												</div>
+											</div>
+										</div>
+									</div>
+								</th:block>
+
+								<a class="btn btn-light shadow-sm text-primary rounded-pill w-100 fw-bold py-2 mt-2" th:href="@{/product}">
+									<span th:text="#{header.all_categories}">All Categories</span>
+								</a>
+							</div>
+						</div>
+					</li>
+
+					<li class="nav-item"><a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all" th:href="@{/product}" th:text="#{header.products}"><i class="fas fa-box me-3 text-primary opacity-75"></i>Products</a></li>
+					<li class="nav-item"><a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all" th:href="@{/promotion}" th:text="#{header.promotions}"><i class="fas fa-tags me-3 text-primary opacity-75"></i>Promotions</a></li>
+					<li class="nav-item"><a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all" th:href="@{/product/new-arrivals}" th:text="#{header.new_arrivals}"><i class="fas fa-star me-3 text-warning opacity-75"></i>New arrivals</a></li>
+					<li class="nav-item"><a class="nav-link rounded-pill px-4 py-2 hover-bg-light transition-all" th:href="@{/contact}" th:text="#{header.contact}"><i class="fas fa-envelope me-3 text-primary opacity-75"></i>Contact</a></li>
 				</ul>
 
 				<div class="mt-auto">
-					<div sec:authorize="!isAuthenticated()"
-						class="d-flex flex-column gap-3 p-3 bg-soft-primary rounded-4">
+					<div sec:authorize="!isAuthenticated()" class="d-flex flex-column gap-3 p-3 bg-soft-primary rounded-4">
 						<h6 class="text-center text-primary mb-1">
 							Welcome to <span th:text="${shop.displayName}">Shop</span>
 						</h6>
 						<div class="d-flex flex-column gap-2">
-							<a th:href="@{/register}"
-								class="btn btn-outline-primary rounded-pill flex-fill fw-bold"
-								th:text="#{header.register}">Register</a> <a th:href="@{/login}"
-								class="btn btn-primary rounded-pill flex-fill fw-bold shadow-sm"
-								th:text="#{header.login}">Login</a>
+							<a th:href="@{/register}" class="btn btn-outline-primary rounded-pill flex-fill fw-bold" th:text="#{header.register}">Register</a> 
+							<a th:href="@{/login}" class="btn btn-primary rounded-pill flex-fill fw-bold shadow-sm" th:text="#{header.login}">Login</a>
 						</div>
 					</div>
 
-					<div sec:authorize="isAuthenticated()"
-						class="bg-light rounded-4 p-3 shadow-sm">
+					<div sec:authorize="isAuthenticated()" class="bg-light rounded-4 p-3 shadow-sm">
 						<ul class="navbar-nav gap-1">
-							<li class="nav-item"><a
-								class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center"
-								th:href="@{/customer/profile}"><i
-									class="fas fa-user-circle fs-5 me-3 text-primary"></i> <span
-									th:text="#{header.my_account}">My Account</span></a></li>
-							<li class="nav-item"><a
-								class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center"
-								th:href="@{/customer/orders/list}"><i
-									class="fas fa-box-open fs-5 me-3 text-primary"></i> <span
-									th:text="#{header.my_orders}">My Orders</span></a></li>
-							<li class="nav-item"><a
-								class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center justify-content-between"
-								th:href="@{/customer/wishlist}">
+							<li class="nav-item">
+								<a class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center" th:href="@{/customer/profile}">
+									<i class="fas fa-user-circle fs-5 me-3 text-primary"></i> 
+									<span th:text="#{header.my_account}">My Account</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center" th:href="@{/customer/orders/list}">
+									<i class="fas fa-box-open fs-5 me-3 text-primary"></i> 
+									<span th:text="#{header.my_orders}">My Orders</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center justify-content-between" th:href="@{/customer/wishlist}">
 									<div>
-										<i class="fas fa-heart fs-5 me-3 text-danger"></i><span
-											th:text="#{header.wishlist}">Wishlist</span>
-									</div> <span class="badge bg-danger rounded-pill total-wishlist"
-									th:text="${totalWishlist}">0</span>
-							</a></li>
-							<li class="nav-item"><a
-								class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center justify-content-between"
-								th:href="@{/customer/carts}">
+										<i class="fas fa-heart fs-5 me-3 text-danger"></i>
+										<span th:text="#{header.wishlist}">Wishlist</span>
+									</div> 
+									<span class="badge bg-danger rounded-pill total-wishlist" th:text="${totalWishlist}">0</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link rounded-pill px-3 py-2 text-dark hover-bg-white transition-all d-flex align-items-center justify-content-between" th:href="@{/customer/carts}">
 									<div>
-										<i class="fas fa-shopping-bag fs-5 me-3 text-primary"></i><span
-											th:text="#{header.cart}">Cart</span>
-									</div> <span class="badge bg-primary rounded-pill total-cart"
-									th:text="${totalCarts} ?: 0">0</span>
-							</a></li>
+										<i class="fas fa-shopping-bag fs-5 me-3 text-primary"></i>
+										<span th:text="#{header.cart}">Cart</span>
+									</div> 
+									<span class="badge bg-primary rounded-pill total-cart" th:text="${totalCarts} ?: 0">0</span>
+								</a>
+							</li>
 							<li><hr class="dropdown-divider opacity-25 my-2"></li>
 							<li class="nav-item">
 								<form th:action="@{/logout}" method="post" class="m-0">
-									<button
-										class="btn btn-link nav-link rounded-pill px-3 py-2 text-danger fw-bold hover-bg-white w-100 text-start transition-all"
-										type="submit">
-										<i class="fas fa-sign-out-alt fs-5 me-3"></i> <span
-											th:text="#{header.logout}">Logout</span>
+									<button class="btn btn-link nav-link rounded-pill px-3 py-2 text-danger fw-bold hover-bg-white w-100 text-start transition-all" type="submit">
+										<i class="fas fa-sign-out-alt fs-5 me-3"></i> 
+										<span th:text="#{header.logout}">Logout</span>
 									</button>
 								</form>
 							</li>
 						</ul>
 					</div>
 
-					<a href="#"
-						class="btn btn-light rounded-pill w-100 mt-3 p-3 shadow-sm d-flex align-items-center justify-content-center gap-2 fw-medium text-dark border"
-						data-bs-toggle="modal" data-bs-target="#searchModal"
-						data-bs-dismiss="offcanvas"> <i
-						class="fas fa-search text-primary"></i> <span
-						th:text="#{header.search}">Search Products</span>
+					<a href="#" class="btn btn-light rounded-pill w-100 mt-3 p-3 shadow-sm d-flex align-items-center justify-content-center gap-2 fw-medium text-dark border" data-bs-toggle="modal" data-bs-target="#searchModal" data-bs-dismiss="offcanvas"> 
+						<i class="fas fa-search text-primary"></i> 
+						<span th:text="#{header.search}">Search Products</span>
 					</a>
 				</div>
 			</div>
 		</div>
 
-		<div class="modal fade" id="searchModal" tabindex="-1"
-			aria-labelledby="searchModalLabel" aria-hidden="true">
+		<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-lg mt-4">
 				<div class="modal-content glass border-0 shadow-lg">
 					<div class="modal-header border-bottom border-light p-4">
-						<h5 class="modal-title title-text fw-bold" id="searchModalLabel"
-							th:text="#{header.search}">Search</h5>
-						<button type="button"
-							class="btn-close bg-light rounded-circle p-2 shadow-sm"
-							data-bs-dismiss="modal" aria-label="Close"></button>
+						<h5 class="modal-title title-text fw-bold" id="searchModalLabel" th:text="#{header.search}">Search</h5>
+						<button type="button" class="btn-close bg-light rounded-circle p-2 shadow-sm" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<div class="modal-body p-4" style="overflow: visible;">
-						<form method="get" th:action="@{/product}"
-							class="d-flex flex-column">
+						<form method="get" th:action="@{/product}" class="d-flex flex-column">
 							<input type="hidden" name="pageNo" value="1" />
 
 							<div class="mb-4 dropdown position-relative">
-								<div
-									class="d-flex align-items-center bg-white shadow-sm rounded-pill ps-3 pe-1 border border-light position-relative">
-									<i class="fas fa-search text-secondary me-2"></i> <input
-										type="search"
-										class="form-control form-control-lg border-0 bg-transparent searchInput py-3 shadow-none"
-										name="name" th:placeholder="#{header.search_placeholder}"
-										autocomplete="off" id="searchInput"
-										placeholder="Search products..." aria-label="Search">
+								<div class="d-flex align-items-center bg-white shadow-sm rounded-pill ps-3 pe-1 border border-light position-relative">
+									<i class="fas fa-search text-secondary me-2"></i> 
+									<input type="search" class="form-control form-control-lg border-0 bg-transparent searchInput py-3 shadow-none" name="name" th:placeholder="#{header.search_placeholder}" autocomplete="off" id="searchInput" placeholder="Search products..." aria-label="Search">
 
-									<button
-										class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
-										type="button" id="filterDropdownMenuBtn"
-										data-bs-toggle="dropdown" data-bs-auto-close="outside"
-										aria-expanded="false"
-										style="width: 35px; height: 35px; flex-shrink: 0;">
+									<button class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm" type="button" id="filterDropdownMenuBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="width: 35px; height: 35px; flex-shrink: 0;">
 										<i class="fas fa-filter text-primary"></i>
 									</button>
 
-									<div
-										class="dropdown-menu dropdown-menu-end p-4 border-0 shadow-lg rounded-4 mt-2"
-										aria-labelledby="filterDropdownMenuBtn"
-										style="width: 100%; min-width: 280px; max-width: 450px; max-height: 50vh; overflow-y: auto;">
-
+									<div class="dropdown-menu dropdown-menu-end p-4 border-0 shadow-lg rounded-4 mt-2" aria-labelledby="filterDropdownMenuBtn" style="width: 100%; min-width: 280px; max-width: 450px; max-height: 50vh; overflow-y: auto;">
 										<div class="d-flex flex-column gap-4">
 											<div>
-												<label class="form-label fw-bold text-dark mb-2"> <i
-													class="fas fa-sliders-h text-primary me-2"></i> <span
-													th:text="#{label.product.price_range}">Price Range</span>
+												<label class="form-label fw-bold text-dark mb-2"> 
+													<i class="fas fa-sliders-h text-primary me-2"></i> 
+													<span th:text="#{label.product.price_range}">Price Range</span>
 												</label>
 												<div class="d-flex gap-2">
-													<input type="number"
-														class="form-control bg-light border-0 py-2 px-3 rounded-3"
-														name="minPrice"
-														th:placeholder="#{label.product.min_price}"
-														placeholder="Min" step="0.01"> <input
-														type="number"
-														class="form-control bg-light border-0 py-2 px-3 rounded-3"
-														name="maxPrice"
-														th:placeholder="#{label.product.max_price}"
-														placeholder="Max" step="0.01">
+													<input type="number" class="form-control bg-light border-0 py-2 px-3 rounded-3" name="minPrice" th:placeholder="#{label.product.min_price}" placeholder="Min" step="0.01"> 
+													<input type="number" class="form-control bg-light border-0 py-2 px-3 rounded-3" name="maxPrice" th:placeholder="#{label.product.max_price}" placeholder="Max" step="0.01">
 												</div>
 											</div>
 
 											<div>
-												<strong class="d-block mb-2 text-dark fs-6"> <i
-													class="fas fa-tag text-primary me-2"></i> <span
-													th:text="#{label.product.brands}">Brands</span>
+												<strong class="d-block mb-2 text-dark fs-6"> 
+													<i class="fas fa-tag text-primary me-2"></i> 
+													<span th:text="#{label.product.brands}">Brands</span>
 												</strong>
-												<div class="custom-scrollbar"
-													style="max-height: 140px; overflow-y: auto;">
+												<div class="custom-scrollbar" style="max-height: 140px; overflow-y: auto;">
 													<div class="d-flex flex-wrap gap-2 pt-1">
-														<div
-															class="form-check custom-checkbox bg-light px-3 py-2 rounded-pill border-0 shadow-sm"
-															th:each="brand : ${brandList}">
-															<input class="form-check-input ms-0 me-2 mt-1"
-																type="checkbox" th:id="'modal_brand_' + ${brand.id}"
-																th:value="${brand.id}" name="brandIds" /> <label
-																class="form-check-label fw-medium text-secondary cursor-pointer"
-																th:for="'modal_brand_' + ${brand.id}"
-																th:text="${#locale.language == 'mm'? brand.nameMM : brand.name}"></label>
+														<div class="form-check custom-checkbox bg-light px-3 py-2 rounded-pill border-0 shadow-sm" th:each="brand : ${brandList}">
+															<input class="form-check-input ms-0 me-2 mt-1" type="checkbox" th:id="'modal_brand_' + ${brand.id}" th:value="${brand.id}" name="brandIds" /> 
+															<label class="form-check-label fw-medium text-secondary cursor-pointer" th:for="'modal_brand_' + ${brand.id}" th:text="${#locale.language == 'mm'? brand.nameMM : brand.name}"></label>
 														</div>
 													</div>
 												</div>
 											</div>
 
 											<div>
-												<strong class="d-block mb-2 text-dark fs-6"> <i
-													class="fas fa-boxes text-primary me-2"></i> <span
-													th:text="#{label.product.categories}">Categories</span>
+												<strong class="d-block mb-2 text-dark fs-6"> 
+													<i class="fas fa-boxes text-primary me-2"></i> 
+													<span th:text="#{label.product.categories}">Categories</span>
 												</strong>
-												<div class="custom-scrollbar bg-light p-3 rounded-4"
-													style="max-height: 180px; overflow-y: auto;">
+												<div class="custom-scrollbar bg-light p-3 rounded-4" style="max-height: 180px; overflow-y: auto;">
 													<ul class="list-unstyled mb-0">
-														<th:block
-															th:insert="~{this :: modalCategoryTree (categories=${categoryTree})}"></th:block>
+														<th:block th:insert="~{this :: modalCategoryTree (categories=${categoryTree})}"></th:block>
 													</ul>
 												</div>
 											</div>
 										</div>
 									</div>
 
-									<div id=""
-										class="dropdown-menu autocomplete-results w-100 shadow-lg border-0 mt-2 p-0 rounded-4"
-										style="display: none; max-height: 300px; overflow-y: auto; position: absolute; top: 100%; left: 0; z-index: 1060;">
+									<div id="" class="dropdown-menu autocomplete-results w-100 shadow-lg border-0 mt-2 p-0 rounded-4" style="display: none; max-height: 300px; overflow-y: auto; position: absolute; top: 100%; left: 0; z-index: 1060;">
 									</div>
 								</div>
 							</div>
 
 							<div class="d-flex gap-3 mt-auto pt-3 border-top border-light">
-								<button type="button"
-									class="btn btn-light rounded-pill flex-fill py-2 fw-bold shadow-sm"
-									data-bs-dismiss="modal" aria-label="Close"
-									th:text="#{label.button.close}">Close</button>
-								<button type="submit"
-									class="btn btn-primary rounded-pill flex-fill py-2 fw-bold shadow-sm"
-									th:text="#{label.product.apply_filters}">Apply Filters</button>
+								<button type="button" class="btn btn-light rounded-pill flex-fill py-2 fw-bold shadow-sm" data-bs-dismiss="modal" aria-label="Close" th:text="#{label.button.close}">Close</button>
+								<button type="submit" class="btn btn-primary rounded-pill flex-fill py-2 fw-bold shadow-sm" th:text="#{label.product.apply_filters}">Apply Filters</button>
 							</div>
 						</form>
 					</div>
@@ -639,17 +506,13 @@
 		<script type="text/javascript">
 			document.addEventListener("DOMContentLoaded", function () {
 				const currentPath = window.location.pathname;
-				
 				const navLinks = document.querySelectorAll('.navbar-nav .nav-link:not(.dropdown-toggle)');
 
 				navLinks.forEach(link => {
 					const href = link.getAttribute('href');
-					
 					if (!href || href === '#' || href.startsWith('#')) return;
-					
 					try {
 						const linkPath = new URL(link.href, window.location.origin).pathname;
-
 						if (currentPath === linkPath) {
 							link.classList.add('bg-soft-primary', 'text-primary', 'active');
 						} else {
@@ -658,6 +521,13 @@
 					} catch (e) {
 						link.classList.remove('bg-soft-primary', 'text-primary', 'active');
 					}
+				});
+				
+				const mobileCategoryCollapses = document.querySelectorAll('#categoryAccordionMobile .collapse');
+				mobileCategoryCollapses.forEach(el => {
+					el.addEventListener('click', function(e) {
+						e.stopPropagation();
+					});
 				});
 			});
 		</script>

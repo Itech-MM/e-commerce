@@ -12,7 +12,7 @@ public interface PromotionService {
 
     PromotionDTO getPromotionById(Long id);
     
-    PromotionDTO getActivePromotionForHome();
+    List<PromotionDTO> getActivePromotionsForHome();
 
     void savePromotionItems(Long promotionId, List<PromotionItemDTO> promotionItemDTOs);
     

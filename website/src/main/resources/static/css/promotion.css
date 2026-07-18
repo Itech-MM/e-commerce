@@ -236,6 +236,24 @@
     background: rgba(255, 255, 255, 0.9);
     transform: scale(1.1);
 }
+
+.promo-snap-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.promo-snap-track::-webkit-scrollbar {
+    display: none;
+}
+.promo-snap-item {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+}
+
 @media (max-width: 992px) {
     .promo-wrapper {
         flex-direction: column;

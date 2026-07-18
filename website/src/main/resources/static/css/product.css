@@ -124,6 +124,7 @@
 	border-top-right-radius: 8px;
 	background: #ffffff6b;
 	display: flex;
+	justify-content: center;
 }
 
 .card-img-top a{
