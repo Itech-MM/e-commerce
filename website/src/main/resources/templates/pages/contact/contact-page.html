@@ -7,15 +7,16 @@
 	<title>Contact Us</title>
 
 	<style>
-		.info1 {
-			width: 15%;
+		.info1,
+		.loc {
+			width: 26%;
 			height: 130px;
-			background-color: #87ceeb29;
+			background-color: white;
 			text-align: center;
 			padding: 10px;
 			border-radius: 10px;
 			margin: 20px;
-			box-shadow: .9px 1px 0 0 rgb(173, 245, 250), 1.5px 2px 0 0 rgb(173, 245, 250), 2.5px 3px 0 0 rgb(173, 245, 250), 3.5px 4px 0 0 rgb(173, 245, 250), 4.5px 5px 0 0 rgb(173, 245, 250), 5.5px 6px 0 0 rgb(173, 245, 250), 6.5px 7px 0 0 rgb(173, 245, 250), 7.5px 8px 0 0 rgb(173, 245, 250), 8.5px 9px 0 0 rgb(173, 245, 250), 9.5px 10px 0 0 rgb(173, 245, 250);
+			box-shadow: .9px 1px 0 0 rgb(244, 244, 244), 1.5px 2px 0 0 rgb(173, 245, 250), 2.5px 3px 0 0 rgb(173, 245, 250), 3.5px 4px 0 0 rgb(173, 245, 250), 4.5px 5px 0 0 rgb(173, 245, 250), 5.5px 6px 0 0 rgb(173, 245, 250), 6.5px 7px 0 0 rgb(173, 245, 250), 7.5px 8px 0 0 rgb(173, 245, 250), 8.5px 9px 0 0 rgb(173, 245, 250), 9.5px 10px 0 0 rgb(173, 245, 250);
 			position: relative;
 			inset: 0;
 			cursor: pointer;
@@ -23,6 +24,11 @@
 			display: inline-block;
 			outline: 2px dashed transparent;
 			transition: all 600ms ease;
+		}
+
+		.loc {
+			width: 60%;
+			height: 90px;
 		}
 
 		.row-style {
@@ -37,8 +43,40 @@
 			box-shadow: none;
 		}
 
+		.loc:hover {
+			inset: 6px 0 5.5px 0;
+			transform: rotateX(5deg) rotateY(3deg) rotateZ(.25deg);
+			box-shadow: none;
+		}
+
 		.h3 {
 			padding: 0px 30px;
+		}
+
+		.card-body {
+			width: 100%;
+			display: flex;
+		}
+
+		.contact-bg,
+		.contact-info {
+			flex: 1;
+		}
+
+		.contact-bg img {
+			width: 150%;
+			height: 110%;
+			object-fit: cover;
+		}
+
+		.contact-info {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.info-img {
+			width: 50px;
 		}
 	</style>
 </head>
@@ -46,66 +84,75 @@
 <body>
 	<div layout:fragment="content">
 
-		<div class="page-header">
+		<!--<div class="page-header">
 			<h1 class="h3 mb-0 text-gray-800">Contact Us</h1>
-		</div>
+		</div>-->
 
 		<!-- Contact -->
 		<div class="card mb-4">
 			<div class="card-body">
-				<form th:action="@{/contact}">
-					<div class="row g-3 row-style">
-						<!-- Contact Person -->
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-address-book"></i>
-							<label class="form-label fw-bold small text-dark">Contact Person</label></br>
-							<span th:text="${contactPerson}"></span>
+				<div class="contact-bg">
+					<img th:src="@{/images/bg/contact-us.jpg}" alt="background-image">
+				</div>
+
+				<div class="contact-info">
+					<form th:action="@{/contact}">
+						<div class="row g-3 row-style">
+							<!-- Contact Person -->
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/man.png}" alt="background-image" class="info-img"></br>
+								<label class="form-label fw-bold small text-dark">Contact Person</label></br>
+								<span th:text="${contactPerson}"></span>
+
+							</div>
+
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/call.png}" alt="background-image" class="info-img"></br>
+								<label class="form-label fw-bold small text-dark">Contact Phone</label></br>
+								<span th:text="${contactPhone}"></span>
+							</div>
+
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/viber.png}" alt="background-image" class="info-img"></br>
+								<label class="form-label fw-bold small text-dark">Viber Phone</label></br>
+								<span th:text="${viberPhone}"></span>
+							</div>
+
 
 						</div>
 
-						<div class="col-md-3 info1">
+						<div class="row g-3 row-style">
 
-							<i class="fa-solid fa-phone"></i>
-							<label class="form-label fw-bold small text-dark">Contact Phone</label></br>
-							<span th:text="${contactPhone}"></span>
-						</div>
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/gmail.png}" alt="background-image" class="info-img"></br>
+								<label class="form-label fw-bold small text-dark">Contact Email</label></br>
+								<span th:text="${contactEmail}"></span>
+							</div>
 
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-at"></i>
-							<label class="form-label fw-bold small text-dark">Contact Email</label></br>
-							<span th:text="${contactEmail}"></span>
-						</div>
-					</div>
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/facebook.png}" alt="background-image" class="info-img"></br></br>
+								<a th:href="${facebookLink}" target="_blank" class="media-link">
+									Facebook Link
+								</a>
+							</div>
 
-					<div class="row g-3 row-style">
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-facebook"></i>
-							<label class="form-label fw-bold small text-dark">Facebook link</label></br>
-							<a th:href="${facebookLink}" target="_blank" th:text="${facebookLink}">
-							</a>
-						</div>
+							<div class="col-md-3 info1">
+								<img th:src="@{/images/icons/tik-tok.png}" alt="background-image" class="info-img"></br></br>
+								<a th:href="${tiktokLink}" target="_blank" class="media-link">
+									Tiktok Link
+								</a>
+							</div>
 
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-tiktok"></i>
-							<label class="form-label fw-bold small text-dark">Tiktok link</label></br>
-							<a th:href="${tiktokLink}" target="_blank" th:text="${tiktokLink}">
-							</a>
+							<div class="col-md-3 loc">
+								<img th:src="@{/images/icons/map.png}" alt="background-image" class="info-img"></br>
+								<a th:href="${loc}" target="_blank" class="media-link">
+									Location
+								</a>
+							</div>
 						</div>
+					</form>
+				</div>
 
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-house"></i>
-							<label class="form-label fw-bold small text-dark">Location</label></br>
-							<a th:href="${loc}" target="_blank" th:text="${loc}">
-							</a>
-						</div>
-
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-viber"></i>
-							<label class="form-label fw-bold small text-dark">Viber Phone</label></br>
-							<span th:text="${viberPhone}"></span>
-						</div>
-					</div>
-				</form>
 			</div>
 		</div>
 	</div>

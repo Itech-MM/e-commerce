@@ -154,8 +154,8 @@
 									<div class="row g-3  mb-4">
 										<div class="col-md-4 mb-2">
 											<label for="brand.id"
-												class="form-label fw-bold small text-dark">Brand</label> <select
-												th:field="*{brand.id}" class="form-select" id="brand.id">
+												class="form-label fw-bold small text-dark">Brand<span class="text-danger">*</span></label> 
+												<select th:field="*{brand.id}" class="form-select" id="brand.id" required>
 												<option value="">Select Brand</option>
 												<option th:each="brand : ${brandList}"
 													th:value="${brand.id}" th:text="${brand.name}"></option>
@@ -164,8 +164,8 @@
 										<div class="col-md-4 mb-2">
 											<label for="productType.id"
 												class="form-label fw-bold small text-dark">Product
-												Type</label> <select th:field="*{productType.id}"
-												class="form-select" id="productType.id">
+												Type<span class="text-danger">*</span></label> 
+												<select th:field="*{productType.id}" class="form-select" id="productType.id" required>
 												<option value="">Select Product Type</option>
 												<option th:each="type : ${productTypeList}"
 													th:value="${type.id}" th:text="${type.name}"></option>
@@ -175,7 +175,8 @@
 											<label for="productCategory.id"
 												class="form-label fw-bold small text-dark"> Category
 												<span class="text-danger">*</span>
-											</label> <select th:field="*{productCategory.id}" class="form-select"
+											</label>
+											 <select th:field="*{productCategory.id}" class="form-select"
 												th:classappend="${#fields.hasErrors('productCategory.id')} ? 'is-invalid' : ''"
 												id="productCategory.id" required>
 												<option value="">Select Category</option>

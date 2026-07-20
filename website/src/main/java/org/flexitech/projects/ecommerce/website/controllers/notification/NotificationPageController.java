@@ -2,10 +2,11 @@ package org.flexitech.projects.ecommerce.website.controllers.notification;
 
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
-import org.flexitech.projects.ecommerce.dto.order.OrderDTO;
+import org.flexitech.projects.ecommerce.dto.notification.CustomerNotificationDTO;
+import org.flexitech.projects.ecommerce.dto.notification.NotificationSearchDTO;
 import org.flexitech.projects.ecommerce.dto.order.OrderSearchDTO;
 import org.flexitech.projects.ecommerce.services.auth.CustomerAuthenticationService;
-import org.flexitech.projects.ecommerce.services.order.OrderService;
+import org.flexitech.projects.ecommerce.services.notification.CustomerNotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,11 +20,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
-@RequestMapping("/customer-page/notifications")
+@RequestMapping("/customer/notifications")
 @RequiredArgsConstructor
 @Slf4j
 public class NotificationPageController {
-	private final OrderService orderService;
+	
+	private final CustomerNotificationService notiService;
 	private final CustomerAuthenticationService authenticationService;
 	
 	@GetMapping("/list")
@@ -32,10 +34,17 @@ public class NotificationPageController {
 		return "pages/notifications/list";
 	}
 	
+	
 	@PostMapping("/search")
 	@ResponseBody
-	public BaseResponse<SearchResultDTO<OrderDTO>> searchCustomerOrder(@RequestBody OrderSearchDTO searchDTO){
-		searchDTO.setCustomerId(authenticationService.getCurrentCustomerId());
-		return BaseResponse.success(orderService.searchOrder(searchDTO), "", HttpStatus.OK.value());
+	public BaseResponse<SearchResultDTO<CustomerNotificationDTO>> searchCustomerNotification(
+	        @RequestBody NotificationSearchDTO searchDTO) {
+
+	    searchDTO.setCustomerId(authenticationService.getCurrentCustomerId());
+
+	    SearchResultDTO<CustomerNotificationDTO> result =
+	            notiService.searchNotification(searchDTO);
+
+	    return BaseResponse.success(result, "", HttpStatus.OK.value());
 	}
 }

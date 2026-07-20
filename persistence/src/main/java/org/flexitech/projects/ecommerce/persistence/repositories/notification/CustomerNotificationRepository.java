@@ -6,8 +6,9 @@ import java.util.Optional;
 import org.flexitech.projects.ecommerce.persistence.entities.notification.CustomerNotification;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface CustomerNotificationRepository extends JpaRepository<CustomerNotification, Long>{
+public interface CustomerNotificationRepository extends JpaRepository<CustomerNotification, Long>, JpaSpecificationExecutor<CustomerNotification>{
 
 	List<CustomerNotification> findByCustomerIdOrderByCreatedTimeDesc(Long customerId, Pageable pageable);
 

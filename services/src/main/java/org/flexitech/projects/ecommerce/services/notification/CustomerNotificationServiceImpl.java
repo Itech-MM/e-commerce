@@ -6,12 +6,19 @@ import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.exceptions.EntityNotFoundException;
+import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.notification.CustomerNotificationDTO;
+import org.flexitech.projects.ecommerce.dto.notification.NotificationSearchDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.customer.Customer;
 import org.flexitech.projects.ecommerce.persistence.entities.notification.CustomerNotification;
 import org.flexitech.projects.ecommerce.persistence.repositories.customer.CustomerRepository;
 import org.flexitech.projects.ecommerce.persistence.repositories.notification.CustomerNotificationRepository;
+import org.flexitech.projects.ecommerce.services.specifications.notification.NotificationSpecification;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -117,5 +124,34 @@ public class CustomerNotificationServiceImpl implements CustomerNotificationServ
 		CustomerNotification noti = this.repository.findByTargetId(targetId)
 				.orElse(null);
 		return noti == null ? null : new CustomerNotificationDTO(noti);
+	}
+
+	@Override
+	public SearchResultDTO<CustomerNotificationDTO> searchNotification(NotificationSearchDTO searchDTO) {
+
+		int pageNumber = searchDTO.getPageNo() - 1;
+		if (pageNumber < 0)
+			pageNumber = 0;
+
+		Pageable pageable = PageRequest.of(pageNumber, searchDTO.getLimit(), Sort.by(Sort.Direction.DESC, "orderDate"));
+		Specification<CustomerNotification> spec = NotificationSpecification.withSearchCriteria(searchDTO);
+
+		Page<CustomerNotification> userPage = repository.findAll(spec, pageable);
+
+		return convertToCommonSearchDTO(userPage);
+	
+	}
+	
+	private SearchResultDTO<CustomerNotificationDTO> convertToCommonSearchDTO(Page<CustomerNotification> typePage) {
+		SearchResultDTO<CustomerNotificationDTO> result = new SearchResultDTO<>();
+
+		result.setPageNo(typePage.getNumber());
+		result.setLimit(typePage.getSize());
+		result.setTotalPage(typePage.getTotalPages());
+		result.setTotalRecords((int) typePage.getTotalElements());
+		result.setPageCount(typePage.getNumberOfElements());
+		result.setHasNextPage(typePage.hasNext());
+		
+		return result;
 	}
 }

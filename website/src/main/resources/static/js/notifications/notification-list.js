@@ -52,7 +52,7 @@ $(document).ready(function() {
         };
 
         currentRequest = $.ajax({
-            url: window.CONTEXT_PATH + 'customer-page/notifications/search',
+            url: window.CONTEXT_PATH + 'customer/notifications/search',
             type: 'POST',
             contentType: 'application/json',
             data: JSON.stringify(searchData),
@@ -106,7 +106,7 @@ $(document).ready(function() {
 		    const totalAmountFormatted = order.totalAmountDesc ? `${order.totalAmountDesc} ${currencyCode}` : formatMoney(order.totalAmount);
 		    const orderDateFormatted = order.orderDateDesc || formatDate(order.orderDate);
 
-			const detailUrl = CONTEXT_PATH + "customer-page/notifications/"+ escapeHtml(order.orderCodeNumber);
+			const detailUrl = CONTEXT_PATH + "customer/notifications/"+ escapeHtml(order.orderCodeNumber);
 			
 		    const card = $(`
 		        <div class="order-card mb-3">
