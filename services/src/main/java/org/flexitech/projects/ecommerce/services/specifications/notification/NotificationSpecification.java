@@ -24,12 +24,12 @@ public class NotificationSpecification {
 			if (CommonValidators.validString(searchDTO.getStartDate())) {
 				Date startDate = DateUtils.stringToDate(searchDTO.getStartDate(),
 						CommonConstants.STANDARD_DB_DATE_FORMAT);
-				predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("orderDate"), startDate));
+				predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("receivedDate"), startDate));
 			}
 
 			if (CommonValidators.validString(searchDTO.getEndDate())) {
 				Date endDate = DateUtils.stringToDate(searchDTO.getEndDate(), CommonConstants.STANDARD_DB_DATE_FORMAT);
-				predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("orderDate"), endDate));
+				predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("receivedDate"), endDate));
 			}
 
 			if (CommonValidators.validLong(searchDTO.getCustomerId())) {
