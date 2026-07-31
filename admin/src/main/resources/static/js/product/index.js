@@ -1,6 +1,9 @@
 let isLoading = false;
 let currentRequest = null;
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
     $('#searchBtn').off('click').on('click', () => searchProducts(0));
     $('#resetBtn').off('click').on('click', () => {
@@ -17,7 +20,6 @@ $(document).ready(function() {
         }
     });
 
-    // Initial load
     searchProducts(0);
 });
 
@@ -78,6 +80,18 @@ function updateTable(products) {
             const priceHtml = product.price != null ? `<span class="fw-bold text-success">${escapeHtml(product.priceDesc || product.price)}</span>` : '<span class="text-muted">-</span>';
             const nameHtml = `<div class="fw-bold">${escapeHtml(product.name || '-')}</div>${product.nameMm ? `<small class="text-muted">${escapeHtml(product.nameMm)}</small>` : ''}`;
 
+            let actionButtons = '';
+            if (canEdit) {
+                actionButtons += `<a href="${CONTEXT_PATH}product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>`;
+                actionButtons += `<a href="${CONTEXT_PATH}product?id=${product.id}&type=copy" class="btn btn-outline-info ms-1"><i class="fas fa-copy"></i></a>`;
+            }
+            if (canDelete) {
+                actionButtons += `<button class="btn btn-outline-danger ms-1" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')"><i class="fas fa-trash"></i></button>`;
+            }
+            if (!canEdit && !canDelete) {
+                actionButtons = '<span class="text-muted">No actions</span>';
+            }
+
             tbody.append(`
                 <tr>
 					<td>${index + 1}</td>
@@ -93,16 +107,14 @@ function updateTable(products) {
                     <td>${escapeHtml(product.createdTime || '-')}</td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <a href="${CONTEXT_PATH}product?id=${product.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
-							<a href="${CONTEXT_PATH}product?id=${product.id}&type=copy" class="btn btn-outline-info"><i class="fas fa-copy"></i></a>
-                            <button class="btn btn-outline-danger" onclick="deleteProduct(${product.id}, '${escapeHtml(product.name)}')"><i class="fas fa-trash"></i></button>
+                            ${actionButtons}
                         </div>
                     </td>
                 </tr>
             `);
         });
     } else {
-        tbody.append(`<tr><td colspan="14" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No products found</td></tr>`);
+        tbody.append(`<tr><td colspan="12" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No products found</td></tr>`);
     }
 
     showLoading(false);
@@ -141,7 +153,6 @@ function showLoading(show) {
     $('#loadingSpinner').toggleClass('d-none', !show);
     $('#tableContainer').toggleClass('d-none', show);
 }
-
 
 function deleteProduct(id, name) {
 	$("#deleteModalForm").attr("action", `${CONTEXT_PATH}product/delete?id=${id}`);

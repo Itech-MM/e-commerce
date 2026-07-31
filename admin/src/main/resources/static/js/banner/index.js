@@ -4,6 +4,9 @@ const pageSize = window.INITIAL_PAGE_DATA.limit;
 let isLoading = false;
 let currentRequest = null;
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
 	if (totalPages > 0) {
 		initPagination(currentPage, totalPages);
@@ -125,22 +128,28 @@ function updateTable(banners) {
 				? `<img src="${b.imageUrl}" alt="Banner" class="img-thumbnail" style="max-height: 50px; max-width: 80px;">`
 				: '<span class="text-muted">No Image</span>';
 
+			let actionButtons = '';
+			if (canEdit) {
+				actionButtons += `<a href="${window.CONTEXT_PATH}banners?id=${b.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>`;
+			}
+			if (canDelete) {
+				actionButtons += `<button class="btn btn-outline-danger ms-1" onclick="deleteBanner(${b.id}, '${escapeHtml(b.name)}')"><i class="fas fa-trash"></i></button>`;
+			}
+			if (!canEdit && !canDelete) {
+				actionButtons = '<span class="text-muted">No actions</span>';
+			}
+
 			const row = `
                 <tr>
                     <td>${imageHtml}</td>
-                    <td>${b.name || '-'}</td>
-                    <td>${b.typeDesc || '-'}</td>
-                    <td>${b.platformTypeDesc || '-'}</td>
-                    <td>${b.link ? '<a href="' + b.link + '" target="_blank">Link</a>' : '-'}</td>
+                    <td>${escapeHtml(b.name) || '-'}</td>
+                    <td>${escapeHtml(b.typeDesc) || '-'}</td>
+                    <td>${escapeHtml(b.platformTypeDesc) || '-'}</td>
+                    <td>${b.link ? '<a href="' + escapeHtml(b.link) + '" target="_blank">Link</a>' : '-'}</td>
                     <td>${b.sequence || '-'}</td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <a href="${window.CONTEXT_PATH}banners?id=${b.id}" class="btn btn-outline-primary">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <button class="btn btn-outline-danger" onclick="deleteBanner(${b.id}, '${b.name}')">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            ${actionButtons}
                         </div>
                     </td>
                 </tr>`;
@@ -257,6 +266,16 @@ function initProductSelect2() {
 		const option = new Option(window.EDIT_DATA.productName, window.EDIT_DATA.productId, true, true);
 		$productSelect.append(option).trigger('change');
 	}
+}
+
+function escapeHtml(unsafe) {
+    if (!unsafe) return '';
+    return unsafe.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 window.deleteBanner = deleteBanner;

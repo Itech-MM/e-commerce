@@ -8,13 +8,18 @@
 <body>
 <div layout:fragment="content">
 
-    <!-- Header -->
+    <th:block
+        th:with="canEdit=${@menuSecurity.checkMenuEdit('ROLE_LIST')}, 
+                  canDelete=${@menuSecurity.checkMenuDelete('ROLE_LIST')}">
+        <input type="hidden" id="canEdit" th:value="${canEdit}">
+        <input type="hidden" id="canDelete" th:value="${canDelete}">
+    </th:block>
+
     <div class="page-header">
         <h1 class="h3 mb-0 text-gray-800" th:text="${roleDTO.id != null} ? 'Update Role' : 'Role Setup'"></h1>
         <p class="text-muted mb-0" th:text="${roleDTO.id != null} ? 'Update existing role information' : 'Create new roles for user assignment'"></p>
     </div>
 
-    <!-- Alerts -->
     <div th:if="${param.error != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="fas fa-exclamation-circle me-2"></i>
         <span th:text="${param.error}"></span>
@@ -27,8 +32,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- Role Form -->
-    <div class="row justify-content-start">
+    <div class="row justify-content-start" th:if="${@menuSecurity.checkMenuEdit('ROLE_LIST')}">
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-header bg-white py-3">
@@ -90,7 +94,6 @@
         </div>
     </div>
 
-    <!-- Role List -->
     <div class="row mt-4">
         <div class="col-lg-12">
             <div class="card">
@@ -115,9 +118,13 @@
                             <td th:text="${role.code}"></td>
                             <td th:text="${role.createdTime}"></td>
                             <td>
-                                <a th:href="@{/roles(id=${role.id})}" class="btn btn-sm btn-outline-primary">
+                                <a th:if="${@menuSecurity.checkMenuEdit('ROLE_LIST')}"
+                                   th:href="@{/roles(id=${role.id})}"
+                                   class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>
+                                <span th:unless="${@menuSecurity.checkMenuEdit('ROLE_LIST')}"
+                                      class="text-muted">No actions</span>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(roleList)}">
@@ -135,23 +142,24 @@
 <div layout:fragment="scripts">
     <script>
         $(document).ready(function () {
-            // Form validation
-            $('#roleForm').on('submit', function (e) {
-                let isValid = true;
-                ['#name', '#code'].forEach(function (field) {
-                    const el = $(field);
-                    if (!el.val().trim()) {
-                        el.addClass('is-invalid');
-                        isValid = false;
-                    } else {
-                        el.removeClass('is-invalid');
+            if ($('#roleForm').length) {
+                $('#roleForm').on('submit', function (e) {
+                    let isValid = true;
+                    ['#name', '#code'].forEach(function (field) {
+                        const el = $(field);
+                        if (!el.val().trim()) {
+                            el.addClass('is-invalid');
+                            isValid = false;
+                        } else {
+                            el.removeClass('is-invalid');
+                        }
+                    });
+                    if (!isValid) {
+                        e.preventDefault();
+                        showToast('Please fill all required fields', 'error');
                     }
                 });
-                if (!isValid) {
-                    e.preventDefault();
-                    showToast('Please fill all required fields', 'error');
-                }
-            });
+            }
 
             $('input').on('input', function () {
                 $(this).removeClass('is-invalid');
@@ -159,11 +167,13 @@
         });
 
         function clearForm() {
-            $('#roleForm')[0].reset();
-            $('input').removeClass('is-invalid');
-            showToast('Form cleared', 'info');
+            var form = $('#roleForm');
+            if (form.length) {
+                form[0].reset();
+                $('input').removeClass('is-invalid');
+                showToast('Form cleared', 'info');
+            }
         }
-       
     </script>
 </div>
 </body>

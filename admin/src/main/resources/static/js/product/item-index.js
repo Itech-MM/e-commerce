@@ -4,6 +4,9 @@ let paginationInitialized = false;
 let currentShareItemId = null;
 let currentBaseShareLink = '';
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
 
 	loadItems(0);
@@ -38,7 +41,6 @@ $(document).ready(function() {
 			},
 			processResults: function(response, params) {
 				params.page = params.page || 1;
-
 				return {
 					results: response.results.map(function(product) {
 						return {
@@ -210,6 +212,18 @@ function renderTable(items, requestedPage, pageNoFromServer) {
 			(item.status === 0 || item.status === 2) ? '<span class="badge bg-secondary">Inactive</span>' :
 				'<span class="text-muted">-</span>';
 
+		let actionButtons = '';
+		if (canEdit) {
+			actionButtons += `<a href="${CONTEXT_PATH}product/${item.productId ?? (item.product?.id ?? '')}/items/${item.id}/edit" class="btn btn-outline-primary btn-sm"><i class="fas fa-edit"></i></a>`;
+		}
+		actionButtons += `<button type="button" class="btn btn-outline-success btn-sm ms-1" onclick="openShareModal(${item.id}, '${escapeJs(item.name ?? '')}')"><i class="fas fa-share-alt"></i></button>`;
+		if (canDelete) {
+			actionButtons += `<button type="button" class="btn btn-outline-danger btn-sm ms-1" onclick="openDeleteItemModal(${item.id}, '${escapeJs(item.name ?? '')}', ${item.productId ?? (item.product?.id ?? 'null')})"><i class="fas fa-trash"></i></button>`;
+		}
+		if (!canEdit && !canDelete) {
+			actionButtons += '<span class="text-muted ms-1">No actions</span>';
+		}
+
 		tbody.append(`
             <tr>
                 <td>${rowNo}</td>
@@ -223,17 +237,7 @@ function renderTable(items, requestedPage, pageNoFromServer) {
                 <td>${statusHtml}</td>
                 <td>
                     <div class="btn-group btn-group-sm">
-                        <a href="${CONTEXT_PATH}product/${item.productId ?? (item.product?.id ?? '')}/items/${item.id}/edit" class="btn btn-outline-primary btn-sm">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <button type="button" class="btn btn-outline-success btn-sm"
-                                onclick="openShareModal(${item.id}, '${escapeJs(item.name ?? '')}')">
-                            <i class="fas fa-share-alt"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                onclick="openDeleteItemModal(${item.id}, '${escapeJs(item.name ?? '')}', ${item.productId ?? (item.product?.id ?? 'null')})">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                        ${actionButtons}
                     </div>
                 </td>
             </tr>

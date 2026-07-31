@@ -1,6 +1,9 @@
 let isLoading = false;
 let currentRequest = null;
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
     $('#searchBtn').off('click').on('click', () => searchPromotions(0));
     $('#resetBtn').off('click').on('click', () => {
@@ -90,6 +93,17 @@ function updateTable(promotions) {
             const startTimeString = promo.startTimeDesc || promo.startTime || '-';
             const endTimeString = promo.endTimeDesc || promo.endTime || '-';
 
+            let actionButtons = '';
+            if (canEdit) {
+                actionButtons += `<a href="${CONTEXT_PATH}promotion?id=${promo.id}" class="btn btn-white text-primary border"><i class="fas fa-edit"></i></a>`;
+            }
+            if (canDelete) {
+                actionButtons += `<button class="btn btn-white text-danger border ms-1" onclick="deletePromotion(${promo.id}, '${escapeHtml(promo.name)}')"><i class="fas fa-trash"></i></button>`;
+            }
+            if (!canEdit && !canDelete) {
+                actionButtons = '<span class="text-muted small">No actions</span>';
+            }
+
             tbody.append(`
                 <tr>
                     <td class="text-muted">${index + 1}</td>
@@ -102,9 +116,7 @@ function updateTable(promotions) {
                     <td class="fw-bold text-muted">${promo.sequence || '0'}</td>
                     <td>
                         <div class="btn-group btn-group-sm rounded shadow-sm">
-                            <a href="${CONTEXT_PATH}promotion?id=${promo.id}" class="btn btn-white text-primary border"><i class="fas fa-edit"></i></a>
-                            
-                            <button class="btn btn-white text-danger border" onclick="deletePromotion(${promo.id}, '${escapeHtml(promo.name)}')"><i class="fas fa-trash"></i></button>
+                            ${actionButtons}
                         </div>
                     </td>
                 </tr>

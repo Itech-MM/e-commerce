@@ -1,411 +1,410 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layouts/base-layout}">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
 <head>
-<title>Order Details</title>
-<style>
-.order-status-badge {
-	font-size: 0.9rem;
-	padding: 0.35rem 0.65rem;
-}
-
-.img-thumbnail-payment {
-	max-height: 150px;
-	object-fit: contain;
-}
-
-.disabled-field {
-	background-color: #e9ecef;
-	opacity: 1;
-}
-
-.order-summary {
-	background-color: #f8f9fa;
-	border-radius: 8px;
-	padding: 15px;
-	margin-bottom: 20px;
-}
-
-.status-btn {
-	border-radius: 50px !important;
-	padding: 0.25rem 0.75rem;
-	transition: all 0.2s ease;
-}
-</style>
+    <title>Order Details</title>
+    <style>
+        .order-status-badge {
+            font-size: 0.9rem;
+            padding: 0.35rem 0.65rem;
+        }
+        .img-thumbnail-payment {
+            max-height: 150px;
+            object-fit: contain;
+        }
+        .disabled-field {
+            background-color: #e9ecef;
+            opacity: 1;
+        }
+        .order-summary {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .status-btn {
+            border-radius: 50px !important;
+            padding: 0.25rem 0.75rem;
+            transition: all 0.2s ease;
+        }
+    </style>
 </head>
 <body>
-	<div layout:fragment="content">
+<div layout:fragment="content"
+     th:with="canEdit=${@menuSecurity.checkMenuEdit('ORDERS_SEARCH')}, 
+               canView=${@menuSecurity.checkMenuView('ORDERS_SEARCH')}">
 
-		<!-- Page Header -->
-		<div class="page-header">
-			<h1 class="h3 mb-0 text-gray-800">Order Details</h1>
-			<p class="text-muted mb-0">View and manage order information</p>
-		</div>
+    <input type="hidden" id="canEdit" th:value="${canEdit}">
 
-		<!-- Success/Error Messages -->
-		<div th:if="${formSuccessMessage}"
-			class="alert alert-success alert-dismissible fade show" role="alert">
-			<i class="fas fa-check-circle me-2"></i> <span
-				th:text="${formSuccessMessage}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
-		<div th:if="${formErrorMessage}"
-			class="alert alert-danger alert-dismissible fade show" role="alert">
-			<i class="fas fa-exclamation-triangle me-2"></i> <span
-				th:text="${formErrorMessage}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
+    <th:block th:if="${canEdit or canView}">
 
-		<!-- Main Card -->
-		<div class="card mb-4">
-			<div class="card-header bg-white py-3">
-				<h6 class="card-title mb-0">
-					<i class="fas fa-shopping-bag me-2 text-primary"></i> Order
-					Information
-				</h6>
-			</div>
-			<div class="card-body">
-				<form th:action="@{/orders/{id}/details(id=${order.id})}"
-					th:object="${order}" method="post" enctype="multipart/form-data"
-					id="orderForm">
-					<input type="hidden" th:field="*{id}">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="h3 mb-0 text-gray-800">Order Details</h1>
+            <p class="text-muted mb-0">View and manage order information</p>
+        </div>
 
-					<div class="row g-3 mb-4">
-						<!-- Order Code (readonly) -->
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Order
-								Code</label> <input type="text" th:field="*{orderCodeNumber}"
-								class="form-control" readonly>
-						</div>
-						<!-- Order Date (readonly) -->
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Order
-								Date</label> <input type="text" th:field="*{orderDateDesc}"
-								class="form-control" readonly>
-						</div>
-						<!-- Total Quantity (readonly) -->
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Total
-								Quantity</label> <input type="text" th:field="*{totalQuantity}"
-								class="form-control" readonly>
-						</div>
-					</div>
+        <!-- Success/Error Messages -->
+        <div th:if="${formSuccessMessage}"
+             class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> <span th:text="${formSuccessMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${formErrorMessage}"
+             class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> <span th:text="${formErrorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
 
-					<!-- Customer Information (readonly) -->
-					<div class="section-header mb-4">
-						<h6 class="section-title text-primary">
-							<i class="fas fa-user me-2"></i>Customer Information
-						</h6>
-						<div class="section-divider"></div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Customer
-								Name</label> <input type="text"
-								th:value="${order.customer != null ? order.customer.name : '-'}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Email</label> <input
-								type="text"
-								th:value="${order.customer != null ? order.customer.email : '-'}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Phone</label> <input
-								type="text"
-								th:value="${order.customer != null ? order.customer.phoneNo : '-'}"
-								class="form-control" readonly>
-						</div>
-					</div>
+        <!-- Main Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-shopping-bag me-2 text-primary"></i> Order Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/orders/{id}/details(id=${order.id})}"
+                      th:object="${order}" method="post" enctype="multipart/form-data"
+                      id="orderForm">
+                    <input type="hidden" th:field="*{id}">
 
-					<!-- Delivery Information (readonly) -->
-					<div class="section-header mb-4">
-						<h6 class="section-title text-primary">
-							<i class="fas fa-truck me-2"></i>Delivery Information
-						</h6>
-						<div class="section-divider"></div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Delivery
-								Address</label> <input type="text" th:field="*{deliveryAddress}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Delivery
-								Method</label> <input type="text"
-								th:value="${order.deliveryMethod != null ? order.deliveryMethod.name : '-'}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Delivery
-								Fee</label> <input type="text" th:field="*{deliveryFeeDesc}"
-								class="form-control" readonly>
-						</div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">State</label> <input
-								type="text"
-								th:value="${order.state != null ? order.state.name : '-'}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">City</label> <input
-								type="text"
-								th:value="${order.city != null ? order.city.name : '-'}"
-								class="form-control" readonly>
-						</div>
-					</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Order Code</label>
+                            <input type="text" th:field="*{orderCodeNumber}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Order Date</label>
+                            <input type="text" th:field="*{orderDateDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Total Quantity</label>
+                            <input type="text" th:field="*{totalQuantity}" class="form-control" readonly>
+                        </div>
+                    </div>
 
-					<!-- Financial Information (readonly) -->
-					<div class="section-header mb-4">
-						<h6 class="section-title text-primary">
-							<i class="fas fa-coins me-2"></i>Financial Information
-						</h6>
-						<div class="section-divider"></div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Total
-								Amount</label> <input type="text" th:field="*{totalAmountDesc}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Net
-								Amount</label> <input type="text" th:field="*{netAmountDesc}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Discount</label>
-							<input type="text" th:field="*{discountAmountDesc}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Service
-								Charge</label> <input type="text" th:field="*{serviceChangerAmountDesc}"
-								class="form-control" readonly>
-						</div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Tax
-								Amount</label> <input type="text" th:field="*{taxAmountDesc}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Cashback</label>
-							<input type="text" th:field="*{cashBackAmountDesc}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Coupon
-								Discount</label> <input type="text"
-								th:field="*{totalCouponDiscountDesc}" class="form-control"
-								readonly>
-						</div>
-						<div class="col-md-3">
-							<label class="form-label fw-bold small text-dark">Coupon
-								Code</label> <input type="text" th:field="*{couponCode}"
-								class="form-control" readonly>
-						</div>
-					</div>
+                    <!-- Customer Information (readonly) -->
+                    <div class="section-header mb-4">
+                        <h6 class="section-title text-primary">
+                            <i class="fas fa-user me-2"></i>Customer Information
+                        </h6>
+                        <div class="section-divider"></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Customer Name</label>
+                            <input type="text"
+                                   th:value="${order.customer != null ? order.customer.name : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Email</label>
+                            <input type="text"
+                                   th:value="${order.customer != null ? order.customer.email : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Phone</label>
+                            <input type="text"
+                                   th:value="${order.customer != null ? order.customer.phoneNo : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                    </div>
 
-					<!-- Payment Information (readonly + editable) -->
-					<div class="section-header mb-4">
-						<h6 class="section-title text-primary">
-							<i class="fas fa-credit-card me-2"></i>Payment Information
-						</h6>
-						<div class="section-divider"></div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Payment
-								Type</label> <input type="text"
-								th:value="${order.paymentType != null ? order.paymentType.name : '-'}"
-								class="form-control" readonly>
-						</div>
-						<div class="col-md-4">
-							<label class="form-label fw-bold small text-dark">Payment
-								Status</label>
-							<div class="d-flex flex-wrap gap-2 mb-2 payment-status-buttons">
-								<button type="button"
-									class="btn btn-sm btn-outline-secondary status-btn "
-									data-value="">None</button>
-								<th:block th:each="status : ${paymentStatusList}">
-									<button type="button"
-										class="btn btn-sm btn-outline-secondary status-btn"
-										th:data-value="${status.code}" th:text="${status.desc}"></button>
-								</th:block>
-							</div>
-							<input type="hidden" th:field="*{paymentStatus}"
-								id="paymentStatusHidden" />
-							<div th:if="${#fields.hasErrors('paymentStatus')}"
-								class="invalid-feedback d-block">
-								<span th:errors="*{paymentStatus}"></span>
-							</div>
-						</div>
-					</div>
+                    <!-- Delivery Information (readonly) -->
+                    <div class="section-header mb-4">
+                        <h6 class="section-title text-primary">
+                            <i class="fas fa-truck me-2"></i>Delivery Information
+                        </h6>
+                        <div class="section-divider"></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Delivery Address</label>
+                            <input type="text" th:field="*{deliveryAddress}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Delivery Method</label>
+                            <input type="text"
+                                   th:value="${order.deliveryMethod != null ? order.deliveryMethod.name : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Delivery Fee</label>
+                            <input type="text" th:field="*{deliveryFeeDesc}" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">State</label>
+                            <input type="text"
+                                   th:value="${order.state != null ? order.state.name : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">City</label>
+                            <input type="text"
+                                   th:value="${order.city != null ? order.city.name : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                    </div>
 
-					<!-- Payment Screenshot -->
-					<div class="row g-3 mb-4">
-						<div class="col-md-6">
-							<label class="form-label fw-bold small text-dark">Payment
-								Screenshot</label> <input type="file"
-								th:field="*{paymentScreenShootFile}" class="form-control"
-								accept="image/*">
-							<div class="form-text">Upload new payment screenshot (JPG,
-								PNG). Max 5MB.</div>
-						</div>
-						<div class="col-md-6">
-							<div class="current-payment-screenshot">
-								<label class="form-label fw-bold small text-dark">Current
-									Screenshot</label>
-								<div th:if="${order.paymentScreenShotPath}" class="mt-2">
-									<img th:src="${order.paymentScreenShotPath}"
-										class="img-thumbnail-payment img-thumbnail"
-										alt="Payment Screenshot">
-									<p class="small text-muted mt-1">Current file</p>
-								</div>
-								<div th:unless="${order.paymentScreenShotPath}" class="mt-2">
-									<div class="text-muted small">No screenshot uploaded</div>
-								</div>
-							</div>
-						</div>
-					</div>
+                    <!-- Financial Information (readonly) -->
+                    <div class="section-header mb-4">
+                        <h6 class="section-title text-primary">
+                            <i class="fas fa-coins me-2"></i>Financial Information
+                        </h6>
+                        <div class="section-divider"></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Total Amount</label>
+                            <input type="text" th:field="*{totalAmountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Net Amount</label>
+                            <input type="text" th:field="*{netAmountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Discount</label>
+                            <input type="text" th:field="*{discountAmountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Service Charge</label>
+                            <input type="text" th:field="*{serviceChangerAmountDesc}" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Tax Amount</label>
+                            <input type="text" th:field="*{taxAmountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Cashback</label>
+                            <input type="text" th:field="*{cashBackAmountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Coupon Discount</label>
+                            <input type="text" th:field="*{totalCouponDiscountDesc}" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">Coupon Code</label>
+                            <input type="text" th:field="*{couponCode}" class="form-control" readonly>
+                        </div>
+                    </div>
 
-					<!-- Admin Editable Fields -->
-					<div class="section-header mb-4">
-						<h6 class="section-title text-primary">
-							<i class="fas fa-edit me-2"></i>Admin Controls
-						</h6>
-						<div class="section-divider"></div>
-					</div>
-					<div class="row g-3 mb-4">
-						<div class="col-md-7">
-							<label class="form-label fw-bold small text-dark">Order
-								Status</label>
-							<div class="d-flex flex-wrap gap-2 mb-2 order-status-buttons">
-								<button type="button"
-									class="btn btn-sm btn-outline-secondary status-btn"
-									data-value="">None</button>
-								<th:block th:each="status : ${orderStatusList}">
-									<button type="button"
-										class="btn btn-sm btn-outline-secondary status-btn"
-										th:data-value="${status.code}" th:text="${status.desc}"></button>
-								</th:block>
-							</div>
-							<input type="hidden" th:field="*{orderStatus}"
-								id="orderStatusHidden" />
-							<div th:if="${#fields.hasErrors('orderStatus')}"
-								class="invalid-feedback d-block">
-								<span th:errors="*{orderStatus}"></span>
-							</div>
-						</div>
-						<div class="col-md-5">
-							<label class="form-label fw-bold small text-dark">Shop</label> <select
-								th:field="*{shopId}" class="form-select">
-								<option value="">Select Shop</option>
-								<option th:each="shop : ${shopList}" th:value="${shop.id}"
-									th:text="${shop.name}"></option>
-							</select>
-							<div th:if="${#fields.hasErrors('shopId')}"
-								class="invalid-feedback d-block">
-								<span th:errors="*{shopId}"></span>
-							</div>
-						</div>
+                    <!-- Payment Information (conditionally editable) -->
+                    <div class="section-header mb-4">
+                        <h6 class="section-title text-primary">
+                            <i class="fas fa-credit-card me-2"></i>Payment Information
+                        </h6>
+                        <div class="section-divider"></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Payment Type</label>
+                            <input type="text"
+                                   th:value="${order.paymentType != null ? order.paymentType.name : '-'}"
+                                   class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">Payment Status</label>
+                            <div class="d-flex flex-wrap gap-2 mb-2 payment-status-buttons">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary status-btn"
+                                        data-value=""
+                                        th:disabled="${!canEdit}">None</button>
+                                <th:block th:each="status : ${paymentStatusList}">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary status-btn"
+                                            th:data-value="${status.code}"
+                                            th:text="${status.desc}"
+                                            th:disabled="${!canEdit}"></button>
+                                </th:block>
+                            </div>
+                            <input type="hidden" th:field="*{paymentStatus}" id="paymentStatusHidden" />
+                            <div th:if="${#fields.hasErrors('paymentStatus')}"
+                                 class="invalid-feedback d-block">
+                                <span th:errors="*{paymentStatus}"></span>
+                            </div>
+                        </div>
+                    </div>
 
-					</div>
+                    <!-- Payment Screenshot -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-dark">Payment Screenshot</label>
+                            <input type="file"
+                                   th:field="*{paymentScreenShootFile}" class="form-control"
+                                   accept="image/*"
+                                   th:disabled="${!canEdit}">
+                            <div class="form-text">Upload new payment screenshot (JPG, PNG). Max 5MB.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="current-payment-screenshot">
+                                <label class="form-label fw-bold small text-dark">Current Screenshot</label>
+                                <div th:if="${order.paymentScreenShotPath}" class="mt-2">
+                                    <img th:src="${order.paymentScreenShotPath}"
+                                         class="img-thumbnail-payment img-thumbnail"
+                                         alt="Payment Screenshot">
+                                    <p class="small text-muted mt-1">Current file</p>
+                                </div>
+                                <div th:unless="${order.paymentScreenShotPath}" class="mt-2">
+                                    <div class="text-muted small">No screenshot uploaded</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-					<div class="row g-3 mb-4">
-						<div class="col-md-12">
-							<label class="form-label fw-bold small text-dark">Admin
-								Remark</label>
-							<textarea th:field="*{adminRemark}" class="form-control" rows="3"
-								placeholder="Enter admin remarks..."></textarea>
-						</div>
-					</div>
+                    <!-- Admin Editable Fields (only for edit) -->
+                    <th:block th:if="${canEdit}">
+                        <div class="section-header mb-4">
+                            <h6 class="section-title text-primary">
+                                <i class="fas fa-edit me-2"></i>Admin Controls
+                            </h6>
+                            <div class="section-divider"></div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold small text-dark">Order Status</label>
+                                <div class="d-flex flex-wrap gap-2 mb-2 order-status-buttons">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary status-btn"
+                                            data-value="">None</button>
+                                    <th:block th:each="status : ${orderStatusList}">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary status-btn"
+                                                th:data-value="${status.code}" th:text="${status.desc}"></button>
+                                    </th:block>
+                                </div>
+                                <input type="hidden" th:field="*{orderStatus}" id="orderStatusHidden" />
+                                <div th:if="${#fields.hasErrors('orderStatus')}"
+                                     class="invalid-feedback d-block">
+                                    <span th:errors="*{orderStatus}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small text-dark">Shop</label>
+                                <select th:field="*{shopId}" class="form-select">
+                                    <option value="">Select Shop</option>
+                                    <option th:each="shop : ${shopList}" th:value="${shop.id}"
+                                            th:text="${shop.name}"></option>
+                                </select>
+                                <div th:if="${#fields.hasErrors('shopId')}"
+                                     class="invalid-feedback d-block">
+                                    <span th:errors="*{shopId}"></span>
+                                </div>
+                            </div>
+                        </div>
 
-					<!-- Buttons -->
-					<div class="row g-3 mt-4">
-						<div class="col-12">
-							<div
-								class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
-								<a th:href="@{/orders}" class="btn btn-outline-secondary"> <i
-									class="fas fa-arrow-left me-2"></i> Back to List
-								</a>
-								<button type="submit" class="btn btn-primary">
-									<i class="fas fa-save me-2"></i> Update Order
-								</button>
-							</div>
-						</div>
-					</div>
-				</form>
-			</div>
-		</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small text-dark">Admin Remark</label>
+                                <textarea th:field="*{adminRemark}" class="form-control" rows="3"
+                                          placeholder="Enter admin remarks..."></textarea>
+                            </div>
+                        </div>
 
-		<!-- Order Items Section -->
-		<div class="card">
-			<div class="card-header bg-white py-3">
-				<h6 class="card-title mb-0">
-					<i class="fas fa-list me-2 text-primary"></i> Order Items
-				</h6>
-			</div>
-			<div class="card-body">
-				<div class="table-responsive">
-					<table class="table table-hover table-striped">
-						<thead class="table-light">
-							<tr>
-								<th>#</th>
-								<th>Image</th>
-								<th>Item Name</th>
-								<th>Quantity</th>
-								<th>Price</th>
-								<th>Subtotal</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr th:each="item, stat : ${order.orderItems}"
-								th:object="${item}">
-								<td th:text="${stat.count}">1</td>
-								<td><img th:if="*{itemImage}" th:src="*{itemImage}"
-									class="img-thumbnail"
-									style="width: 50px; height: 50px; object-fit: cover;">
-									<div th:unless="*{itemImage}" class="text-center">
-										<i class="fas fa-image text-muted"></i>
-									</div></td>
-								<td th:text="*{itemName}">Item Name</td>
-								<td th:text="*{quantity}">1</td>
-								<td th:text="*{priceDesc}">0.00</td>
-								<td th:text="*{subtotalDesc}">0.00</td>
-							</tr>
-							<tr th:if="${order.orderItems == null or order.orderItems.empty}">
-								<td colspan="6" class="text-center text-muted py-4"><i
-									class="fas fa-inbox fa-2x mb-2 d-block"></i> No items found for
-									this order</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-			</div>
-		</div>
+                        <!-- Buttons -->
+                        <div class="row g-3 mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+                                    <a th:href="@{/orders}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i> Update Order
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
 
-	</div>
+                    <!-- Only back button for view-only users -->
+                    <th:block th:unless="${canEdit}">
+                        <div class="row g-3 mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
+                                    <a th:href="@{/orders}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Back to List
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </form>
+            </div>
+        </div>
 
-	<!-- Optional script for image preview -->
-	<div layout:fragment="scripts">
-		<script>
+        <!-- Order Items Section -->
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-list me-2 text-primary"></i> Order Items
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item, stat : ${order.orderItems}" th:object="${item}">
+                            <td th:text="${stat.count}">1</td>
+                            <td><img th:if="*{itemImage}" th:src="*{itemImage}"
+                                     class="img-thumbnail"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                <div th:unless="*{itemImage}" class="text-center">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div></td>
+                            <td th:text="*{itemName}">Item Name</td>
+                            <td th:text="*{quantity}">1</td>
+                            <td th:text="*{priceDesc}">0.00</td>
+                            <td th:text="*{subtotalDesc}">0.00</td>
+                        </tr>
+                        <tr th:if="${order.orderItems == null or order.orderItems.empty}">
+                            <td colspan="6" class="text-center text-muted py-4"><i
+                                    class="fas fa-inbox fa-2x mb-2 d-block"></i> No items found for this order</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </th:block>
+
+    <th:block th:unless="${canEdit or canView}">
+        <div class="container-fluid py-4">
+            <div class="text-center py-5">
+                <i class="fas fa-lock display-1 text-muted mb-3"></i>
+                <p class="text-muted">You do not have permission to view or manage orders.</p>
+            </div>
+        </div>
+    </th:block>
+
+</div>
+
+<div layout:fragment="scripts">
+    <script>
         $(document).ready(function() {
-        	
-        	function initStatusButtons(containerSelector, hiddenInputId) {
+            function initStatusButtons(containerSelector, hiddenInputId) {
                 var $container = $(containerSelector);
                 var $hiddenInput = $(hiddenInputId);
-                
+
                 if (!$container.length || !$hiddenInput.length) return;
 
-                var $buttons = $container.find('.status-btn');
+                var $buttons = $container.find('.status-btn:not(:disabled)');
                 var currentValue = $hiddenInput.val();
 
                 $buttons.each(function() {
@@ -430,8 +429,7 @@
 
             initStatusButtons('.payment-status-buttons', '#paymentStatusHidden');
             initStatusButtons('.order-status-buttons', '#orderStatusHidden');
-        	
-        	
+
             $('input[type="file"][name="paymentScreenShootFile"]').on('change', function(e) {
                 const file = e.target.files[0];
                 const previewContainer = $('.current-payment-screenshot');
@@ -463,6 +461,6 @@
             });
         });
     </script>
-	</div>
+</div>
 </body>
 </html>

@@ -4,6 +4,9 @@ const pageSize = window.INITIAL_PAGE_DATA.limit;
 let isLoading = false;
 let currentRequest = null;
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
 	if (totalPages > 0) {
 		initPagination(currentPage, totalPages);
@@ -155,6 +158,17 @@ function updateTable(paymentTypes) {
 				? '<span class="badge bg-info">Online</span>'
 				: '<span class="badge bg-secondary">Offline</span>';
 
+			let actionButtons = '';
+			if (canEdit) {
+				actionButtons += `<a href="${window.CONTEXT_PATH}payment-types?id=${pt.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>`;
+			}
+			if (canDelete) {
+				actionButtons += `<button class="btn btn-outline-danger ms-1" onclick="deletePaymentType(${pt.id}, '${escapeHtml(pt.name)}')"><i class="fas fa-trash"></i></button>`;
+			}
+			if (!canEdit && !canDelete) {
+				actionButtons = '<span class="text-muted">No actions</span>';
+			}
+
 			const row = `
                 <tr>
                     <td class="align-middle">${logoHtml}</td>
@@ -165,12 +179,7 @@ function updateTable(paymentTypes) {
                     <td class="align-middle">${pt.sequence || '-'}</td>
                     <td class="align-middle">
                         <div class="btn-group btn-group-sm">
-                            <a href="${window.CONTEXT_PATH}payment-types?id=${pt.id}" class="btn btn-outline-primary">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <button class="btn btn-outline-danger" onclick="deletePaymentType(${pt.id}, '${escapeHtml(pt.name)}')">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            ${actionButtons}
                         </div>
                     </td>
                  </tr>`;
@@ -215,7 +224,6 @@ function showLoading(show) {
 	}
 }
 
-
 function deletePaymentType(id, name) {
 	$('#deleteModalForm').attr('action', window.CONTEXT_PATH + 'payment-types/delete?id=' + id);
 	$('#deletePaymentTypeName').text(name);
@@ -228,7 +236,6 @@ function clearForm() {
     $('.image-preview').remove();
     $('.qr-preview').remove();
 }
-
 
 function escapeHtml(str) {
 	if (!str) return '';

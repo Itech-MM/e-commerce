@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.commons.CommonEnumObject;
+import org.flexitech.projects.ecommerce.commons.enums.MenuGroupCode;
 import org.flexitech.projects.ecommerce.dto.menu.MenuDTO;
 import org.flexitech.projects.ecommerce.dto.notification.AdminNotificationDTO;
 import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
@@ -33,6 +35,11 @@ public class GlobalControllerAdvice {
         }
         return Collections.emptyList();
     }
+	
+	@ModelAttribute("menuGroupCodeList")
+	public List<CommonEnumObject> getMenuGroupCodeList(){
+		return MenuGroupCode.getAll();
+	}
 	
 	@ModelAttribute("shop")
     public ShopDTO getCurrentShop() {

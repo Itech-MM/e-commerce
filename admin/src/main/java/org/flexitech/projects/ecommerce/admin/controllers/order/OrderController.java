@@ -168,7 +168,7 @@ public class OrderController {
 	@PostMapping("/search")
 	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"')")
 	@ResponseBody
-	private BaseResponse<SearchResultDTO<OrderDTO>> searchOrder(@RequestBody OrderSearchDTO serchDto) {
+	public BaseResponse<SearchResultDTO<OrderDTO>> searchOrder(@RequestBody OrderSearchDTO serchDto) {
 		try {
 			return BaseResponse.success(orderService.searchOrder(serchDto), "", HttpStatus.OK.value());
 		} catch (Exception e) {

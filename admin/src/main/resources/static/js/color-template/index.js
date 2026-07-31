@@ -1,4 +1,3 @@
-// Predefined color palettes
 const colorPalettes = {
 	primary: [
 		'#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6',
@@ -26,29 +25,24 @@ let selectedColor = '#3498db';
 let contextMenuOpen = false;
 
 $(document).ready(function() {
-	// Initialize color palettes in context menu
 	initializeContextColorPalettes();
 
-	// Set initial color from form if editing
 	const initialColor = $('#colorCode').val();
 	if (initialColor) {
 		selectedColor = initialColor;
 		updateColorPreview(selectedColor);
 	}
 
-	// Set up event listeners
 	$('#colorContextTrigger').on('click', function(e) {
-		e.stopPropagation(); // Prevent event bubbling
+		e.stopPropagation();
 		openContextMenu();
 	});
 
-	// Copy color code functionality
 	$('.copy-color-btn').on('click', function() {
 		const colorCode = $(this).data('color');
 		navigator.clipboard.writeText(colorCode).then(function() {
 			showToast('Color code copied to clipboard: ' + colorCode, 'success');
 		}).catch(function() {
-			// Fallback for older browsers
 			const tempInput = $('<input>');
 			$('body').append(tempInput);
 			tempInput.val(colorCode).select();
@@ -58,26 +52,22 @@ $(document).ready(function() {
 		});
 	});
 
-	// Close context menu when pressing Escape key
 	$(document).on('keydown', function(e) {
 		if (e.key === 'Escape' && contextMenuOpen) {
 			closeContextMenu();
 		}
 	});
 
-	// Close context menu when clicking on backdrop
 	$('#contextBackdrop').on('click', function() {
 		closeContextMenu();
 	});
 
-	// Close context menu when clicking anywhere outside
 	$(document).on('click', function(e) {
 		if (contextMenuOpen && !$(e.target).closest('.color-selection-wrapper').length) {
 			closeContextMenu();
 		}
 	});
 
-	// Form validation
 	$('#colorForm').on('submit', function(e) {
 		let isValid = true;
 		['#name', '#status'].forEach(function(field) {
@@ -90,7 +80,6 @@ $(document).ready(function() {
 			}
 		});
 
-		// Validate color code
 		if (!selectedColor || selectedColor === '') {
 			showToast('Please select a color', 'error');
 			isValid = false;
@@ -102,35 +91,29 @@ $(document).ready(function() {
 		}
 	});
 
-	// Remove invalid on input
 	$('input, select, textarea').on('input change', function() {
 		$(this).removeClass('is-invalid');
 	});
 });
 
 function initializeContextColorPalettes() {
-	// Clear existing content
 	$('#primaryColorsContext').empty();
 	$('#warmColorsContext').empty();
 	$('#coolColorsContext').empty();
 	$('#neutralColorsContext').empty();
 
-	// Primary colors
 	colorPalettes.primary.forEach(color => {
 		$('#primaryColorsContext').append(createContextColorOption(color));
 	});
 
-	// Warm colors
 	colorPalettes.warm.forEach(color => {
 		$('#warmColorsContext').append(createContextColorOption(color));
 	});
 
-	// Cool colors
 	colorPalettes.cool.forEach(color => {
 		$('#coolColorsContext').append(createContextColorOption(color));
 	});
 
-	// Neutral colors
 	colorPalettes.neutral.forEach(color => {
 		$('#neutralColorsContext').append(createContextColorOption(color));
 	});
@@ -146,7 +129,6 @@ function openContextMenu() {
     $('#contextBackdrop').show();
     contextMenuOpen = true;
 
-    // Update color selection
     $('#customColorInputContext').val(selectedColor);
     $('.context-color-option').removeClass('active');
     $(`.context-color-option[data-color="${selectedColor}"]`).addClass('active');
@@ -162,11 +144,9 @@ function selectContextColor(color) {
 	selectedColor = color;
 	updateColorPreview(color);
 
-	// Update active state in context menu
 	$('.context-color-option').removeClass('active');
 	$(`.context-color-option[data-color="${color}"]`).addClass('active');
 
-	// Update custom color input
 	$('#customColorInputContext').val(color);
 }
 

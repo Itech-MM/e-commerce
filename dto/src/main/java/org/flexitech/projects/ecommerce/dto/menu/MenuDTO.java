@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
+import org.flexitech.projects.ecommerce.commons.enums.MenuGroupCode;
 import org.flexitech.projects.ecommerce.dto.CommonDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.menu.Menu;
 
@@ -28,6 +29,9 @@ public class MenuDTO extends CommonDTO{
 	private String parentMenuName;
 	private Long parentMenuId;
 	
+	private Integer menuGroupCode;
+	private String menuGroupCodeDesc;
+	
 	private List<MenuDTO> children = new ArrayList<MenuDTO>();
 	
 	public MenuDTO(Menu m) {
@@ -41,6 +45,9 @@ public class MenuDTO extends CommonDTO{
 		this.statusDesc = ActiveStatus.getDescByCode(status);
 		this.sequence = m.getSequence();
 		
+		this.menuGroupCode = m.getMenuGroupCode();
+		this.menuGroupCodeDesc = MenuGroupCode.getDescByCode(menuGroupCode);
+				
 		if(CommonValidators.isValidObject(m.getParentMenu())) {
 			this.parentMenuId = m.getParentMenu().getId();
 			this.parentMenuName = m.getParentMenu().getName();

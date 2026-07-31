@@ -10,9 +10,17 @@
 	th:href="@{/plugins/summernote/summernote-bs5.min.css}">
 </head>
 <body>
-	<div layout:fragment="content">
+<div layout:fragment="content">
 
-		<!-- Header -->
+	<th:block
+		th:with="canEdit=${@menuSecurity.checkMenuEdit('PRODUCT_SETUP')}, 
+	              canDelete=${@menuSecurity.checkMenuDelete('PRODUCT_SETUP')}">
+		<input type="hidden" id="canEdit" th:value="${canEdit}">
+		<input type="hidden" id="canDelete" th:value="${canDelete}">
+	</th:block>
+
+	<th:block th:if="${@menuSecurity.checkMenuEdit('PRODUCT_SETUP')}">
+
 		<div class="page-header">
 			<h1 class="h3 mb-0 text-gray-800"
 				th:text="${productDTO.id != null} ? 'Update Product' : 'Create Product'"></h1>
@@ -38,9 +46,8 @@
 		</nav>
 
 		<div class="tab-content" id="nav-tabContent">
-			<!-- Product Form -->
 
-			<div class="tab-pane fade "
+			<div class="tab-pane fade"
 				th:classappend="${openItemsTab ? '':'active show'}" id="nav-setup"
 				role="tabpanel" aria-labelledby="nav-setup-tab">
 
@@ -245,7 +252,6 @@
 												placeholder="Enter branch code">
 										</div>
 										<div class="col-md-4">
-											<!-- Empty column for alignment -->
 										</div>
 									</div>
 
@@ -351,7 +357,6 @@
 						</div>
 					</div>
 				</div>
-
 			</div>
 
 			<!-- Items Tab -->
@@ -360,7 +365,6 @@
 				role="tabpanel" aria-labelledby="nav-items-tab">
 				<div class="row">
 					<div class="col-lg-12">
-						<!-- Item Form Card -->
 						<div class="card mb-4">
 							<div class="card-header bg-white py-3">
 								<div class="alert alert-info mb-2">
@@ -592,7 +596,6 @@
 																<option value="">Select Color Template</option>
 																<option th:each="product:${colorTemplateList}"
 																	th:value="${product.id}" th:text="${product.name}"></option>
-
 															</select>
 														</div>
 														<div class="col-md-3">
@@ -615,7 +618,6 @@
 													</div>
 
 													<div class="row g-3 mb-4">
-														<!-- Default Image -->
 														<div class="col-md-6 mb-3 img-container">
 															<label for="defaultImageFile"
 																class="form-label fw-bold small text-dark">
@@ -695,16 +697,13 @@
 														</div>
 													</div>
 
-													<!-- Form Actions -->
 													<div class="row g-3">
 														<div class="col-12">
 															<div
 																class="d-flex justify-content-end gap-3 p-3 bg-light rounded">
-
 																<a th:if="${itemDTO.id != null}"
 																	class="btn btn-outline-secondary"
 																	th:href="@{/product?(id=${productDTO.id}, openItemsTab=true, openItemForm=true)}">Cancel</a>
-
 																<button type="button" class="btn btn-outline-warning"
 																	onclick="resetItemForm()">
 																	<i class="fas fa-redo me-2"></i> Reset Form
@@ -722,16 +721,13 @@
 									</div>
 								</div>
 							</div>
-
-
 						</div>
 
 						<!-- Items List Card -->
 						<div class="card">
 							<div class="card-header bg-white py-3">
 								<h6 class="card-title mb-0">
-									<i class="fas fa-list me-2 text-primary"></i> Product Items
-									List
+									<i class="fas fa-list me-2 text-primary"></i> Product Items List
 								</h6>
 							</div>
 							<div class="card-body">
@@ -774,20 +770,19 @@
 												<td th:text="*{sequence}">1</td>
 												<td>
 													<div class="btn-group btn-group-sm">
-														<a
-															th:href="@{/product/{productId}/items/{itemId}/edit(productId=${productDTO.id}, itemId=*{id})}"
-															class="btn btn-outline-primary btn-sm"> <i
-															class="fas fa-edit"></i>
+														<a th:if="${@menuSecurity.checkMenuEdit('PRODUCT_SETUP')}"
+														   th:href="@{/product/{productId}/items/{itemId}/edit(productId=${productDTO.id}, itemId=*{id})}"
+														   class="btn btn-outline-primary btn-sm">
+															<i class="fas fa-edit"></i>
 														</a>
-														<button type="button"
-															class="btn btn-outline-danger btn-sm"
-															th:data-delete-url="@{/product/{productId}/items/{itemId}/delete(productId=${productDTO.id}, itemId=*{id})}"
-															th:data-item-name="*{name}"
-															onclick="openDeleteItemModal(this)">
+														<button th:if="${@menuSecurity.checkMenuDelete('PRODUCT_SETUP')}"
+														        type="button"
+														        class="btn btn-outline-danger btn-sm"
+														        th:data-delete-url="@{/product/{productId}/items/{itemId}/delete(productId=${productDTO.id}, itemId=*{id})}"
+														        th:data-item-name="*{name}"
+														        onclick="openDeleteItemModal(this)">
 															<i class="fas fa-trash"></i>
 														</button>
-
-
 													</div>
 												</td>
 											</tr>
@@ -805,7 +800,17 @@
 				</div>
 			</div>
 		</div>
-	</div>
+
+	</th:block>
+
+	<th:block th:unless="${@menuSecurity.checkMenuEdit('PRODUCT_SETUP')}">
+		<div class="container-fluid py-4">
+			<div class="text-center py-5">
+				<i class="fas fa-lock display-1 text-muted mb-3"></i>
+				<p class="text-muted">You do not have permission to manage products.</p>
+			</div>
+		</div>
+	</th:block>
 
 	<div th:if="${itemDTO != null && itemDTO.id != null}">
 		<div layout:fragment="modals">
@@ -844,14 +849,14 @@
 				</div>
 			</div>
 		</div>
-
 	</div>
 
-	<div layout:fragment="scripts">
-		<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
-		<script>
+</div>
+
+<div layout:fragment="scripts">
+	<script th:src="@{/plugins/summernote/summernote-bs5.min.js}"></script>
+	<script>
         $(document).ready(function() {
-            // Initialize Summernote
             $('.summernote-editor').summernote({
                 height: 250,
                 minHeight: 150,
@@ -929,9 +934,7 @@
             function resetProductForm() {
                 if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
                     window.resetForm('productForm');
-                    
                     $('.summernote-editor').summernote('reset');
-                    
                     $('#productForm select').each(function() {
                         $(this).prop('selectedIndex', 0);
                     });
@@ -944,14 +947,12 @@
         function openDeleteItemModal(button) {
     		const deleteUrl = button.getAttribute('data-delete-url');
     		const itemName = button.getAttribute('data-item-name');
-
     		document.getElementById('deleteItemForm').setAttribute('action', deleteUrl);
     		document.getElementById('deleteItemName').textContent = itemName;
-
     		let modal = new bootstrap.Modal(document.getElementById('deleteItemModal'));
     		modal.show();
     	}
     </script>
-	</div>
+</div>
 </body>
 </html>

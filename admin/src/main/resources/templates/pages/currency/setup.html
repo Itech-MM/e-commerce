@@ -1,270 +1,270 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layouts/base-layout}">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
 <head>
-<title
-	th:text="${dto.id != null} ? 'Update Currency' : 'Currency Setup'">Currency
-	Setup</title>
+    <title th:text="${dto.id != null} ? 'Update Currency' : 'Currency Setup'">Currency Setup</title>
 </head>
 <body>
-	<div layout:fragment="content">
+<div layout:fragment="content">
 
-		<!-- Header -->
-		<div class="page-header">
-			<h1 class="h3 mb-0 text-gray-800"
-				th:text="${dto.id != null} ? 'Update Currency' : 'Currency Setup'"></h1>
-			<p class="text-muted mb-0"
-				th:text="${dto.id != null} ? 'Update existing brand information' : 'Create new brands for your products'"></p>
-		</div>
+    <th:block
+        th:with="canEdit=${@menuSecurity.checkMenuEdit('MASTER_CURRENCY')}, 
+                  canDelete=${@menuSecurity.checkMenuDelete('MASTER_CURRENCY')}">
+        <input type="hidden" id="canEdit" th:value="${canEdit}">
+        <input type="hidden" id="canDelete" th:value="${canDelete}">
+    </th:block>
 
-		<!-- Alerts -->
-		<div th:if="${param.error != null}"
-			class="alert alert-danger alert-dismissible fade show" role="alert">
-			<i class="fas fa-exclamation-circle me-2"></i> <span
-				th:text="${param.error}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800"
+            th:text="${dto.id != null} ? 'Update Currency' : 'Currency Setup'"></h1>
+        <p class="text-muted mb-0"
+           th:text="${dto.id != null} ? 'Update existing brand information' : 'Create new brands for your products'"></p>
+    </div>
 
-		<div th:if="${param.success != null}"
-			class="alert alert-success alert-dismissible fade show" role="alert">
-			<i class="fas fa-check-circle me-2"></i> <span
-				th:text="${param.success}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
+    <div th:if="${param.error != null}"
+         class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 
-		<!-- Currency Form -->
-		<div class="row justify-content-start">
-			<div class="col-lg-12">
-				<div class="card">
-					<div class="card-header bg-white py-3">
-						<h6 class="card-title mb-0">
-							<i class="fas fa-dollar-sign me-2 text-primary"></i> <span
-								th:text="${dto.id != null} ? 'Update Currency' : 'Create New Currency'"></span>
-						</h6>
-					</div>
-					<div class="card-body">
-						<form th:action="@{/currency-setup}" th:object="${dto}"
-							method="post" enctype="multipart/form-data" id="currencyForm"
-							class="needs-validation">
-							<input type="hidden" th:field="*{id}">
+    <div th:if="${param.success != null}"
+         class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 
-							<div class="row mb-3">
-								<!-- Currency Name -->
-								<div class="col-md-6">
-									<label for="name" class="form-label fw-bold small text-dark">
-										Currency Name <span class="text-danger">*</span>
-									</label> <input type="text" th:field="*{name}" class="form-control"
-										id="name" placeholder="Enter currency name" required>
-									<div class="form-text text-danger small"
-										th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-								</div>
+    <div class="row justify-content-start" th:if="${@menuSecurity.checkMenuEdit('MASTER_CURRENCY')}">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i> <span
+                            th:text="${dto.id != null} ? 'Update Currency' : 'Create New Currency'"></span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/currency-setup}" th:object="${dto}"
+                          method="post" enctype="multipart/form-data" id="currencyForm"
+                          class="needs-validation">
+                        <input type="hidden" th:field="*{id}">
 
-								<div class="col-md-6">
-									<label for="code" class="form-label fw-bold small text-dark">
-										Currency Code <span class="text-danger">*</span> </label> <input type="text" th:field="*{code}"
-										class="form-control" id="code"
-										placeholder="Enter currency code" required="required">
-									<div class="form-text text-danger small"
-										th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-								</div>
-							</div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label fw-bold small text-dark">
+                                    Currency Name <span class="text-danger">*</span>
+                                </label> <input type="text" th:field="*{name}" class="form-control"
+                                                id="name" placeholder="Enter currency name" required>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
 
-							<div class="row mb-3">
-								<div class="col-md-6">
-									<label for="suffix" class="form-label fw-bold small text-dark">
-										Currency Suffix <span class="text-danger">*</span></label> <input type="text" th:field="*{suffix}"
-										class="form-control" id="suffix"
-										placeholder="Enter currency suffix" required="required">
-									<div class="form-text text-danger small"
-										th:if="${#fields.hasErrors('suffix')}" th:errors="*{suffix}"></div>
-								</div>
+                            <div class="col-md-6">
+                                <label for="code" class="form-label fw-bold small text-dark">
+                                    Currency Code <span class="text-danger">*</span> </label> <input type="text" th:field="*{code}"
+                                                                                                    class="form-control" id="code"
+                                                                                                    placeholder="Enter currency code" required="required">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                            </div>
+                        </div>
 
-								<div class="col-md-6">
-									<label for="rate" class="form-label fw-bold small text-dark">
-										Currency Rate </label> <input type="number" min="0" step="any"
-										th:field="*{rate}" class="form-control" id="rate"
-										placeholder="Enter currency suffix">
-									<div class="form-text text-danger small"
-										th:if="${#fields.hasErrors('rate')}" th:errors="*{rate}"></div>
-								</div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="suffix" class="form-label fw-bold small text-dark">
+                                    Currency Suffix <span class="text-danger">*</span></label> <input type="text" th:field="*{suffix}"
+                                                                                                    class="form-control" id="suffix"
+                                                                                                    placeholder="Enter currency suffix" required="required">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('suffix')}" th:errors="*{suffix}"></div>
+                            </div>
 
-							</div>
+                            <div class="col-md-6">
+                                <label for="rate" class="form-label fw-bold small text-dark">
+                                    Currency Rate </label> <input type="number" min="0" step="any"
+                                                                  th:field="*{rate}" class="form-control" id="rate"
+                                                                  placeholder="Enter currency suffix">
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('rate')}" th:errors="*{rate}"></div>
+                            </div>
 
-							<div class="row mb-3">
-								<!-- Status -->
-								<div class="col-md-6">
-									<label for="status" class="form-label fw-bold small text-dark">
-										Status <span class="text-danger">*</span>
-									</label> <select th:field="*{status}" class="form-select" id="status"
-										required>
-										<option value="">Select Status</option>
-										<option th:each="status : ${statusList}"
-											th:value="${status.code}" th:text="${status.desc}">
-										</option>
-									</select>
-									<div class="form-text text-danger small"
-										th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
-								</div>
+                        </div>
 
-								<div class="col-md-6">
-									<label></label>
-									<div class="d-flex justify-center pt-3">
-										<input type="checkbox" id="defaultCurrencyStatus" class="me-1"
-											th:field="*{defaultCurrencyStatus}" /> <label
-											for="defaultCurrencyStatus">Default Currency</label>
-									</div>
-								</div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="status" class="form-label fw-bold small text-dark">
+                                    Status <span class="text-danger">*</span>
+                                </label> <select th:field="*{status}" class="form-select" id="status"
+                                                required>
+                                <option value="">Select Status</option>
+                                <option th:each="status : ${statusList}"
+                                        th:value="${status.code}" th:text="${status.desc}">
+                                </option>
+                            </select>
+                                <div class="form-text text-danger small"
+                                     th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                            </div>
 
-							</div>
+                            <div class="col-md-6">
+                                <label></label>
+                                <div class="d-flex justify-center pt-3">
+                                    <input type="checkbox" id="defaultCurrencyStatus" class="me-1"
+                                           th:field="*{defaultCurrencyStatus}" /> <label
+                                        for="defaultCurrencyStatus">Default Currency</label>
+                                </div>
+                            </div>
 
-							<div class="row mt-4">
-								<div class="col-12 d-flex justify-content-end gap-2">
-									<a th:if="${dto.id != null}" th:href="@{/currency-setup}"
-										class="btn btn-outline-secondary"> <i
-										class="fas fa-arrow-left me-1"></i> Cancel
-									</a>
+                        </div>
 
-									<button type="button" class="btn btn-outline-secondary"
-										onclick="clearForm()">
-										<i class="fas fa-redo me-1"></i> Clear
-									</button>
-									<button type="submit" class="btn btn-primary">
-										<i class="fas fa-save me-1"></i> <span
-											th:text="${dto.id != null} ? 'Update Currency' : 'Create Currency'"></span>
-									</button>
-								</div>
-							</div>
-						</form>
-					</div>
-				</div>
-			</div>
-		</div>
+                        <div class="row mt-4">
+                            <div class="col-12 d-flex justify-content-end gap-2">
+                                <a th:if="${dto.id != null}" th:href="@{/currency-setup}"
+                                   class="btn btn-outline-secondary"> <i
+                                        class="fas fa-arrow-left me-1"></i> Cancel
+                                </a>
 
-		<!-- Currency List -->
-		<div class="row mt-4">
-			<div class="col-lg-12">
-				<div class="card">
-					<div class="card-header bg-white py-3">
-						<h6 class="card-title mb-0">
-							<i class="fas fa-list me-2 text-primary"></i>Existing Currencies
-						</h6>
-					</div>
-					<div class="card-body">
-						<div class="table-responsive">
-							<table class="table table-bordered align-middle">
-								<thead class="table-light">
-									<tr>
-										<th>#</th>
-										<th>Currency Name</th>
-										<th>Currency Code</th>
-										<th>Currency Suffix</th>
-										<th>Default</th>
-										<th>Rate</th>
-										<th>Status</th>
-										<th>Created Time</th>
-										<th>Actions</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr th:each="currency, iter : ${currencyList}">
-										<td th:text="${iter.index + 1}"></td>
-										<td th:text="${currency.name}"></td>
-										<td th:text="${currency.code}"></td>
-										<td th:text="${currency.suffix}"></td>
-										<td><span
-											th:class="${currency.defaultCurrencyStatus} ? 'badge bg-success' : 'badge bg-secondary'"
-											th:text="${currency.defaultCurrencyStatusDesc}"></span></td>
-										<td th:text="${currency.rateDesc}"></td>
-										<td><span
-											th:class="${currency.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
-											th:text="${currency.statusDesc}"></span></td>
-										<td th:text="${currency.createdTime}"></td>
-										<td>
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="clearForm()">
+                                    <i class="fas fa-redo me-1"></i> Clear
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i> <span
+                                        th:text="${dto.id != null} ? 'Update Currency' : 'Create Currency'"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
-											<div class="btn-group btn-group-sm">
-												<a th:href="@{/currency-setup(id=${currency.id})}"
-													class="btn btn-sm btn-outline-primary"> <i
-													class="fas fa-edit"></i>
-												</a>
-												<button class="btn btn-sm btn-outline-danger"
-													th:data-id="${currency.id}" th:data-name="${currency.name}"
-													onclick="deleteCurrency(this)">
-													<i class="fas fa-trash"></i>
-												</button>
-											</div>
-										</td>
-									</tr>
-									<tr th:if="${#lists.isEmpty(currencyList)}">
-										<td colspan="7" class="text-center text-muted">No
-											currency found</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+    <div class="row mt-4">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-list me-2 text-primary"></i>Existing Currencies
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Currency Name</th>
+                                <th>Currency Code</th>
+                                <th>Currency Suffix</th>
+                                <th>Default</th>
+                                <th>Rate</th>
+                                <th>Status</th>
+                                <th>Created Time</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="currency, iter : ${currencyList}">
+                                <td th:text="${iter.index + 1}"></td>
+                                <td th:text="${currency.name}"></td>
+                                <td th:text="${currency.code}"></td>
+                                <td th:text="${currency.suffix}"></td>
+                                <td><span
+                                        th:class="${currency.defaultCurrencyStatus} ? 'badge bg-success' : 'badge bg-secondary'"
+                                        th:text="${currency.defaultCurrencyStatusDesc}"></span></td>
+                                <td th:text="${currency.rateDesc}"></td>
+                                <td><span
+                                        th:class="${currency.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+                                        th:text="${currency.statusDesc}"></span></td>
+                                <td th:text="${currency.createdTime}"></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:if="${@menuSecurity.checkMenuEdit('MASTER_CURRENCY')}"
+                                           th:href="@{/currency-setup(id=${currency.id})}"
+                                           class="btn btn-sm btn-outline-primary"> <i
+                                                class="fas fa-edit"></i>
+                                        </a>
+                                        <button th:if="${@menuSecurity.checkMenuDelete('MASTER_CURRENCY')}"
+                                                class="btn btn-sm btn-outline-danger"
+                                                th:data-id="${currency.id}" th:data-name="${currency.name}"
+                                                onclick="deleteCurrency(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(currencyList)}">
+                                <td colspan="9" class="text-center text-muted">No currency found</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-	</div>
+</div>
 
-	<div layout:fragment="modals">
-		<div class="modal fade" id="deleteCurrencyModal" tabindex="-1"
-			aria-labelledby="deleteItemModalLabel" aria-hidden="true">
-			<div class="modal-dialog modal-dialog-centered">
-				<div class="modal-content">
-					<form th:action="@{/currency/delete}" id="deleteModalForm"
-						method="post">
-						<div class="modal-header">
-							<h5 class="modal-title" id="deleteItemModalLabel">
-								<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
-								Delete
-							</h5>
-							<button type="button" class="btn-close" data-bs-dismiss="modal"
-								aria-label="Close"></button>
-						</div>
-						<div class="modal-body">
-							<p>
-								Are you sure you want to delete this currency <strong
-									id="deleteCurrencyName"></strong>?
-							</p>
-							<p class="text-muted small">This action cannot be undone.</p>
-						</div>
-						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary"
-								data-bs-dismiss="modal">
-								<i class="fas fa-times me-1"></i> Cancel
-							</button>
-							<button id="confirmDeleteBtn" type="submit"
-								class="btn btn-danger">
-								<i class="fas fa-trash me-1"></i> Delete
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
+<div layout:fragment="modals">
+    <div class="modal fade" id="deleteCurrencyModal" tabindex="-1"
+         aria-labelledby="deleteItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/currency/delete}" id="deleteModalForm"
+                      method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteItemModalLabel">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
+                            Delete
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            Are you sure you want to delete this currency <strong
+                                id="deleteCurrencyName"></strong>?
+                        </p>
+                        <p class="text-muted small">This action cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </button>
+                        <button id="confirmDeleteBtn" type="submit"
+                                class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
-	<div layout:fragment="scripts">
-		<script>
-			function clearForm() {
-				$('#currencyForm')[0].reset();
-				$('input, select, textarea').removeClass('is-invalid');
-				$('.image-preview').remove();
-				showToast('Form cleared', 'info');
-			}
-			function deleteCurrency(button) {
-				var id = button.getAttribute('data-id');
-			    var name = button.getAttribute('data-name');
-				
-				$("#deleteModalForm").attr("action",
-						CONTEXT_PATH + 'currency/delete?id=' + id);
-				$("#deleteCurrencyName").text(name);
-				$('#deleteCurrencyModal').modal('show');
-			}
-		</script>
-	</div>
+<div layout:fragment="scripts">
+    <script th:inline="javascript">
+        window.CONTEXT_PATH = /*[[@{/}]]*/ '';
+    </script>
+    <script>
+        function clearForm() {
+            $('#currencyForm')[0].reset();
+            $('input, select, textarea').removeClass('is-invalid');
+            $('.image-preview').remove();
+            showToast('Form cleared', 'info');
+        }
+        function deleteCurrency(button) {
+            var id = button.getAttribute('data-id');
+            var name = button.getAttribute('data-name');
+
+            $("#deleteModalForm").attr("action",
+                CONTEXT_PATH + 'currency/delete?id=' + id);
+            $("#deleteCurrencyName").text(name);
+            $('#deleteCurrencyModal').modal('show');
+        }
+    </script>
+</div>
 </body>
 </html>

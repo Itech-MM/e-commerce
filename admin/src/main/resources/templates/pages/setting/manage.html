@@ -34,125 +34,136 @@
     </th:block>
 </head>
 <body>
-<div layout:fragment="content">
-    <div class="container py-5">
-        <div class="d-flex align-items-center justify-content-between mb-4">
-            <div>
-                <h4 class="mb-0"><i class="fas fa-sliders-h text-primary me-2"></i>System Settings</h4>
-                <p class="text-muted mb-0">Manage application configuration values</p>
+<div layout:fragment="content"
+     th:with="canEdit=${@menuSecurity.checkMenuEdit('SETTINGS')}, 
+               canView=${@menuSecurity.checkMenuView('SETTINGS')},
+               canDelete=${@menuSecurity.checkMenuDelete('SETTINGS')}">
+
+    <input type="hidden" id="canEdit" th:value="${canEdit}">
+    <input type="hidden" id="canDelete" th:value="${canDelete}">
+
+    <th:block th:if="${canEdit or canView}">
+        <div class="container py-5">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h4 class="mb-0"><i class="fas fa-sliders-h text-primary me-2"></i>System Settings</h4>
+                    <p class="text-muted mb-0">Manage application configuration values</p>
+                </div>
+                <button th:if="${canEdit}" type="button" class="btn btn-primary px-4" id="saveSettingsBtn">
+                    <i class="fas fa-save me-1"></i> Save Changes
+                </button>
             </div>
-            <button type="button" class="btn btn-primary px-4" id="saveSettingsBtn">
-                <i class="fas fa-save me-1"></i> Save Changes
-            </button>
-        </div>
 
-        <div id="settingForm">
-            <div class="card setting-card shadow-sm mb-3"
-                 th:each="setting, iStat : ${dto.settings}">
-                <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div id="settingForm">
+                <div class="card setting-card shadow-sm mb-3"
+                     th:each="setting, iStat : ${dto.settings}">
+                    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
 
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="setting-icon">
-                            <i class="" th:classappend="${setting.icon}"></i>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="setting-icon">
+                                <i class="" th:classappend="${setting.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="setting-code">
+                                    <span th:text="${setting.code}">CODE</span>
+                                    <span class="badge bg-secondary-subtle text-secondary badge-readonly ms-1"
+                                          th:if="${setting.editableStatus == 0}">
+                                        <i class="fas fa-lock fa-xs"></i> read-only
+                                    </span>
+                                </div>
+                                <div class="setting-desc" th:text="${setting.description}">description</div>
+                                <div class="setting-updated" th:if="${setting.updatedByName != null}">
+                                    <i class="fas fa-user-clock me-1"></i>Updated by
+                                    <span th:text="${setting.updatedByName}">name</span>
+                                    <span th:if="${setting.updatedTime != null}" th:text="'· ' + ${setting.updatedTime}"> · date</span>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="setting-code">
-                                <span th:text="${setting.code}">CODE</span>
-                                <span class="badge bg-secondary-subtle text-secondary badge-readonly ms-1"
-                                      th:if="${setting.editableStatus == 0}">
-                                    <i class="fas fa-lock fa-xs"></i> read-only
+
+                        <div class="input-wrap">
+                            <div class="input-group" th:if="${setting.inputType == 1}">
+                                <span class="input-group-text bg-white"><i class="fas fa-i-cursor text-muted"></i></span>
+                                <input type="text"
+                                       class="form-control setting-value"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}"
+                                       placeholder="Enter value" />
+                            </div>
+
+                            <div class="input-group" th:if="${setting.inputType == 2}">
+                                <span class="input-group-text bg-white"><i class="fas fa-hashtag text-muted"></i></span>
+                                <input type="number"
+                                       class="form-control setting-value"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}" />
+                            </div>
+
+                            <div class="form-check form-switch d-flex justify-content-end" th:if="${setting.inputType == 3}">
+                                <input class="form-check-input toggle-input" type="checkbox" role="switch"
+                                       th:id="${'toggle_' + iStat.index}"
+                                       th:checked="${setting.value == '1'}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}"
+                                       th:attr="onchange=|document.getElementById('hidden_${iStat.index}').value = this.checked ? '1' : '0';|" />
+                                <input type="hidden"
+                                       class="setting-value"
+                                       th:id="${'hidden_' + iStat.index}"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}" />
+                            </div>
+
+                            <div class="input-group" th:if="${setting.inputType == 4}">
+                                <span class="input-group-text bg-white"><i class="fas fa-calendar-alt text-muted"></i></span>
+                                <input type="date"
+                                       class="form-control setting-value"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}" />
+                            </div>
+
+                            <div class="input-group" th:if="${setting.inputType == 5}">
+                                <span class="input-group-text bg-white"><i class="fas fa-lock text-muted"></i></span>
+                                <input type="password"
+                                       class="form-control pw-input setting-value"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}" />
+                                <span class="input-group-text bg-white toggle-password">
+                                    <i class="fas fa-eye"></i>
                                 </span>
                             </div>
-                            <div class="setting-desc" th:text="${setting.description}">description</div>
-                            <div class="setting-updated" th:if="${setting.updatedByName != null}">
-                                <i class="fas fa-user-clock me-1"></i>Updated by
-                                <span th:text="${setting.updatedByName}">name</span>
-                                <span th:if="${setting.updatedTime != null}" th:text="'· ' + ${setting.updatedTime}"> · date</span>
+
+                            <div class="input-group"
+                                 th:unless="${setting.inputType != null and setting.inputType >= 1 and setting.inputType <= 5}">
+                                <input type="text"
+                                       class="form-control setting-value"
+                                       th:value="${setting.value}"
+                                       th:data-id="${setting.id}"
+                                       th:data-original="${setting.value}"
+                                       th:disabled="${setting.editableStatus == 0 || !canEdit}" />
                             </div>
                         </div>
-                    </div>
-
-                    <div class="input-wrap">
-
-                        <!-- Text Input -->
-                        <div class="input-group" th:if="${setting.inputType == 1}">
-                            <span class="input-group-text bg-white"><i class="fas fa-i-cursor text-muted"></i></span>
-                            <input type="text"
-                                   class="form-control setting-value"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}"
-                                   th:disabled="${setting.editableStatus == 0}"
-                                   placeholder="Enter value" />
-                        </div>
-
-                        <!-- Number Input -->
-                        <div class="input-group" th:if="${setting.inputType == 2}">
-                            <span class="input-group-text bg-white"><i class="fas fa-hashtag text-muted"></i></span>
-                            <input type="number"
-                                   class="form-control setting-value"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}"
-                                   th:disabled="${setting.editableStatus == 0}" />
-                        </div>
-
-                        <!-- Toggle Switch -->
-                        <div class="form-check form-switch d-flex justify-content-end" th:if="${setting.inputType == 3}">
-                            <input class="form-check-input toggle-input" type="checkbox" role="switch"
-                                   th:id="${'toggle_' + iStat.index}"
-                                   th:checked="${setting.value == '1'}"
-                                   th:disabled="${setting.editableStatus == 0}"
-                                   th:attr="onchange=|document.getElementById('hidden_${iStat.index}').value = this.checked ? '1' : '0';|" />
-                            <input type="hidden"
-                                   class="setting-value"
-                                   th:id="${'hidden_' + iStat.index}"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}" />
-                        </div>
-
-                        <!-- Date Input -->
-                        <div class="input-group" th:if="${setting.inputType == 4}">
-                            <span class="input-group-text bg-white"><i class="fas fa-calendar-alt text-muted"></i></span>
-                            <input type="date"
-                                   class="form-control setting-value"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}"
-                                   th:disabled="${setting.editableStatus == 0}" />
-                        </div>
-
-                        <!-- Password Input -->
-                        <div class="input-group" th:if="${setting.inputType == 5}">
-                            <span class="input-group-text bg-white"><i class="fas fa-lock text-muted"></i></span>
-                            <input type="password"
-                                   class="form-control pw-input setting-value"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}"
-                                   th:disabled="${setting.editableStatus == 0}" />
-                            <span class="input-group-text bg-white toggle-password">
-                                <i class="fas fa-eye"></i>
-                            </span>
-                        </div>
-
-                        <!-- Fallback Default Input -->
-                        <div class="input-group"
-                             th:unless="${setting.inputType != null and setting.inputType >= 1 and setting.inputType <= 5}">
-                            <input type="text"
-                                   class="form-control setting-value"
-                                   th:value="${setting.value}"
-                                   th:data-id="${setting.id}"
-                                   th:data-original="${setting.value}"
-                                   th:disabled="${setting.editableStatus == 0}" />
-                        </div>
-
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </th:block>
+
+    <th:block th:unless="${canEdit or canView}">
+        <div class="container-fluid py-4">
+            <div class="text-center py-5">
+                <i class="fas fa-lock display-1 text-muted mb-3"></i>
+                <p class="text-muted">You do not have permission to view or manage system settings.</p>
+            </div>
+        </div>
+    </th:block>
+
 </div>
 
 <th:block layout:fragment="scripts">
@@ -161,7 +172,6 @@
         $(document).ready(function() {
             const batchUpdateUrl = /*[[@{/settings/batch-update}]]*/ '/settings/batch-update';
 
-            // Toggle Password Visibility
             document.querySelectorAll('.toggle-password').forEach(function (el) {
                 el.addEventListener('click', function () {
                     const input = el.closest('.input-group').querySelector('.pw-input');
@@ -176,7 +186,6 @@
                 });
             });
 
-            // Save Settings AJAX Logic
             $('#saveSettingsBtn').on('click', function() {
                 let settingsToUpdate = [];
                 let hasChanges = false;

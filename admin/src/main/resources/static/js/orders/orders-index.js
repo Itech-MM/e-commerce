@@ -1,9 +1,7 @@
-$(document).ready(function() {
-   /* $('.datepicker').flatpickr({
-        dateFormat: "Y-m-d",
-        allowInput: true
-    });*/
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
 
+$(document).ready(function() {
     $('#customerSelect').select2({
         ajax: {
             url: CONTEXT_PATH + 'customers/search',

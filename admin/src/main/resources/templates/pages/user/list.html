@@ -7,6 +7,15 @@
 </head>
 <body>
     <div layout:fragment="content">
+
+        <!-- Menu authorization hidden inputs -->
+        <th:block
+            th:with="canEdit=${@menuSecurity.checkMenuEdit('USER_LIST')}, 
+                      canDelete=${@menuSecurity.checkMenuDelete('USER_LIST')}">
+            <input type="hidden" id="canEdit" th:value="${canEdit}">
+            <input type="hidden" id="canDelete" th:value="${canDelete}">
+        </th:block>
+
         <!-- Page Header -->
         <div class="page-header">
             <h1 class="h3 mb-0 text-gray-800">User Management</h1>
@@ -46,7 +55,8 @@
                                 <button type="button" id="resetBtn" class="btn btn-outline-secondary">
                                     <i class="fas fa-redo me-1"></i> Reset
                                 </button>
-                                <a th:href="@{/user-setup}" class="btn btn-success ms-auto">
+                                <a th:if="${@menuSecurity.checkMenuEdit('USER_LIST')}"
+                                   th:href="@{/user-setup}" class="btn btn-success ms-auto">
                                     <i class="fas fa-plus me-1"></i> Add New User
                                 </a>
                             </div>
@@ -102,10 +112,12 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" th:onclick="|editUser(${user.id})|">
+                                        <button th:if="${@menuSecurity.checkMenuEdit('USER_LIST')}"
+                                                class="btn btn-outline-primary" th:onclick="|editUser(${user.id})|">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <button class="btn btn-outline-danger" th:onclick="|deleteUser(${user.id})|">
+                                        <button th:if="${@menuSecurity.checkMenuDelete('USER_LIST')}"
+                                                class="btn btn-outline-danger" th:onclick="|deleteUser(${user.id})|">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
@@ -176,6 +188,10 @@
         <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
         
         <script>
+            // Read permissions from hidden inputs
+            let canEdit = $('#canEdit').val() === 'true';
+            let canDelete = $('#canDelete').val() === 'true';
+
             let currentPage = [[${userList.pageNo}]] || 0;
             let totalPages = [[${userList.totalPage}]] || 1;
             const pageSize = [[${userList.limit}]] || 10;
@@ -288,6 +304,17 @@
                             `<span class="badge bg-primary">${user.role.name}</span>` : 
                             '<span class="text-muted">-</span>';
 
+                        let actionButtons = '';
+                        if (canEdit) {
+                            actionButtons += `<button class="btn btn-outline-primary" onclick="editUser(${user.id})"><i class="fas fa-edit"></i></button>`;
+                        }
+                        if (canDelete) {
+                            actionButtons += `<button class="btn btn-outline-danger ms-1" onclick="deleteUser(${user.id}, '${user.name}')"><i class="fas fa-trash"></i></button>`;
+                        }
+                        if (!canEdit && !canDelete) {
+                            actionButtons = '<span class="text-muted">No actions</span>';
+                        }
+
                         const row = `
                             <tr>
                                 <td>${user.name || '-'}</td>
@@ -296,12 +323,7 @@
                                 <td>${statusBadge}</td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <button class="btn btn-outline-primary" onclick="editUser(${user.id})">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-outline-danger" onclick="deleteUser(${user.id}, '${user.name}')">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                                        ${actionButtons}
                                     </div>
                                 </td>
                             </tr>
@@ -311,7 +333,7 @@
                 } else {
                     tbody.append(`
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="5" class="text-center text-muted py-4">
                                 <i class="fas fa-users fa-2x mb-2 d-block"></i>
                                 No users found
                             </td>

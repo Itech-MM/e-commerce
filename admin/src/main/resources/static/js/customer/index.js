@@ -1,6 +1,9 @@
 let isLoading = false;
 let currentRequest = null;
 
+let canEdit = $('#canEdit').val() === 'true';
+let canDelete = $('#canDelete').val() === 'true';
+
 $(document).ready(function() {
 	$('#searchBtn').off('click').on('click', () => searchCustomer(0));
 	$('#resetBtn').off('click').on('click', () => {
@@ -17,7 +20,6 @@ $(document).ready(function() {
 		}
 	});
 
-	// Initial load
 	searchCustomer(0);
 });
 
@@ -74,6 +76,15 @@ function updateTable(customers) {
 			const imageHtml = customer.profileImage ? `<img src="${customer.profileImage}" class="img-thumbnail" style="width:50px;height:50px;object-fit:cover;">` : '<span class="text-muted">No Image</span>';
 			const phonenoHtml = customer.phoneNo != null ? `<span class="fw-bold text-success">${escapeHtml(customer.phoneNo)}</span>` : '<span class="text-muted">-</span>';
 			const dobHtml = customer.dob != null ? `<span class="fw-bold text-success">${escapeHtml(customer.dob)}</span>` : '<span class="text-muted">-</span>';
+
+			let actionButtons = '';
+			if (canEdit) {
+				actionButtons += `<a href="${CONTEXT_PATH}customer?id=${customer.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>`;
+			}
+			if (!canEdit && !canDelete) {
+				actionButtons = '<span class="text-muted">No actions</span>';
+			}
+
 			tbody.append(`
                 <tr>
 					<td>${index + 1}</td>       
@@ -86,14 +97,14 @@ function updateTable(customers) {
                     <td>${escapeHtml(customer.createdTime || '-')}</td>
 					<td>
 					<div class="btn-group btn-group-sm">
-                        <a href="${CONTEXT_PATH}customer?id=${customer.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
+                        ${actionButtons}
                     </div>
                   </td>
                 </tr>
             `);
 		});
 	} else {
-		tbody.append(`<tr><td colspan="14" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No customer found</td></tr>`);
+		tbody.append(`<tr><td colspan="9" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No customer found</td></tr>`);
 	}
 
 	showLoading(false);

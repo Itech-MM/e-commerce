@@ -1,428 +1,417 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layouts/base-layout}">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base-layout}">
 <head>
-<title
-	th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Size Template Setup'">Size
-	Template Setup</title>
+    <title th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Size Template Setup'">Size Template Setup</title>
 </head>
 <body>
-	<div layout:fragment="content">
+<div layout:fragment="content">
 
-		<!-- Header -->
-		<div class="page-header">
-			<h1 class="h3 mb-0 text-gray-800"
-				th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Size Template Setup'"></h1>
-			<p class="text-muted mb-0"
-				th:text="${sizeTemplateDTO.id != null} ? 'Update existing size template information' : 'Create new size templates for your products'"></p>
-		</div>
+    <!-- Menu authorization hidden inputs -->
+    <th:block
+        th:with="canEdit=${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}, 
+                  canDelete=${@menuSecurity.checkMenuDelete('MASTER_SIZE_TEMP')}">
+        <input type="hidden" id="canEdit" th:value="${canEdit}">
+        <input type="hidden" id="canDelete" th:value="${canDelete}">
+    </th:block>
 
-		<!-- Alerts -->
-		<div th:if="${param.error != null}"
-			class="alert alert-danger alert-dismissible fade show" role="alert">
-			<i class="fas fa-exclamation-circle me-2"></i> <span
-				th:text="${param.error}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
+    <!-- Header -->
+    <div class="page-header">
+        <h1 class="h3 mb-0 text-gray-800"
+            th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Size Template Setup'"></h1>
+        <p class="text-muted mb-0"
+           th:text="${sizeTemplateDTO.id != null} ? 'Update existing size template information' : 'Create new size templates for your products'"></p>
+    </div>
 
-		<div th:if="${param.success != null}"
-			class="alert alert-success alert-dismissible fade show" role="alert">
-			<i class="fas fa-check-circle me-2"></i> <span
-				th:text="${param.success}"></span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-		</div>
+    <!-- Alerts -->
+    <div th:if="${param.error != null}"
+         class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${param.error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 
-		<!-- Tabs Navigation - Show 2 tabs only in edit mode -->
-		<div class="row">
-			<div class="col-lg-12">
-				<ul class="nav nav-tabs" id="sizeTemplateTabs" role="tablist">
-					<!-- Always show Templates tab -->
-					<li class="nav-item" role="presentation">
-						<button class="nav-link"
-							th:classappend="${activeTab == 'templates' || activeTab == null} ? 'active'"
-							id="templates-tab" data-bs-toggle="tab"
-							data-bs-target="#templates" type="button" role="tab"
-							aria-controls="templates"
-							th:aria-selected="${activeTab == 'templates' || activeTab == null} ? 'true' : 'false'">
-							<i class="fas fa-ruler-combined me-1"></i> Templates
-						</button>
-					</li>
-					<!-- Show Items tab only in edit mode -->
-					<li class="nav-item" role="presentation"
-						th:if="${sizeTemplateDTO.id != null}">
-						<button class="nav-link"
-							th:classappend="${activeTab == 'items'} ? 'active'"
-							id="items-tab" data-bs-toggle="tab" data-bs-target="#items"
-							type="button" role="tab" aria-controls="items"
-							th:aria-selected="${activeTab == 'items'} ? 'true' : 'false'">
-							<i class="fas fa-list-ol me-1"></i> Items
-						</button>
-					</li>
-				</ul>
-			</div>
-		</div>
+    <div th:if="${param.success != null}"
+         class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${param.success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 
-		<!-- Tab Content -->
-		<div class="row justify-content-start py-2">
-			<div class="col-lg-12">
-				<div class="">
-					<div class="">
-						<div class="tab-content" id="sizeTemplateTabsContent">
+    <!-- Tabs Navigation - Show 2 tabs only in edit mode -->
+    <div class="row">
+        <div class="col-lg-12">
+            <ul class="nav nav-tabs" id="sizeTemplateTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link"
+                            th:classappend="${activeTab == 'templates' || activeTab == null} ? 'active'"
+                            id="templates-tab" data-bs-toggle="tab"
+                            data-bs-target="#templates" type="button" role="tab"
+                            aria-controls="templates"
+                            th:aria-selected="${activeTab == 'templates' || activeTab == null} ? 'true' : 'false'">
+                        <i class="fas fa-ruler-combined me-1"></i> Templates
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation"
+                    th:if="${sizeTemplateDTO.id != null}">
+                    <button class="nav-link"
+                            th:classappend="${activeTab == 'items'} ? 'active'"
+                            id="items-tab" data-bs-toggle="tab" data-bs-target="#items"
+                            type="button" role="tab" aria-controls="items"
+                            th:aria-selected="${activeTab == 'items'} ? 'true' : 'false'">
+                        <i class="fas fa-list-ol me-1"></i> Items
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
 
-							<div class="tab-pane fade"
-								th:classappend="${activeTab == 'templates' || activeTab == null} ? 'show active'"
-								id="templates" role="tabpanel" aria-labelledby="templates-tab">
+    <!-- Tab Content -->
+    <div class="row justify-content-start py-2">
+        <div class="col-lg-12">
+            <div class="">
+                <div class="">
+                    <div class="tab-content" id="sizeTemplateTabsContent">
 
-								<div class="row mb-4">
-									<div class="col-lg-12">
-										<div class="card">
-											<div class="card-header bg-white py-3">
-												<h6 class="card-title mb-0">
-													<i class="fas fa-ruler-combined me-2 text-primary"></i> <span
-														th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Create New Size Template'"></span>
-												</h6>
-											</div>
-											<div class="card-body">
-												<form th:action="@{/size-template}"
-													th:object="${sizeTemplateDTO}" method="post"
-													id="sizeTemplateForm">
-													<input type="hidden" th:field="*{id}"> <input
-														type="hidden" name="activeTab" th:value="'templates'">
+                        <div class="tab-pane fade"
+                             th:classappend="${activeTab == 'templates' || activeTab == null} ? 'show active'"
+                             id="templates" role="tabpanel" aria-labelledby="templates-tab">
 
-													<div class="row mb-3">
-														<!-- Template Name -->
-														<div class="col-md-6">
-															<label for="name"
-																class="form-label fw-bold small text-dark">
-																Template Name <span class="text-danger">*</span>
-															</label> <input type="text" th:field="*{name}"
-																class="form-control" id="name"
-																placeholder="Enter size template name" required>
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-														</div>
+                            <!-- Form visible only with edit permission -->
+                            <div th:if="${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}" class="row mb-4">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-header bg-white py-3">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-ruler-combined me-2 text-primary"></i> <span
+                                                    th:text="${sizeTemplateDTO.id != null} ? 'Update Size Template' : 'Create New Size Template'"></span>
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <form th:action="@{/size-template}"
+                                                  th:object="${sizeTemplateDTO}" method="post"
+                                                  id="sizeTemplateForm">
+                                                <input type="hidden" th:field="*{id}"> <input
+                                                    type="hidden" name="activeTab" th:value="'templates'">
 
-														<!-- Sequence -->
-														<div class="col-md-6">
-															<label for="sequence"
-																class="form-label fw-bold small text-dark">
-																Sequence </label> <input type="number" th:field="*{sequence}"
-																class="form-control" id="sequence"
-																placeholder="Enter display order">
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('sequence')}"
-																th:errors="*{sequence}"></div>
-														</div>
-													</div>
-
-													<div class="row mb-3">
-														<!-- Status -->
-														<div class="col-md-6">
-															<label for="status"
-																class="form-label fw-bold small text-dark">
-																Status <span class="text-danger">*</span>
-															</label> <select th:field="*{status}" class="form-select"
-																id="status" required>
-																<option value="">Select Status</option>
-																<option th:each="status : ${statusList}"
-																	th:value="${status.code}" th:text="${status.desc}"></option>
-															</select>
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('status')}"
-																th:errors="*{status}"></div>
-														</div>
-													</div>
-
-													<div class="row mt-4">
-														<div class="col-12 d-flex justify-content-end gap-2">
-															<a th:if="${sizeTemplateDTO.id != null}"
-																th:href="@{/size-template}"
-																class="btn btn-outline-secondary"> <i
-																class="fas fa-arrow-left me-1"></i> Cancel
-															</a>
-															<button type="button" class="btn btn-outline-secondary"
-																onclick="clearForm()">
-																<i class="fas fa-redo me-1"></i> Clear
-															</button>
-															<button type="submit" class="btn btn-primary">
-																<i class="fas fa-save me-1"></i> <span
-																	th:text="${sizeTemplateDTO.id != null} ? 'Update Template' : 'Create Template'"></span>
-															</button>
-														</div>
-													</div>
-												</form>
-											</div>
-										</div>
-									</div>
-								</div>
-
-								<!-- Template List -->
-								<div class="row">
-									<div class="col-lg-12">
-										<div class="card">
-											<div class="card-header bg-white py-3">
-												<h6 class="card-title mb-0">
-													<i class="fas fa-list me-2 text-primary"></i>Existing Size
-													Templates
-												</h6>
-											</div>
-											<div class="card-body">
-												<div class="table-responsive">
-													<table class="table table-bordered align-middle">
-														<thead class="table-light">
-															<tr>
-																<th>#</th>
-																<th>Template Name</th>
-																<th>Sequence</th>
-																<th>Status</th>
-																<th>Created Time</th>
-																<th>Actions</th>
-															</tr>
-														</thead>
-														<tbody>
-															<tr th:each="template, iter : ${sizeTemplateList}">
-																<td th:text="${iter.index + 1}"></td>
-																<td th:text="${template.name}"></td>
-																<td th:text="${template.sequence}"></td>
-																<td><span
-																	th:class="${template.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
-																	th:text="${template.statusDesc}"></span></td>
-																<td th:text="${template.createdTime}"></td>
-																<td><a
-																	th:href="@{/size-template(id=${template.id}, activeTab='templates')}"
-																	class="btn btn-sm btn-outline-primary me-1"> <i
-																		class="fas fa-edit"></i> Edit
-																</a> <a th:if="${sizeTemplateDTO.id != null}"
-																	th:href="@{/size-template(id=${template.id}, activeTab='items')}"
-																	class="btn btn-sm btn-outline-info"> <i
-																		class="fas fa-list-ol"></i> Items
-																</a></td>
-															</tr>
-															<tr th:if="${#lists.isEmpty(sizeTemplateList)}">
-																<td colspan="6" class="text-center text-muted">No
-																	size templates found</td>
-															</tr>
-														</tbody>
-													</table>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-
-							<div th:if="${sizeTemplateDTO.id != null}" class="tab-pane fade"
-								th:classappend="${activeTab == 'items'} ? 'show active'"
-								id="items" role="tabpanel" aria-labelledby="items-tab">
-
-								<!-- Current Template Info -->
-								<div class="alert alert-info mb-2">
-									<i class="fas fa-info-circle me-2"></i> Managing items for
-									template: <strong th:text="${sizeTemplateDTO.name}"></strong>
-								</div>
-
-								<!-- Add/Edit Item Form -->
-								<div class="row mb-4">
-									<div class="col-lg-12">
-										<div class="card">
-											<div class="card-header bg-white py-3">
-												<h6 class="card-title mb-0">
-													<i class="fas fa-plus me-2 text-primary"></i> <span
-														th:text="${sizeTemplateItemDTO.id != null} ? 'Update Item' : 'Add New Item'"></span>
-												</h6>
-											</div>
-											<div class="card-body">
-												<form th:action="@{/size-template/item}"
-													th:object="${sizeTemplateItemDTO}" method="post">
-													<input type="hidden" th:field="*{id}"> <input
-														type="hidden" th:field="*{templateId}">
-
-													<div class="row">
-														<div class="col-md-4">
-															<label for="itemName"
-																class="form-label fw-bold small text-dark"> Item
-																Name <span class="text-danger">*</span>
-															</label> <input type="text" th:field="*{name}"
-																class="form-control" id="itemName"
-																placeholder="Enter item name" required>
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-														</div>
-
-														<!-- <div class="col-md-3">
-                                                        <label for="itemValue" class="form-label fw-bold small text-dark">
-                                                            Value
-                                                        </label>
-                                                        <input type="text" th:field="*{value}" class="form-control"
-                                                               id="itemValue" placeholder="Enter value">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="name"
+                                                               class="form-label fw-bold small text-dark">
+                                                            Template Name <span class="text-danger">*</span>
+                                                        </label> <input type="text" th:field="*{name}"
+                                                                        class="form-control" id="name"
+                                                                        placeholder="Enter size template name" required>
                                                         <div class="form-text text-danger small"
-                                                             th:if="${#fields.hasErrors('value')}" th:errors="*{value}"></div>
-                                                    </div> -->
+                                                             th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                                    </div>
 
-														<div class="col-md-3">
-															<label for="itemSequence"
-																class="form-label fw-bold small text-dark">
-																Sequence </label> <input type="number" th:field="*{sequence}"
-																class="form-control" id="itemSequence"
-																placeholder="Enter sequence">
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('sequence')}"
-																th:errors="*{sequence}"></div>
-														</div>
+                                                    <div class="col-md-6">
+                                                        <label for="sequence"
+                                                               class="form-label fw-bold small text-dark">
+                                                            Sequence </label> <input type="number" th:field="*{sequence}"
+                                                                                    class="form-control" id="sequence"
+                                                                                    placeholder="Enter display order">
+                                                        <div class="form-text text-danger small"
+                                                             th:if="${#fields.hasErrors('sequence')}"
+                                                             th:errors="*{sequence}"></div>
+                                                    </div>
+                                                </div>
 
-														<div class="col-md-3">
-															<label for="status"
-																class="form-label fw-bold small text-dark">
-																Status <span class="text-danger">*</span>
-															</label> <select th:field="*{status}" class="form-select"
-																id="status" required>
-																<option value="">Select Status</option>
-																<option th:each="status : ${statusList}"
-																	th:value="${status.code}" th:text="${status.desc}"></option>
-															</select>
-															<div class="form-text text-danger small"
-																th:if="${#fields.hasErrors('status')}"
-																th:errors="*{status}"></div>
-														</div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="status"
+                                                               class="form-label fw-bold small text-dark">
+                                                            Status <span class="text-danger">*</span>
+                                                        </label> <select th:field="*{status}" class="form-select"
+                                                                         id="status" required>
+                                                        <option value="">Select Status</option>
+                                                        <option th:each="status : ${statusList}"
+                                                                th:value="${status.code}" th:text="${status.desc}"></option>
+                                                    </select>
+                                                        <div class="form-text text-danger small"
+                                                             th:if="${#fields.hasErrors('status')}"
+                                                             th:errors="*{status}"></div>
+                                                    </div>
+                                                </div>
 
-														<div class="col-md-2">
-															<label class="form-label fw-bold small text-dark">&nbsp;</label>
-															<div class="d-grid">
-																<button type="submit" class="btn btn-primary">
-																	<i class="fas fa-save me-1"></i> <span
-																		th:text="${sizeTemplateItemDTO.id != null} ? 'Update' : 'Add'"></span>
-																</button>
-															</div>
-														</div>
-													</div>
-												</form>
-											</div>
-										</div>
-									</div>
-								</div>
+                                                <div class="row mt-4">
+                                                    <div class="col-12 d-flex justify-content-end gap-2">
+                                                        <a th:if="${sizeTemplateDTO.id != null}"
+                                                           th:href="@{/size-template}"
+                                                           class="btn btn-outline-secondary"> <i
+                                                                class="fas fa-arrow-left me-1"></i> Cancel
+                                                        </a>
+                                                        <button type="button" class="btn btn-outline-secondary"
+                                                                onclick="clearForm()">
+                                                            <i class="fas fa-redo me-1"></i> Clear
+                                                        </button>
+                                                        <button type="submit" class="btn btn-primary">
+                                                            <i class="fas fa-save me-1"></i> <span
+                                                                th:text="${sizeTemplateDTO.id != null} ? 'Update Template' : 'Create Template'"></span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-								<!-- Items List -->
-								<div class="row">
-									<div class="col-lg-12">
-										<div class="card">
-											<div class="card-header bg-white py-3">
-												<h6 class="card-title mb-0">
-													<i class="fas fa-list me-2 text-primary"></i>Existing Items
-													for this Template
-												</h6>
-											</div>
-											<div class="card-body">
-												<div class="table-responsive">
-													<table class="table table-bordered align-middle">
-														<thead class="table-light">
-															<tr>
-																<th>#</th>
-																<th>Item Name</th>
-																<th>Sequence</th>
-																<th>Status</th>
-																<th>Actions</th>
-															</tr>
-														</thead>
-														<tbody>
-															<tr th:each="item, iter : ${sizeTemplateItems}">
-																<td th:text="${iter.index + 1}"></td>
-																<td th:text="${item.name}"></td>
-																<td th:text="${item.sequence}"></td>
-																<td><span
-																	th:class="${item.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
-																	th:text="${item.status == 1} ? 'Active' : 'Inactive'"></span>
-																</td>
-																<td><a
-																	th:href="@{/size-template(id=${sizeTemplateDTO.id}, itemId=${item.id}, activeTab='items')}"
-																	class="btn btn-sm btn-outline-primary me-1"> <i
-																		class="fas fa-edit"></i> Edit
-																</a>
-																	<button type="button"
-																		class="btn btn-sm btn-outline-danger"
-																		th:data-item-id="${item.id}"
-																		th:data-template-id="${sizeTemplateDTO.id}"
-																		onclick="showDeleteModal(this)">
-																		<i class="fas fa-trash"></i> Delete
-																	</button></td>
-															</tr>
-															<tr th:if="${#lists.isEmpty(sizeTemplateItems)}">
-																<td colspan="6" class="text-center text-muted">No
-																	items found for this template</td>
-															</tr>
-														</tbody>
-													</table>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
+                            <!-- Template List -->
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-header bg-white py-3">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-list me-2 text-primary"></i>Existing Size Templates
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered align-middle">
+                                                    <thead class="table-light">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Template Name</th>
+                                                        <th>Sequence</th>
+                                                        <th>Status</th>
+                                                        <th>Created Time</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr th:each="template, iter : ${sizeTemplateList}">
+                                                        <td th:text="${iter.index + 1}"></td>
+                                                        <td th:text="${template.name}"></td>
+                                                        <td th:text="${template.sequence}"></td>
+                                                        <td><span
+                                                                th:class="${template.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+                                                                th:text="${template.statusDesc}"></span></td>
+                                                        <td th:text="${template.createdTime}"></td>
+                                                        <td>
+                                                            <a th:if="${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}"
+                                                               th:href="@{/size-template(id=${template.id}, activeTab='templates')}"
+                                                               class="btn btn-sm btn-outline-primary me-1"> <i
+                                                                    class="fas fa-edit"></i> Edit
+                                                            </a>
+                                                            <a th:if="${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}"
+                                                               th:href="@{/size-template(id=${template.id}, activeTab='items')}"
+                                                               class="btn btn-sm btn-outline-info"> <i
+                                                                    class="fas fa-list-ol"></i> Items
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <tr th:if="${#lists.isEmpty(sizeTemplateList)}">
+                                                        <td colspan="6" class="text-center text-muted">No
+                                                            size templates found</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
+                        <div th:if="${sizeTemplateDTO.id != null}" class="tab-pane fade"
+                             th:classappend="${activeTab == 'items'} ? 'show active'"
+                             id="items" role="tabpanel" aria-labelledby="items-tab">
 
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+                            <!-- Current Template Info -->
+                            <div class="alert alert-info mb-2">
+                                <i class="fas fa-info-circle me-2"></i> Managing items for
+                                template: <strong th:text="${sizeTemplateDTO.name}"></strong>
+                            </div>
 
-	</div>
+                            <!-- Add/Edit Item Form - only visible with edit permission -->
+                            <div th:if="${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}" class="row mb-4">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-header bg-white py-3">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-plus me-2 text-primary"></i> <span
+                                                    th:text="${sizeTemplateItemDTO.id != null} ? 'Update Item' : 'Add New Item'"></span>
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <form th:action="@{/size-template/item}"
+                                                  th:object="${sizeTemplateItemDTO}" method="post">
+                                                <input type="hidden" th:field="*{id}"> <input
+                                                    type="hidden" th:field="*{templateId}">
 
-	<div layout:fragment="modals">
-		<!-- Delete Confirmation Modal -->
-		<div class="modal fade" id="deleteItemModal" tabindex="-1"
-			aria-labelledby="deleteItemModalLabel" aria-hidden="true">
-			<div class="modal-dialog modal-dialog-centered">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="deleteItemModalLabel">
-							<i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm
-							Delete
-						</h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal"
-							aria-label="Close"></button>
-					</div>
-					<div class="modal-body">
-						<p>Are you sure you want to delete this item?</p>
-						<p class="text-muted small">This action cannot be undone.</p>
-					</div>
-					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary"
-							data-bs-dismiss="modal">
-							<i class="fas fa-times me-1"></i> Cancel
-						</button>
-						<a id="confirmDeleteBtn" href="#" class="btn btn-danger"> <i
-							class="fas fa-trash me-1"></i> Delete
-						</a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <label for="itemName"
+                                                               class="form-label fw-bold small text-dark"> Item
+                                                            Name <span class="text-danger">*</span>
+                                                        </label> <input type="text" th:field="*{name}"
+                                                                        class="form-control" id="itemName"
+                                                                        placeholder="Enter item name" required>
+                                                        <div class="form-text text-danger small"
+                                                             th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                                    </div>
 
-	<div layout:fragment="scripts">
-		<script>
-			function clearForm() {
-				$('#sizeTemplateForm')[0].reset();
-				$('input, select').removeClass('is-invalid');
-				showToast('Form cleared', 'info');
-			}
+                                                    <div class="col-md-3">
+                                                        <label for="itemSequence"
+                                                               class="form-label fw-bold small text-dark">
+                                                            Sequence </label> <input type="number" th:field="*{sequence}"
+                                                                                    class="form-control" id="itemSequence"
+                                                                                    placeholder="Enter sequence">
+                                                        <div class="form-text text-danger small"
+                                                             th:if="${#fields.hasErrors('sequence')}"
+                                                             th:errors="*{sequence}"></div>
+                                                    </div>
 
-			function showDeleteModal(button) {
-				const itemId = button.getAttribute('data-item-id');
-				const templateId = button.getAttribute('data-template-id');
+                                                    <div class="col-md-3">
+                                                        <label for="status"
+                                                               class="form-label fw-bold small text-dark">
+                                                            Status <span class="text-danger">*</span>
+                                                        </label> <select th:field="*{status}" class="form-select"
+                                                                         id="status" required>
+                                                        <option value="">Select Status</option>
+                                                        <option th:each="status : ${statusList}"
+                                                                th:value="${status.code}" th:text="${status.desc}"></option>
+                                                    </select>
+                                                        <div class="form-text text-danger small"
+                                                             th:if="${#fields.hasErrors('status')}"
+                                                             th:errors="*{status}"></div>
+                                                    </div>
 
-				// Set the delete URL in the confirm button
-				const deleteUrl = `/size-template/item/delete?id=${itemId}&templateId=${templateId}`;
-				document.getElementById('confirmDeleteBtn').setAttribute(
-						'href', deleteUrl);
+                                                    <div class="col-md-2">
+                                                        <label class="form-label fw-bold small text-dark">&nbsp;</label>
+                                                        <div class="d-grid">
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="fas fa-save me-1"></i> <span
+                                                                    th:text="${sizeTemplateItemDTO.id != null} ? 'Update' : 'Add'"></span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-				// Show the modal
-				const deleteModal = new bootstrap.Modal(document
-						.getElementById('deleteItemModal'));
-				deleteModal.show();
-			}
-		</script>
-	</div>
+                            <!-- Items List -->
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-header bg-white py-3">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-list me-2 text-primary"></i>Existing Items
+                                                for this Template
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered align-middle">
+                                                    <thead class="table-light">
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Item Name</th>
+                                                        <th>Sequence</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr th:each="item, iter : ${sizeTemplateItems}">
+                                                        <td th:text="${iter.index + 1}"></td>
+                                                        <td th:text="${item.name}"></td>
+                                                        <td th:text="${item.sequence}"></td>
+                                                        <td><span
+                                                                th:class="${item.status == 1} ? 'badge bg-success' : 'badge bg-secondary'"
+                                                                th:text="${item.status == 1} ? 'Active' : 'Inactive'"></span>
+                                                        </td>
+                                                        <td>
+                                                            <a th:if="${@menuSecurity.checkMenuEdit('MASTER_SIZE_TEMP')}"
+                                                               th:href="@{/size-template(id=${sizeTemplateDTO.id}, itemId=${item.id}, activeTab='items')}"
+                                                               class="btn btn-sm btn-outline-primary me-1"> <i
+                                                                    class="fas fa-edit"></i> Edit
+                                                            </a>
+                                                            <button th:if="${@menuSecurity.checkMenuDelete('MASTER_SIZE_TEMP')}"
+                                                                    type="button"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    th:data-item-id="${item.id}"
+                                                                    th:data-template-id="${sizeTemplateDTO.id}"
+                                                                    onclick="showDeleteModal(this)">
+                                                                <i class="fas fa-trash"></i> Delete
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr th:if="${#lists.isEmpty(sizeTemplateItems)}">
+                                                        <td colspan="6" class="text-center text-muted">No
+                                                            items found for this template</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div layout:fragment="modals">
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteItemModal" tabindex="-1"
+         aria-labelledby="deleteItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteItemModalLabel">
+                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this item?</p>
+                    <p class="text-muted small">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger"> <i
+                            class="fas fa-trash me-1"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        function clearForm() {
+            $('#sizeTemplateForm')[0].reset();
+            $('input, select').removeClass('is-invalid');
+            showToast('Form cleared', 'info');
+        }
+
+        function showDeleteModal(button) {
+            const itemId = button.getAttribute('data-item-id');
+            const templateId = button.getAttribute('data-template-id');
+
+            const deleteUrl = `/size-template/item/delete?id=${itemId}&templateId=${templateId}`;
+            document.getElementById('confirmDeleteBtn').setAttribute('href', deleteUrl);
+
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteItemModal'));
+            deleteModal.show();
+        }
+    </script>
+</div>
 </body>
 </html>

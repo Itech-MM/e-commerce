@@ -8,12 +8,18 @@
 <body>
 <div layout:fragment="content">
 
+    <th:block
+        th:with="canEdit=${@menuSecurity.checkMenuEdit('ORDERS_SEARCH')}, 
+                  canDelete=${@menuSecurity.checkMenuDelete('ORDERS_SEARCH')}">
+        <input type="hidden" id="canEdit" th:value="${canEdit}">
+        <input type="hidden" id="canDelete" th:value="${canDelete}">
+    </th:block>
+
     <div class="page-header">
         <h1 class="h3 mb-0 text-gray-800">Orders</h1>
         <p class="text-muted mb-0">Search realtime customer orders</p>
     </div>
 
-    <!-- Search Card -->
     <div class="card mb-4">
         <div class="card-header bg-white py-3">
             <h6 class="card-title mb-0">
@@ -23,29 +29,21 @@
         <div class="card-body">
             <form id="searchForm" th:object="${searchDTO}">
                 <div class="row g-3">
-
-                    <!-- Order Code -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Order Code</label>
                         <input type="text" th:field="*{code}" class="form-control"
                                placeholder="Enter order code">
                     </div>
-
-                    <!-- Start Date -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Start Date</label>
                         <input type="date" th:field="*{startDate}" class="form-control datepicker"
                                placeholder="yyyy-mm-dd">
                     </div>
-
-                    <!-- End Date -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">End Date</label>
                         <input type="date" th:field="*{endDate}" class="form-control datepicker"
                                placeholder="yyyy-mm-dd">
                     </div>
-
-                    <!-- Customer (Select2) -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Customer</label>
                         <select id="customerSelect" class="form-select search-select2"
@@ -58,15 +56,11 @@
                         </select>
                         <input type="hidden" th:field="*{customerId}" id="customerIdField">
                     </div>
-
-                    <!-- Item Name -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Item Name / Code</label>
                         <input type="text" th:field="*{itemName}" class="form-control"
                                placeholder="Enter item name or code">
                     </div>
-
-                    <!-- Order Status -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Order Status</label>
                         <select th:field="*{orderStatus}" class="form-select">
@@ -75,8 +69,6 @@
                                     th:value="${status.code}" th:text="${status.desc}"></option>
                         </select>
                     </div>
-
-                    <!-- Payment Status -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Payment Status</label>
                         <select th:field="*{paymentStatus}" class="form-select">
@@ -85,8 +77,6 @@
                                     th:value="${status.code}" th:text="${status.desc}"></option>
                         </select>
                     </div>
-
-                    <!-- Limit -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Orders Per Page</label>
                         <select th:field="*{limit}" class="form-select">
@@ -96,8 +86,6 @@
                             <option value="100">100</option>
                         </select>
                     </div>
-
-                    <!-- Buttons -->
                     <div class="col-12">
                         <div class="d-flex gap-2 mt-3">
                             <button type="button" id="searchBtn" class="btn btn-primary">
@@ -113,7 +101,6 @@
         </div>
     </div>
 
-    <!-- Orders Table -->
     <div class="card">
         <div class="card-header bg-white py-3">
             <h6 class="card-title mb-0">
@@ -162,7 +149,8 @@
 <div layout:fragment="scripts">
     <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>
     <script th:inline="javascript">
-        /* global variables */
+        window.CONTEXT_PATH = /*[[@{/}]]*/ '';
+        window.CURRENCY_CODE = /*[[${currencyCode}]]*/ '';
         let currentPage = 0;
         let totalPages = 1;
         let isLoading = false;

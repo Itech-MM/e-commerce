@@ -16,7 +16,6 @@ $(document).ready(function() {
 		}
 	});
 
-	// Initial load
 	searchCity(0);
 });
 
@@ -71,27 +70,35 @@ function updateTable(cities) {
 
 			const nameHtml = `<div class="fw-bold">${escapeHtml(city.name || '-')}</div>${city.nameMm ? `<small class="text-muted">${escapeHtml(city.nameMm)}</small>` : ''}`;
 
+			let actionButtons = '';
+			if (canEdit) {
+				actionButtons += `<a href="${CONTEXT_PATH}city?id=${city.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>`;
+			}
+			if (canDelete) {
+				actionButtons += `<button class="btn btn-outline-danger ms-1" onclick="deleteCity(${city.id}, '${escapeHtml(city.name)}')"><i class="fas fa-trash"></i></button>`;
+			}
+			if (!canEdit && !canDelete) {
+				actionButtons = '<span class="text-muted">No actions</span>';
+			}
+
 			tbody.append(`
                 <tr>
 					<td>${index + 1}</td>
                     <td>${nameHtml}</td>
                     <td>${escapeHtml(city.code || '-')}</td>
                     <td>${stateBadge}</td>
-                    
                     <td>${statusBadge}</td>
-                  
                     <td>${escapeHtml(city.createdTime || '-')}</td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <a href="${CONTEXT_PATH}city?id=${city.id}" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
-                            <button class="btn btn-outline-danger" onclick="deleteCity(${city.id}, '${escapeHtml(city.name)}')"><i class="fas fa-trash"></i></button>
+                            ${actionButtons}
                         </div>
                     </td>
                 </tr>
             `);
 		});
 	} else {
-		tbody.append(`<tr><td colspan="14" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No cities found</td></tr>`);
+		tbody.append(`<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-cubes fa-2x mb-2 d-block"></i>No cities found</td></tr>`);
 	}
 
 	showLoading(false);
