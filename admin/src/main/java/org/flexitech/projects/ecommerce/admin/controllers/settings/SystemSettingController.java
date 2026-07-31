@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.controllers.settings;
 import java.util.Collections;
 import java.util.List;
 
+import org.flexitech.projects.ecommerce.commons.enums.InputType;
 import org.flexitech.projects.ecommerce.commons.exceptions.SystemSettingNotFoundException;
 import org.flexitech.projects.ecommerce.dto.system_setting.SystemSettingDTO;
 import org.flexitech.projects.ecommerce.dto.system_setting.SystemSettingManageDTO;
@@ -36,7 +37,7 @@ public class SystemSettingController {
 		search.setPageNo(1);
 		search.setLimit(100);
 		dto.setSettings(systemSettingService.searchSystemSetting(search).getResults());
-		
+		model.addAttribute("inputTypeList", InputType.getAll());
 		model.addAttribute("dto", dto);
 		return "pages/setting/manage";
 	}

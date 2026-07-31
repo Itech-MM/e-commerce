@@ -16,6 +16,8 @@ public class SystemSettingDTO extends CommonDTO{
 	private String value;
 	private Integer editableStatus;
 	private Integer sequence;
+	private Integer inputType;
+	private String icon;
 	
 	public SystemSettingDTO(SystemSetting s) {
 		super(s);
@@ -24,5 +26,7 @@ public class SystemSettingDTO extends CommonDTO{
 		this.value = s.getValue();
 		this.editableStatus = s.getEditableStatus();
 		this.sequence = s.getSequence();
+		this.inputType = s.getInputType();
+		this.icon = s.getIcon();
 	}
 }

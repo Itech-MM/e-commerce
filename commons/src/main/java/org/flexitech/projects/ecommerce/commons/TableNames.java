@@ -55,4 +55,8 @@ public class TableNames {
     public static final String PROMOTIONS = "promotions";
     
     public static final String PROMOTION_ITEMS = "promotion_items";
+    
+    public static final String MENU_TBL = "menus";
+    
+    public static final String MENU_ROLE_ACCESS_TBL = "menus_roles_access";
 }

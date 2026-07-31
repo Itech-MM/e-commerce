@@ -1,13 +1,18 @@
 package org.flexitech.projects.ecommerce.services.system_setting;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.InputType;
 import org.flexitech.projects.ecommerce.commons.exceptions.SystemSettingNotFoundException;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.system_setting.SystemSettingDTO;
@@ -95,30 +100,93 @@ public class SystemSettingServiceImpl implements SystemSettingService {
 
 	@Override
 	public List<SystemSettingDTO> batchUpdateSystemSettings(List<SystemSettingDTO> settings)
-			throws SystemSettingNotFoundException {
-		if(!CommonValidators.validList(settings)) return Collections.emptyList();
-		
-		List<SystemSetting> entities = new ArrayList<SystemSetting>();
-		
-		User logged = authenticationService.getLoggedInUser();
-		Date now = new Date();
-		
-		for(SystemSettingDTO setting: settings) {
-			if(CommonValidators.validLong(setting.getId())) {
-				SystemSetting entity = this.systemSettingRepository.findById(setting.getId())
-						.orElseThrow(()-> new SystemSettingNotFoundException("System setting not found!"));
-				if(!entity.getValue().equals(setting.getValue())) {
-					entity.setUpdatedBy(logged);
-					entity.setUpdatedTime(now);
-					entity.setValue(setting.getValue());
-					entities.add(entity);
-				}
-			}
-		}
-		
-		List<SystemSetting> saved = systemSettingRepository.saveAll(entities);
-		
-		return saved.stream().map(SystemSettingDTO::new).toList();
+	        throws SystemSettingNotFoundException {
+
+	    if (!CommonValidators.validList(settings)) return Collections.emptyList();
+
+	    List<SystemSetting> entities = new ArrayList<>();
+	    User logged = authenticationService.getLoggedInUser();
+	    Date now = new Date();
+
+	    for (SystemSettingDTO setting : settings) {
+	        if (!CommonValidators.validLong(setting.getId())) continue;
+
+	        SystemSetting entity = this.systemSettingRepository.findById(setting.getId())
+	                .orElseThrow(() -> new SystemSettingNotFoundException("System setting not found!"));
+
+	        if (entity.getEditableStatus() != null && entity.getEditableStatus() == 0) {
+	            continue;
+	        }
+
+	        String normalizedValue = normalizeValueByInputType(entity.getInputType(), setting.getValue(), entity.getCode());
+
+	        if (InputType.PASSWORD.getCode().equals(entity.getInputType()) && !CommonValidators.validString(normalizedValue)) {
+	            continue;
+	        }
+
+	        if (!Objects.equals(entity.getValue(), normalizedValue)) {
+	            entity.setUpdatedBy(logged);
+	            entity.setUpdatedTime(now);
+	            entity.setValue(normalizedValue);
+	            entities.add(entity);
+	        }
+	    }
+
+	    List<SystemSetting> saved = systemSettingRepository.saveAll(entities);
+
+	    return saved.stream().map(SystemSettingDTO::new).toList();
+	}
+
+	private String normalizeValueByInputType(Integer inputTypeCode, String rawValue, String settingCode) {
+	    if (inputTypeCode == null) {
+	        return rawValue == null ? null : rawValue.trim();
+	    }
+
+	    InputType type = Arrays.stream(InputType.values())
+	            .filter(t -> t.getCode().equals(inputTypeCode))
+	            .findFirst()
+	            .orElse(null);
+
+	    if (type == null) {
+	        return rawValue == null ? null : rawValue.trim();
+	    }
+
+	    switch (type) {
+
+	        case NUMBER: {
+	            if (!CommonValidators.validString(rawValue) || !rawValue.trim().matches("^-?\\d+(\\.\\d+)?$")) {
+	                throw new IllegalArgumentException("Invalid number value for setting: " + settingCode);
+	            }
+	            return rawValue.trim();
+	        }
+
+	        case TOGGLE: {
+	            String v = rawValue == null ? "" : rawValue.trim().toLowerCase();
+	            boolean isTrue = v.equals("true") || v.equals("1") || v.equals("on") || v.equals("yes");
+	            return isTrue ? "1" : "0";
+	        }
+
+	        case DATE: {
+	            if (!CommonValidators.validString(rawValue)) {
+	                throw new IllegalArgumentException("Invalid date value for setting: " + settingCode);
+	            }
+	            try {
+	                LocalDate.parse(rawValue.trim());
+	            } catch (DateTimeParseException e) {
+	                throw new IllegalArgumentException("Invalid date value for setting: " + settingCode);
+	            }
+	            return rawValue.trim();
+	        }
+
+	        case PASSWORD: {
+	            return rawValue == null ? null : rawValue.trim();
+	        }
+
+	        case TEXT:
+	        default: {
+	            return rawValue == null ? null : rawValue.trim();
+	        }
+	    }
 	}
 
 }

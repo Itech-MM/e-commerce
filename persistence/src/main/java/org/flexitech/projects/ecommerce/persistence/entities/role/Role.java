@@ -16,5 +16,6 @@ public class Role extends BasedEntity{
 
 	private String name;
 	private String code;
+	private Integer status = 1;
 	
 }

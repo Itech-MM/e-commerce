@@ -21,5 +21,9 @@ public class SystemSetting extends BasedEntity{
 	private String value;
 	private Integer editableStatus;
 	private Integer sequence;
+	@Column(name = "input_type")
+	private Integer inputType;
+	
+	private String icon;
 	
 }

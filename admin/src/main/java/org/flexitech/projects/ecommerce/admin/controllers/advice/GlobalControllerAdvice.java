@@ -1,10 +1,15 @@
 package org.flexitech.projects.ecommerce.admin.controllers.advice;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.dto.menu.MenuDTO;
 import org.flexitech.projects.ecommerce.dto.notification.AdminNotificationDTO;
 import org.flexitech.projects.ecommerce.dto.shop.ShopDTO;
+import org.flexitech.projects.ecommerce.persistence.entities.user.User;
+import org.flexitech.projects.ecommerce.services.auth.AuthenticationService;
+import org.flexitech.projects.ecommerce.services.menu.MenuService;
 import org.flexitech.projects.ecommerce.services.notification.AdminNotificationService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -17,6 +22,17 @@ import lombok.RequiredArgsConstructor;
 public class GlobalControllerAdvice {
 	private final ShopService shopService;
 	private final AdminNotificationService adminNotificationService;
+	private final MenuService menuService;
+	private final AuthenticationService authenticationService;
+	
+	@ModelAttribute("menus")
+    public List<MenuDTO> addMenusToModel() {
+        User user = authenticationService.getLoggedInUser();
+        if (user != null) {
+            return menuService.getMenuTreeForUser(user.getId());
+        }
+        return Collections.emptyList();
+    }
 	
 	@ModelAttribute("shop")
     public ShopDTO getCurrentShop() {

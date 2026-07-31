@@ -9,4 +9,5 @@ public interface RoleService {
 	RoleDTO getRoleById(Long id) throws Exception;
 	List<RoleDTO> getAllRoles() throws Exception;
 	boolean deleteRole(Long id) throws Exception;
+	List<RoleDTO> findAllActiveRoles();
 }

@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.role.RoleDTO;
 import org.flexitech.projects.ecommerce.persistence.entities.role.Role;
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
@@ -66,6 +67,11 @@ public class RoleServiceImpl implements RoleService {
 		Role role = this.roleRepository.findById(id)
 				.orElseThrow(()-> new EntityNotFoundException("Role doesn't exist!"));
 		return new RoleDTO(role);
+	}
+
+	@Override
+	public List<RoleDTO> findAllActiveRoles() {
+		return this.roleRepository.findByStatus(ActiveStatus.ACTIVE.getCode()).stream().map(RoleDTO::new).toList();
 	}
 
 }

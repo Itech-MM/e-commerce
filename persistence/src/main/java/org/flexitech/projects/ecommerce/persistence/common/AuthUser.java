@@ -2,6 +2,7 @@ package org.flexitech.projects.ecommerce.persistence.common;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import org.flexitech.projects.ecommerce.persistence.entities.user.User;
 import org.springframework.security.core.GrantedAuthority;
@@ -17,13 +18,19 @@ public class AuthUser implements UserDetails {
 	 */
 	private static final long serialVersionUID = -7059454804583626817L;
 	private final User user;
+	private Set<GrantedAuthority> authorities;
     public AuthUser(User user){
         this.user = user;
+    }
+    
+    public AuthUser(User user, Set<GrantedAuthority> authorities) {
+        this.user = user;
+        this.authorities = authorities;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(user.getRole().getCode()));
+        return authorities;
     }
 
     @Override

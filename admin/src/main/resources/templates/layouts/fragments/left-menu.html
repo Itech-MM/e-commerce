@@ -13,138 +13,64 @@
 			</div>
 
 			<nav class="sidebar-nav" id="leftMenu">
+				
+				<th:block th:each="menu : ${menus}">
+					
+					<th:block th:if="${#lists.isEmpty(menu.children)}">
+						<a class="nav-link" 
+						   th:classappend="${menu.code == 'SETTINGS' ? 'system-setting-link' : ''}" 
+						   th:href="${menu.url != null and menu.url != '#'} ? @{${menu.url}} : '#'">
+							<i th:if="${menu.icon}" class="nav-icon" th:classappend="${menu.icon}"></i>
+							<span class="nav-text" th:text="${menu.name}">Dashboard</span>
+						</a>
+					</th:block>
 
-				<div class="menu-section">Core</div>
-				<a class="nav-link" href="/" th:href="@{/}"> <i
-					class="fas fa-chart-pie nav-icon"></i> <span class="nav-text">Dashboard</span>
-				</a>
+					<th:block th:if="${not #lists.isEmpty(menu.children)}">
+						<div class="menu-item-group">
+							<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
+							   th:href="'#submenu-' + ${menu.id}" role="button" aria-expanded="false"
+							   th:aria-controls="'submenu-' + ${menu.id}">
+								<i th:if="${menu.icon}" class="nav-icon" th:classappend="${menu.icon}"></i>
+								<span class="nav-text" th:text="${menu.name}">Shop</span>
+							</a>
+							
+							<div class="collapse sub-menu" th:id="'submenu-' + ${menu.id}">
+								
+								<th:block th:each="child : ${menu.children}">
+									
+									<th:block th:if="${#lists.isEmpty(child.children)}">
+										<a class="nav-link" 
+										   th:href="${child.url != null and child.url != '#'} ? @{${child.url}} : '#'" 
+										   th:text="${child.name}">Shops Manage</a>
+									</th:block>
 
-				<div class="menu-section">Operations</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#shopSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-store nav-icon"></i> <span class="nav-text">Shop</span>
-					</a>
-					<div class="collapse sub-menu" id="shopSubmenu">
-						<a class="nav-link" th:href="@{/shop}">Shops Manage</a> <a
-							class="nav-link" th:href="@{/shop/items}">Items</a>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#orderSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-shopping-bag nav-icon"></i> <span class="nav-text">Orders</span>
-					</a>
-					<div class="collapse sub-menu" id="orderSubmenu">
-						<a class="nav-link" th:href="@{/orders}">Orders Search</a>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#productSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-box nav-icon"></i> <span class="nav-text">Products</span>
-					</a>
-					<div class="collapse sub-menu" id="productSubmenu">
-						<a class="nav-link" th:href="@{/product}">Setup</a> <a
-							class="nav-link" th:href="@{/products}">Product Search</a> <a
-							class="nav-link" th:href="@{/products/items}">Item Search</a> <a
-							class="nav-link" th:href="@{/products/item-import}">Import</a>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#promotionsSubmenu" role="button" aria-expanded="false">
-						<i class="fas fa-bullhorn nav-icon"></i> <span class="nav-text">Promotions</span>
-					</a>
-
-					<div class="collapse sub-menu" id="promotionsSubmenu">
-						<a class="nav-link" th:href="@{/coupons}">Coupons</a>
-
-						<a class="nav-link" th:href="@{/promotions}">Promotion List</a> <a
-							class="nav-link" th:href="@{/promotion}">Create Promotion</a>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#customerSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-users nav-icon"></i> <span class="nav-text">Customer</span>
-					</a>
-					<div class="collapse sub-menu" id="customerSubmenu">
-						<a class="nav-link" th:href="@{/customers}">Customer Search</a>
-					</div>
-				</div>
-
-				<div class="menu-section">Management</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#userSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-user-shield nav-icon"></i> <span class="nav-text">User
-							Control</span>
-					</a>
-					<div class="collapse sub-menu" id="userSubmenu">
-						<a class="nav-link" th:href="@{/users}">Users</a> <a
-							class="nav-link" th:href="@{/roles}">Roles</a>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#locationSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-map-marked-alt nav-icon"></i> <span class="nav-text">Location</span>
-					</a>
-					<div class="collapse sub-menu" id="locationSubmenu">
-						<a class="nav-link" th:href="@{/states}">State</a>
-
-						<div class="menu-item-group nested-group">
-							<a class="nav-link dropdown-toggle inner-toggle"
-								data-bs-toggle="collapse" href="#citySubmenu" role="button"
-								aria-expanded="false"> City </a>
-							<div class="collapse sub-menu level-3" id="citySubmenu">
-								<a class="nav-link" th:href="@{/city}">Setup</a> <a
-									class="nav-link" th:href="@{/cities}">City Search</a>
+									<th:block th:if="${not #lists.isEmpty(child.children)}">
+										<div class="menu-item-group nested-group">
+											<a class="nav-link dropdown-toggle inner-toggle"
+											   data-bs-toggle="collapse" th:href="'#submenu-' + ${child.id}" 
+											   role="button" aria-expanded="false" 
+											   th:aria-controls="'submenu-' + ${child.id}"
+											   th:text="${child.name}"> City </a>
+											
+											<div class="collapse sub-menu level-3" th:id="'submenu-' + ${child.id}">
+												
+												<th:block th:each="grandChild : ${child.children}">
+													<a class="nav-link" 
+													   th:href="${grandChild.url != null and grandChild.url != '#'} ? @{${grandChild.url}} : '#'" 
+													   th:text="${grandChild.name}">Setup</a>
+												</th:block>
+												
+											</div>
+										</div>
+									</th:block>
+									
+								</th:block>
 							</div>
 						</div>
+					</th:block>
 
-						<div class="menu-item-group nested-group">
-							<a class="nav-link dropdown-toggle inner-toggle"
-								data-bs-toggle="collapse" href="#zoneSubmenu" role="button"
-								aria-expanded="false"> Zone </a>
-							<div class="collapse sub-menu level-3" id="zoneSubmenu">
-								<a class="nav-link" th:href="@{/zone}">Setup</a>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="menu-item-group">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="collapse"
-						href="#masterSubmenu" role="button" aria-expanded="false"> <i
-						class="fas fa-database nav-icon"></i> <span class="nav-text">Master
-							Data</span>
-					</a>
-					<div class="collapse sub-menu" id="masterSubmenu">
-						<a class="nav-link" th:href="@{/currency-setup}">Currency</a> <a
-							class="nav-link" th:href="@{/brands}">Brands</a> <a
-							class="nav-link" th:href="@{/banners}">Banners</a> <a
-							class="nav-link" th:href="@{/product-types}">Product Type</a> <a
-							class="nav-link" th:href="@{/manage-product-category}">Product
-							Category</a> <a class="nav-link" th:href="@{/color-templates}">Color
-							Template</a> <a class="nav-link" th:href="@{/size-template}">Size
-							Template</a> <a class="nav-link" th:href="@{/delivery-methods}">Delivery
-							Method</a> <a class="nav-link" th:href="@{/payment-types}">Payment
-							Types</a>
-					</div>
-				</div>
-
-				<a class="nav-link system-setting-link" th:href="@{/settings}">
-					<i class="fas fa-sliders-h nav-icon"></i> <span class="nav-text">Settings</span>
-				</a>
+				</th:block>
+				
 			</nav>
 		</aside>
 	</th:block>
