@@ -4,11 +4,13 @@ import java.util.ArrayList;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemDTO;
 import org.flexitech.projects.ecommerce.dto.item.ItemSearchDTO;
 import org.flexitech.projects.ecommerce.services.item.ItemService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,6 +33,7 @@ public class ItemController {
 	private ItemService itemService;
 
 	@PostMapping("/product/{id}/items")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String manageProductItem(@Valid @ModelAttribute ItemDTO itemDTO, BindingResult result,
 			@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
 
@@ -63,6 +66,7 @@ public class ItemController {
 	}
 
 	@GetMapping("/product/{productId}/items/{itemId}/edit")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String editItem(@PathVariable Long productId, @PathVariable Long itemId,
 			RedirectAttributes redirectAttributes) {
 		try {
@@ -78,12 +82,14 @@ public class ItemController {
 	}
 
 	@GetMapping("/products/items")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_SEARCH+"')")
 	public String productList(Model model) {
 		model.addAttribute("itemSearchDTO", new ItemSearchDTO());
 		return "pages/product/item-list";
 	}
 
 	@PostMapping("/products/items/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_SEARCH+"')")
 	@ResponseBody
 	public SearchResultDTO<ItemDTO> searchProductsAjax(@RequestBody ItemSearchDTO searchDTO) {
 		try {
@@ -100,6 +106,7 @@ public class ItemController {
 	}
 
 	@PostMapping("/product/{productId}/items/{itemId}/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String deleteItem(@PathVariable Long productId, @PathVariable Long itemId,
 			RedirectAttributes redirectAttributes) {
 		try {

@@ -6,9 +6,11 @@ import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.services.state.StateService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,6 +33,7 @@ public class StateController {
 	}
 
 	@GetMapping("/states")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_LOCATION_STATE+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_LOCATION_STATE+"')")
 	public String stateSetup(Model model, @RequestParam(required = false) Long id) {
 
 		StateDTO state = new StateDTO();
@@ -50,6 +53,7 @@ public class StateController {
 	}
 
 	@PostMapping("/states")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_LOCATION_STATE+"')")
 	public String manageStates(@Valid @ModelAttribute StateDTO stateDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 

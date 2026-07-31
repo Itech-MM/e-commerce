@@ -3,8 +3,10 @@ package org.flexitech.projects.ecommerce.admin.controllers.role;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.dto.role.RoleDTO;
 import org.flexitech.projects.ecommerce.services.role.RoleService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -26,8 +28,9 @@ public class RoleController {
 	public RoleController(RoleService roleService) {
 		this.roleService = roleService;
 	}
-	
+
 	@GetMapping("roles")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ROLE_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ROLE_LIST+"')")
 	public String roleSetup(Model model, @RequestParam(required = false) Long id) {
 		RoleDTO role = new RoleDTO();
 		try {
@@ -43,8 +46,9 @@ public class RoleController {
 	}
 
 	@PostMapping("roles")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_ROLE_LIST+"')")
 	public String roleManage(@Valid@ModelAttribute RoleDTO roleDTO, BindingResult result, Model model, RedirectAttributes attr) {
-		
+
 		try {
 			if(result.hasErrors()) {
 				commonModel(model, roleDTO);
@@ -52,25 +56,25 @@ public class RoleController {
 				return "pages/role/setup";
 			}
 			boolean isUpdate = CommonValidators.validLong(roleDTO.getId());
-			
+
 			RoleDTO saved = this.roleService.manageRole(roleDTO);
-			
+
 			if(saved == null) {
 				commonModel(model, roleDTO);
 				model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, isUpdate ? "Failed to update role!":"Failed to create role");
 				return "pages/role/setup";
 			}
-			
+
 			attr.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, isUpdate ? "Create role success!":"Update role success!");
 		}catch(Exception e) {
 			log.error("Error on role setup:: {}", ExceptionUtils.getStackTrace(e));
 			commonModel(model, roleDTO);
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
 		}
-		
+
 		return "redirect:/roles";
 	}
-	
+
 	private void commonModel(Model model, RoleDTO role) {
 		try {
 			model.addAttribute("roleDTO", role);
@@ -80,5 +84,5 @@ public class RoleController {
 			model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
 		}
 	}
-	
+
 }

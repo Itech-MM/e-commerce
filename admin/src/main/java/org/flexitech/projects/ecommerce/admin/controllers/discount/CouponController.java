@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.controllers.discount;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.CouponType;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountStatus;
 import org.flexitech.projects.ecommerce.commons.enums.DiscountType;
@@ -12,6 +13,7 @@ import org.flexitech.projects.ecommerce.dto.discount.CouponDTO;
 import org.flexitech.projects.ecommerce.dto.discount.CouponSearchDTO;
 import org.flexitech.projects.ecommerce.services.discount.CouponService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,7 @@ public class CouponController {
     private final CouponService couponService;
 
     @GetMapping
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_COUPONS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_COUPONS+"')")
     public String couponPage(Model model, @RequestParam(required = false) Long id) {
         CouponDTO dto = new CouponDTO();
         if (CommonValidators.validLong(id)) {
@@ -52,6 +55,7 @@ public class CouponController {
     }
 
     @PostMapping
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PROMO_COUPONS+"')")
     public String couponManage(@Valid @ModelAttribute CouponDTO couponDTO,
                                BindingResult bindingResult,
                                Model model,
@@ -80,6 +84,7 @@ public class CouponController {
     }
 
     @PostMapping("/delete")
+    @PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_PROMO_COUPONS+"')")
     public String deleteCoupon(@RequestParam Long id, RedirectAttributes attr) {
         try {
             couponService.deleteCoupon(id);
@@ -92,6 +97,7 @@ public class CouponController {
     }
 
     @PostMapping("/regenerate-qr")
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PROMO_COUPONS+"')")
     public String regenerateQR(@RequestParam Long id, RedirectAttributes attr) {
         try {
             couponService.regenerateQRCode(id);
@@ -104,6 +110,7 @@ public class CouponController {
     }
 
     @PostMapping("/search")
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_COUPONS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_COUPONS+"')")
     @ResponseBody
     public BaseResponse<SearchResultDTO<CouponDTO>> searchCoupons(@RequestBody CouponSearchDTO searchDTO) {
         return BaseResponse.success(couponService.searchCoupon(searchDTO), "", HttpStatus.OK.value());

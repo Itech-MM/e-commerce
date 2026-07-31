@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.user.UserDTO;
@@ -14,6 +15,7 @@ import org.flexitech.projects.ecommerce.services.user.UserService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -41,8 +43,9 @@ public class UserController {
 	}
 
 	@GetMapping("/user-setup")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_USER_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_USER_LIST+"')")
 	public String userSetupPage(Model model, @RequestParam(required = false) Long id) {
-		
+
 		UserDTO userDTO = new UserDTO();
 		if(CommonValidators.validLong(id)) {
 			try {
@@ -51,12 +54,13 @@ public class UserController {
 				log.error("Failed to get user with id:: {}", ExceptionUtils.getStackTrace(e));
 			}
 		}
-		
+
 		commonSetupModel(model, userDTO);
 		return "pages/user/setup";
 	}
 
 	@GetMapping("/users")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_USER_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_USER_LIST+"')")
 	public String userListPage(Model model) {
 
 		model.addAttribute("searchDTO", new UserSearchDTO());
@@ -71,12 +75,13 @@ public class UserController {
 
 		return "pages/user/list";
 	}
-	
-	
+
+
 	@PostMapping("/user-setup")
-    public String manageUser(@Valid @ModelAttribute UserDTO userDTO, 
-                           BindingResult result, 
-                           Model model, 
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_USER_LIST+"')")
+    public String manageUser(@Valid @ModelAttribute UserDTO userDTO,
+                           BindingResult result,
+                           Model model,
                            RedirectAttributes redirectAttributes) {
         try {
             if (result.hasErrors()) {
@@ -85,7 +90,7 @@ public class UserController {
                 return "pages/user/setup";
             }
             boolean isUpdate = CommonValidators.validLong(userDTO.getId());
-            
+
             userService.manageUser(userDTO);
             redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, isUpdate? "User update successfully!":"User created successfully!");
             return "redirect:/users";
@@ -97,6 +102,7 @@ public class UserController {
     }
 
 	@PostMapping("/users/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_USER_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_USER_LIST+"')")
 	@ResponseBody
 	public SearchResultDTO<UserDTO> searchUsersAjax(@RequestBody UserSearchDTO searchDTO,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
@@ -114,8 +120,9 @@ public class UserController {
 			return emptyResult;
 		}
 	}
-	
+
 	@PostMapping("/users/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_USER_LIST+"')")
 	public String deleteProduct(@RequestParam Long id, RedirectAttributes redirectAttributes) {
 		try {
 			userService.deleteUser(id);
@@ -128,7 +135,7 @@ public class UserController {
 		return "redirect:/users";
 	}
 
-	
+
 	private void commonSetupModel(Model model, UserDTO userDTO) {
         try {
         	model.addAttribute("userDTO", userDTO);
@@ -138,6 +145,6 @@ public class UserController {
 			log.error("Error :: {}", ExceptionUtils.getStackTrace(e));
 			 model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
 		}
-        
+
 	}
 }

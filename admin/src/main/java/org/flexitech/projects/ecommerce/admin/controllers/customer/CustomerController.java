@@ -6,12 +6,14 @@ import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerDTO;
 import org.flexitech.projects.ecommerce.dto.customer.CustomerSearchDTO;
 import org.flexitech.projects.ecommerce.services.customer.CustomerService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -39,12 +41,14 @@ public class CustomerController {
 	}
 
 	@GetMapping("/customers")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"')")
 	public String customerList(Model model) {
 		model.addAttribute("customerSearchDTO", new CustomerSearchDTO());
 		return "pages/customer/customer-list";
 	}
 
 	@PostMapping("/customers/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"')")
 	@ResponseBody
 	public SearchResultDTO<CustomerDTO> searchCustomerAjax(@RequestBody CustomerSearchDTO searchDTO) {
 		try {
@@ -61,6 +65,7 @@ public class CustomerController {
 	}
 
 	@GetMapping("/customer")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"')")
 	public String customerSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request,
 			@RequestParam(required = false) Boolean openItemsTab,
 			@RequestParam(required = false) Boolean openItemForm) {
@@ -85,6 +90,7 @@ public class CustomerController {
 	}
 
 	@PostMapping("/customer")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_CUSTOMER_SEARCH+"')")
 	public String manageCustomer(@Valid @ModelAttribute CustomerDTO customerDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 		this.customerService.validateCustomerDTO(customerDTO, result);

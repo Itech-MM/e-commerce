@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.city.CityDTO;
 import org.flexitech.projects.ecommerce.dto.state.StateDTO;
@@ -16,6 +17,7 @@ import org.flexitech.projects.ecommerce.services.city.CityService;
 import org.flexitech.projects.ecommerce.services.state.StateService;
 import org.flexitech.projects.ecommerce.services.zone.ZoneCitiesService;
 import org.flexitech.projects.ecommerce.services.zone.ZoneService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,6 +49,7 @@ public class ZoneController {
 	}
 	
 	@GetMapping("/zone")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ZONE_SETUP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ZONE_SETUP+"')")
 	public String zoneSetup(Model model, @RequestParam(required = false) Long id, 
 			@RequestParam(required = false) Boolean openItemsTab,
 			@RequestParam(required = false) Boolean openItemForm, @RequestParam(required = false) Long itemId, @RequestParam(required = false) String activeTab) {
@@ -72,6 +75,7 @@ public class ZoneController {
 	}
 
 	@PostMapping("/zone")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_ZONE_SETUP+"')")
 	public String manageZone(@Valid @ModelAttribute ZoneDTO zoneDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes, @RequestParam(required = false) String activeTab) {
 
@@ -113,6 +117,7 @@ public class ZoneController {
 	}
 
 	@GetMapping("/zones")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ZONE_SETUP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ZONE_SETUP+"')")
 	public String productList(Model model) throws Exception {
 		model.addAttribute("zoneSearchDTO", new ZoneSearchDTO());
 		model.addAttribute("stateList", stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode()));
@@ -121,6 +126,7 @@ public class ZoneController {
 	}
 
 	@PostMapping("/zone-cities")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_ZONE_SETUP+"')")
 	public String manageZone(@Valid @ModelAttribute ZoneCitiesDTO zonecitiesDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 
@@ -199,6 +205,7 @@ public class ZoneController {
 	}
 
 	@GetMapping("/zone-cities/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_ZONE_SETUP+"')")
 	public String deleteZoneCities(@RequestParam Long id, @RequestParam Long zoneId,
 			RedirectAttributes redirectAttributes) {
 		try {

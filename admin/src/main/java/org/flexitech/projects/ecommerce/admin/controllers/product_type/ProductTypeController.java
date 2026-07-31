@@ -6,9 +6,11 @@ import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.product_type.ProductTypeDTO;
 import org.flexitech.projects.ecommerce.services.product_type.ProductTypeService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,18 +26,19 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 @Slf4j
 public class ProductTypeController {
-    
+
     private final ProductTypeService productTypeService;
-    
+
     public ProductTypeController(ProductTypeService productTypeService) {
         this.productTypeService = productTypeService;
     }
 
     @GetMapping("/product-types")
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_MASTER_PRODUCT_TYPES+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_PRODUCT_TYPES+"')")
     public String productTypeSetup(Model model, @RequestParam(required = false) Long id) {
-        
+
         ProductTypeDTO productType = new ProductTypeDTO();
-        
+
         if(CommonValidators.validLong(id)) {
             try {
                 productType = this.productTypeService.getProductTypeById(id);
@@ -44,33 +47,34 @@ public class ProductTypeController {
                 model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
             }
         }
-        
+
         commonModel(model, productType);
         return "pages/product-type/setup";
     }
 
     @PostMapping("/product-types")
-    public String manageProductType(@Valid @ModelAttribute ProductTypeDTO productTypeDTO, 
-                            BindingResult result, 
-                            Model model, 
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_MASTER_PRODUCT_TYPES+"')")
+    public String manageProductType(@Valid @ModelAttribute ProductTypeDTO productTypeDTO,
+                            BindingResult result,
+                            Model model,
                             RedirectAttributes redirectAttributes) {
-        
+
         if (result.hasErrors()) {
             commonModel(model, productTypeDTO);
             return "pages/product-type/setup";
         }
-        
+
         try {
             productTypeService.manageProductType(productTypeDTO);
-            
+
             if (productTypeDTO.getId() != null) {
                 redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "ProductType updated successfully!");
             } else {
                 redirectAttributes.addFlashAttribute(CommonConstants.FORM_SUCCESS_MESSAGE, "ProductType created successfully!");
             }
-            
+
             return "redirect:/product-types";
-            
+
         } catch (Exception e) {
             log.error("Error saving productType: {}", ExceptionUtils.getStackTrace(e));
             model.addAttribute(CommonConstants.FORM_ERROR_MESSAGE, e.getMessage());
@@ -78,11 +82,11 @@ public class ProductTypeController {
             return "pages/product-type/setup";
         }
     }
-    
+
     private void commonModel(Model model, ProductTypeDTO productTypeDTO) {
         model.addAttribute("productTypeDTO", productTypeDTO);
         model.addAttribute("statusList", ActiveStatus.getAll());
-        
+
         // Add productType list for the table
         try {
             List<ProductTypeDTO> productTypeList = productTypeService.getProductTypesByStatus(null);

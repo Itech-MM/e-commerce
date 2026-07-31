@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.BannerType;
 import org.flexitech.projects.ecommerce.commons.enums.PlatformType;
@@ -16,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -39,6 +41,7 @@ public class BannerController {
 	private final BannerService bannerService;
 	
 	@GetMapping("/banners")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_MASTER_BANNERS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_BANNERS+"')")
 	public String bannerPage(Model model, @RequestParam(required = false) Long id) {
 		try {
 			BannerDTO dto = new BannerDTO();
@@ -55,6 +58,7 @@ public class BannerController {
 	}
 	
 	@PostMapping("/banners")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_MASTER_BANNERS+"')")
     public String manageBanner(@Valid @ModelAttribute BannerDTO bannerDTO,
                                BindingResult result,
                                Model model,
@@ -84,6 +88,7 @@ public class BannerController {
     }
 	
 	@PostMapping("/banners/search")
+	@PreAuthorize("@menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_BANNERS+"')")
 	@ResponseBody
 	public SearchResultDTO<BannerDTO> searchBannerAjax(@RequestBody BannerSearchDTO searchDTO,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
@@ -124,6 +129,7 @@ public class BannerController {
 	}
 	
 	@PostMapping("/banners/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_MASTER_BANNERS+"')")
 	public String deleteBanner(@RequestParam Long id, RedirectAttributes redirectAttributes) {
 		try {
 			bannerService.deleteBanner(id);

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
 import org.flexitech.projects.ecommerce.dto.api_response.BaseResponse;
 import org.flexitech.projects.ecommerce.dto.shop.ShopItemBulkUpdateDTO;
@@ -15,6 +16,7 @@ import org.flexitech.projects.ecommerce.dto.shop.ShopItemSearchDTO;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.flexitech.projects.ecommerce.services.shop_item.ShopItemService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -40,6 +42,7 @@ public class ShopItemController {
 	private final ShopService shopService;
 
 	@GetMapping
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_SHOP_ITEMS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	public String shopItemPage(Model model, @RequestParam(required = false) Long shopId) {
 		ShopItemSearchDTO searchDTO = new ShopItemSearchDTO();
 		if (CommonValidators.validLong(shopId)) {
@@ -51,6 +54,7 @@ public class ShopItemController {
 	}
 
 	@PostMapping("/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_SHOP_ITEMS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<SearchResultDTO<ShopItemDTO>> searchShopItem(@RequestBody ShopItemSearchDTO searchDTO) {
 		BaseResponse<SearchResultDTO<ShopItemDTO>> response = new BaseResponse<>();
@@ -71,6 +75,7 @@ public class ShopItemController {
 	}
 
 	@GetMapping("/{id}")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_SHOP_ITEMS+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<ShopItemDTO> getShopItem(@PathVariable Long id) {
 		try {
@@ -83,6 +88,7 @@ public class ShopItemController {
 	}
 
 	@PostMapping("/save")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<ShopItemDTO> saveShopItem(@Valid @RequestBody ShopItemDTO dto, BindingResult result) {
 		if (result.hasErrors()) {
@@ -98,6 +104,7 @@ public class ShopItemController {
 	}
 
 	@PostMapping("/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<Void> deleteShopItem(@RequestParam Long id) {
 		BaseResponse<Void> response = new BaseResponse<>();
@@ -114,6 +121,7 @@ public class ShopItemController {
 	}
 
 	@PostMapping("/bulk-delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<Void> bulkDeleteShopItems(@RequestParam("ids") String ids) {
 		BaseResponse<Void> response = new BaseResponse<>();
@@ -132,6 +140,7 @@ public class ShopItemController {
 	}
 
 	@PostMapping("/bulk")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_SHOP_ITEMS+"')")
 	@ResponseBody
 	public BaseResponse<ShopItemBulkUpdateDTO> bulkUpdateShopItem(@Valid @RequestBody ShopItemBulkUpdateDTO dto,
 			BindingResult result) {

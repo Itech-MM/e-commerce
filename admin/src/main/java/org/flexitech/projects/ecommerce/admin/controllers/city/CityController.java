@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -16,6 +17,7 @@ import org.flexitech.projects.ecommerce.dto.state.StateDTO;
 import org.flexitech.projects.ecommerce.services.city.CityService;
 import org.flexitech.projects.ecommerce.services.state.StateService;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -44,6 +46,7 @@ public class CityController {
 	}
 
 	@GetMapping("/city")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CITY_SETUP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CITY_SETUP+"')")
 	public String CitySetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request,
 			@RequestParam(required = false) Boolean openItemsTab,
 			@RequestParam(required = false) Boolean openItemForm) {
@@ -68,6 +71,7 @@ public class CityController {
 	}
 
 	@PostMapping("/city")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_CITY_SETUP+"')")
 	public String manageCity(@Valid @ModelAttribute CityDTO cityDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 
@@ -119,6 +123,7 @@ public class CityController {
 	}
 
 	@GetMapping("/cities")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CITY_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CITY_SEARCH+"')")
 	public String cityList(Model model) throws Exception {
 		model.addAttribute("citySearchDTO", new CitySearchDTO());
 		model.addAttribute("stateList", stateService.getStateByStatus(ActiveStatus.ACTIVE.getCode()));
@@ -126,6 +131,7 @@ public class CityController {
 	}
 
 	@PostMapping("/cities/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_CITY_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_CITY_SEARCH+"')")
 	@ResponseBody
 	public SearchResultDTO<CityDTO> searchCityAjax(@RequestBody CitySearchDTO searchDTO) {
 		try {
@@ -143,6 +149,7 @@ public class CityController {
 	}
 
 	@PostMapping("/city/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_CITY_SEARCH+"')")
 	public String deleteCity(@RequestParam Long id, RedirectAttributes redirectAttributes) {
 		try {
 			cityService.deleteCity(id);

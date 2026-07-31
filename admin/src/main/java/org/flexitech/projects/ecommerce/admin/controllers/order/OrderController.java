@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.controllers.order;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.OrderStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PaymentStatus;
 import org.flexitech.projects.ecommerce.dto.SearchResultDTO;
@@ -12,6 +13,7 @@ import org.flexitech.projects.ecommerce.dto.order.OrderSearchDTO;
 import org.flexitech.projects.ecommerce.services.order.OrderService;
 import org.flexitech.projects.ecommerce.services.shop.ShopService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -38,6 +40,7 @@ public class OrderController {
 	private final ShopService shopService;
 
 	@GetMapping
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"')")
 	public String orderIndexPage(Model model) {
 		model.addAttribute("searchDTO", new OrderSearchDTO());
 		commonModel(model);
@@ -46,6 +49,7 @@ public class OrderController {
 	}
 
 	@GetMapping("/{id}/details")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"')")
 	public String orderDetails(Model model, @PathVariable(required = false) Long id) {
 
 		commonModel(model);
@@ -63,6 +67,7 @@ public class OrderController {
 	}
 
 	@PostMapping("/{id}/details")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"')")
 	public String updateOrder(@PathVariable Long id, @Valid @ModelAttribute OrderDTO order, BindingResult result,
 			Model model, RedirectAttributes attr) {
 		orderService.validateOrderBeforeUpdate(order, result);
@@ -161,6 +166,7 @@ public class OrderController {
 	}
 
 	@PostMapping("/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_ORDERS_SEARCH+"')")
 	@ResponseBody
 	private BaseResponse<SearchResultDTO<OrderDTO>> searchOrder(@RequestBody OrderSearchDTO serchDto) {
 		try {

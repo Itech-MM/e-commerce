@@ -3,6 +3,7 @@ package org.flexitech.projects.ecommerce.admin.controllers.payment;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PaymentOnlineStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PaymentTypeCode;
@@ -12,6 +13,7 @@ import org.flexitech.projects.ecommerce.dto.payment.PaymentTypeDTO;
 import org.flexitech.projects.ecommerce.dto.payment.PaymentTypeSearchDTO;
 import org.flexitech.projects.ecommerce.services.payment.PaymentTypeService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,7 @@ public class PaymentTypeController {
     private final PaymentTypeService paymentTypeService;
 
     @GetMapping
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"')")
     public String paymentTypePage(Model model, @RequestParam(required = false) Long id) {
         PaymentTypeDTO dto = new PaymentTypeDTO();
         if (CommonValidators.validLong(id)) {
@@ -52,6 +55,7 @@ public class PaymentTypeController {
     }
 
     @PostMapping
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"')")
     public String paymentTypeManage(@Valid @ModelAttribute PaymentTypeDTO paymentTypeDTO,
                                      BindingResult bindingResult,
                                      Model model,
@@ -76,6 +80,7 @@ public class PaymentTypeController {
     }
 
     @PostMapping("/delete")
+    @PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"')")
     public String deletePaymentType(@RequestParam Long id, RedirectAttributes attr) {
         try {
             paymentTypeService.deletePaymentType(id);
@@ -88,6 +93,7 @@ public class PaymentTypeController {
     }
 
     @PostMapping("/search")
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_PAYMENT+"')")
     @ResponseBody
     public BaseResponse<SearchResultDTO<PaymentTypeDTO>> searchPaymentType(
             @RequestBody PaymentTypeSearchDTO searchDTO) {

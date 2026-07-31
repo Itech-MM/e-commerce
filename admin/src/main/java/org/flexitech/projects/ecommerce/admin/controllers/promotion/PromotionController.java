@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.PromotionStatus;
 import org.flexitech.projects.ecommerce.commons.enums.RewardType;
@@ -21,6 +22,7 @@ import org.flexitech.projects.ecommerce.services.promotion.PromotionItemService;
 import org.flexitech.projects.ecommerce.services.promotion.PromotionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -49,6 +51,7 @@ public class PromotionController {
 	private final ProductCategoryService productCategoryService;
 	
 	@GetMapping("/promotion")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_CREATE+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_CREATE+"')")
 	public String promotionSetup(Model model, @RequestParam(required = false) Long id, HttpServletRequest request) {
 		PromotionDTO promotion = new PromotionDTO();
 
@@ -77,6 +80,7 @@ public class PromotionController {
 	}
 
 	@PostMapping("/promotion/save")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PROMO_CREATE+"')")
 	public String managePromotion(@Valid @ModelAttribute PromotionDTO promotionDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 
@@ -109,6 +113,7 @@ public class PromotionController {
 	}
 
 	@GetMapping("/promotions")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_LIST+"')")
 	public String promotionList(Model model) {
 		model.addAttribute("promotionSearchDTO", new PromotionSearchDTO());
 		model.addAttribute("statusList", PromotionStatus.getAll());
@@ -116,6 +121,7 @@ public class PromotionController {
 	}
 
 	@PostMapping("/promotions/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_LIST+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_LIST+"')")
 	@ResponseBody
 	public SearchResultDTO<PromotionDTO> searchPromotionsAjax(@RequestBody PromotionSearchDTO searchDTO) {
 		try {
@@ -132,6 +138,7 @@ public class PromotionController {
 	}
 
 	@PostMapping("/promotions/items/bulk")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PROMO_CREATE+"')")
 	@ResponseBody
 	public ResponseEntity<?> savePromotionItemsBulk(@RequestBody List<PromotionItemDTO> items) {
 		try {
@@ -162,6 +169,7 @@ public class PromotionController {
 	}
 	
 	@PostMapping("/promotions/{promotionId}/items/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PROMO_CREATE+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PROMO_CREATE+"')")
 	@ResponseBody
 	public SearchResultDTO<PromotionItemDTO> searchPromotionItemsAjax(
 	        @PathVariable Long promotionId, @RequestBody PromotionItemSearchDTO searchDTO) {
@@ -180,6 +188,7 @@ public class PromotionController {
 	}
 
 	@PostMapping("/promotions/items/remove")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PROMO_CREATE+"')")
 	@ResponseBody
 	public ResponseEntity<?> removePromotionItem(@RequestParam Long id) {
 	    try {

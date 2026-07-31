@@ -8,6 +8,7 @@ import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.FileValidationResult;
 import org.flexitech.projects.ecommerce.commons.ImportStatistics;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ImportStatus;
 import org.flexitech.projects.ecommerce.commons.excel.ExcelImportResult;
 import org.flexitech.projects.ecommerce.commons.excel.ImportError;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -59,6 +61,7 @@ public class ItemImportController {
 	 */
 	@SuppressWarnings("unchecked")
 	@GetMapping
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	public String showImportPage(Model model, HttpServletRequest request) {
 		model.addAttribute("pageTitle", "Product Data Import");
 		model.addAttribute("importTypes", List.of("ITEMS", "PRODUCTS", "CATEGORIES"));
@@ -79,6 +82,7 @@ public class ItemImportController {
 	 * Handle item import with Excel and ZIP files
 	 */
 	@PostMapping
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	public String importItems(@RequestParam("excelFile") MultipartFile excelFile,
 			@RequestParam(value = "imageZipFile", required = false) MultipartFile imageZipFile, RedirectAttributes redirectAttributes) {
 
@@ -131,6 +135,7 @@ public class ItemImportController {
 	 * Download import template
 	 */
 	@GetMapping("/download-template")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	public void downloadTemplate(HttpServletResponse response) {
 		try {
 			itemImportService.downloadTemplate(response);
@@ -144,6 +149,7 @@ public class ItemImportController {
 	 * @throws IOException 
 	 */
 	@PostMapping("/download-error-report")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	public void downloadErrorReport(@RequestBody List<ImportError> errors, HttpServletResponse response) {
 	    ByteArrayOutputStream baos = new ByteArrayOutputStream();
 	    try {
@@ -177,6 +183,7 @@ public class ItemImportController {
 	 * Get sample files for download
 	 */
 	@GetMapping("/download-sample/{type}")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	public ResponseEntity<Resource> downloadSampleFile(@PathVariable String type) {
 		try {
 			String fileName;
@@ -220,6 +227,7 @@ public class ItemImportController {
 	 * Get import statistics (for AJAX calls)
 	 */
 	@GetMapping("/statistics")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	@ResponseBody
 	public ImportStatistics getImportStatistics() {
 		// TODO: Implement actual statistics from database
@@ -227,6 +235,7 @@ public class ItemImportController {
 	}
 
 	@PostMapping("/validate-files")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_ITEM_IMPORT+"')")
 	@ResponseBody
 	public FileValidationResult validateFiles(@RequestParam("excelFile") MultipartFile excelFile,
 			@RequestParam(value = "imageZipFile", required = false) MultipartFile imageZipFile) {

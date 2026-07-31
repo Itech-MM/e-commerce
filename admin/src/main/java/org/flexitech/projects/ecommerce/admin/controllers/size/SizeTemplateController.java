@@ -6,11 +6,13 @@ import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.dto.size.SizeTemplateDTO;
 import org.flexitech.projects.ecommerce.dto.size.SizeTemplateItemDTO;
-import org.flexitech.projects.ecommerce.services.size.SizeTemplateService;
 import org.flexitech.projects.ecommerce.services.size.SizeTemplateItemService;
+import org.flexitech.projects.ecommerce.services.size.SizeTemplateService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,6 +39,7 @@ public class SizeTemplateController {
     }
 
     @GetMapping("/size-template")
+    @PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_MASTER_SIZE_TEMP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_MASTER_SIZE_TEMP+"')")
     public String sizeTemplateSetup(Model model, 
                                    @RequestParam(required = false) Long id,
                                    @RequestParam(required = false) Long itemId,
@@ -63,6 +66,7 @@ public class SizeTemplateController {
     }
 
     @PostMapping("/size-template")
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_MASTER_SIZE_TEMP+"')")
     public String manageSizeTemplate(@Valid @ModelAttribute SizeTemplateDTO sizeTemplateDTO,
                                      BindingResult result,
                                      Model model,
@@ -106,6 +110,7 @@ public class SizeTemplateController {
     }
 
     @PostMapping("/size-template/item")
+    @PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_MASTER_SIZE_TEMP+"')")
     public String manageSizeTemplateItem(@Valid @ModelAttribute SizeTemplateItemDTO sizeTemplateItemDTO,
                                         BindingResult result,
                                         Model model,
@@ -141,6 +146,7 @@ public class SizeTemplateController {
     }
 
     @GetMapping("/size-template/item/delete")
+    @PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_MASTER_SIZE_TEMP+"')")
     public String deleteSizeTemplateItem(@RequestParam Long id, 
                                         @RequestParam Long templateId,
                                         RedirectAttributes redirectAttributes) {

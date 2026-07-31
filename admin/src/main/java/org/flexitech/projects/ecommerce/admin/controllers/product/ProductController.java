@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.flexitech.projects.ecommerce.commons.CommonConstants;
 import org.flexitech.projects.ecommerce.commons.CommonValidators;
+import org.flexitech.projects.ecommerce.commons.MenuCodeConstants;
 import org.flexitech.projects.ecommerce.commons.enums.ActiveStatus;
 import org.flexitech.projects.ecommerce.commons.enums.OperationType;
 import org.flexitech.projects.ecommerce.commons.utils.CommonUtils;
@@ -28,6 +29,7 @@ import org.flexitech.projects.ecommerce.services.product_category.ProductCategor
 import org.flexitech.projects.ecommerce.services.product_type.ProductTypeService;
 import org.flexitech.projects.ecommerce.services.size.SizeTemplateItemService;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -70,6 +72,7 @@ public class ProductController {
 	}
 
 	@GetMapping("/product")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String productSetup(Model model, @RequestParam(required = false) Long id,
 			@RequestParam(required = false) OperationType type, HttpServletRequest request,
 			@RequestParam(required = false) Boolean openItemsTab,
@@ -103,6 +106,7 @@ public class ProductController {
 	}
 
 	@PostMapping("/product")
+	@PreAuthorize("@menuSecurity.hasMenuEdit('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String manageProduct(@Valid @ModelAttribute ProductDTO productDTO, BindingResult result, Model model,
 			RedirectAttributes redirectAttributes) {
 
@@ -137,12 +141,14 @@ public class ProductController {
 	}
 
 	@GetMapping("/products")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_SEARCH+"')")
 	public String productList(Model model) {
 		model.addAttribute("productSearchDTO", new ProductSearchDTO());
 		return "pages/product/list";
 	}
 
 	@PostMapping("/products/search")
+	@PreAuthorize("@menuSecurity.hasMenuAccess('"+MenuCodeConstants.MENU_PRODUCT_SEARCH+"') or @menuSecurity.hasMenuView('"+MenuCodeConstants.MENU_PRODUCT_SEARCH+"')")
 	@ResponseBody
 	public SearchResultDTO<ProductDTO> searchProductsAjax(@RequestBody ProductSearchDTO searchDTO) {
 		try {
@@ -159,6 +165,7 @@ public class ProductController {
 	}
 
 	@PostMapping("/product/delete")
+	@PreAuthorize("@menuSecurity.hasMenuDelete('"+MenuCodeConstants.MENU_PRODUCT_SETUP+"')")
 	public String deleteProduct(@RequestParam Long id, RedirectAttributes redirectAttributes) {
 		try {
 			productService.deleteProduct(id);
