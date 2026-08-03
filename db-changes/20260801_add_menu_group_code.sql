@@ -1,15 +1,15 @@
 ALTER TABLE menus 
-ADD COLUMN menus_group_code INT Default null COMMENT '1: Core, 2: Operations, 3: Managements, 4: Reports';
+ADD COLUMN menu_group_code INT Default null COMMENT '1: Core, 2: Operations, 3: Managements, 4: Reports';
 
 
 UPDATE menus 
-SET menus_group_code = 1 
+SET menu_group_code = 1 
 WHERE id = 1;
 
 UPDATE menus 
-SET menus_group_code = 2 
+SET menu_group_code = 2 
 WHERE id IN (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17);
 
 UPDATE menus 
-SET menus_group_code = 3 
+SET menu_group_code = 3 
 WHERE id IN (18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39);

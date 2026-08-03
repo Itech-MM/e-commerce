@@ -265,7 +265,22 @@
             </div>
         </div>
 
-        <div layout:fragment="modals">
+        
+
+    </th:block>
+
+    <th:block th:unless="${@menuSecurity.checkMenuEdit('PROMO_CREATE')}">
+        <div class="container-fluid py-4">
+            <div class="text-center py-5">
+                <i class="fas fa-lock display-1 text-muted mb-3"></i>
+                <p class="text-muted">You do not have permission to manage promotions.</p>
+            </div>
+        </div>
+    </th:block>
+
+</div>
+
+<div layout:fragment="modals">
 
             <div th:if="${promotionDTO.id != null}" class="modal fade"
                  id="addPromotionItemsModal" tabindex="-1" aria-hidden="true">
@@ -441,19 +456,6 @@
                 </div>
             </div>
         </div>
-
-    </th:block>
-
-    <th:block th:unless="${@menuSecurity.checkMenuEdit('PROMO_CREATE')}">
-        <div class="container-fluid py-4">
-            <div class="text-center py-5">
-                <i class="fas fa-lock display-1 text-muted mb-3"></i>
-                <p class="text-muted">You do not have permission to manage promotions.</p>
-            </div>
-        </div>
-    </th:block>
-
-</div>
 
 <th:block layout:fragment="scripts">
     <script th:src="@{/plugins/jquery/pagination/jquery.twbsPagination.min.js}"></script>

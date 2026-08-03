@@ -18,9 +18,12 @@
 <link rel="stylesheet" type="text/css" th:href="@{/css/menu.css}">
 <link rel="stylesheet" type="text/css" th:href="@{/css/product.css}">
 <link rel="stylesheet" type="text/css" th:href="@{/css/custom.css}">
+<link rel="stylesheet" type="text/css" th:href="@{/css/preloader.css}">
 <th:block layout:fragment="page-css"></th:block>
 </head>
 <body class="">
+
+	<div th:replace="~{layouts/fragments/preloader :: preloader}"></div>
 
 	<div class="d-flex flex-column min-vh-100">
 		<div th:replace="~{layouts/fragments/header :: header}"></div>
@@ -131,6 +134,8 @@
 	<input type="hidden" id="currency-suffix"
 		th:value="${shop.currencyDTO?.suffix}">
 	<input type="hidden" id="authId" th:value="${customer?.id}">
+
+	<script th:src="@{/js/preloader.js}"></script>
 
 	<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
 	<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>

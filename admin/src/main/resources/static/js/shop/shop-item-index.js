@@ -146,13 +146,15 @@ function loadShopItems(page) {
         data: JSON.stringify(payload),
         success: function(response) {
             const items = response?.data?.results ?? [];
-            const pageNo = response?.data?.pageNo ?? (payload.pageNo || 1);
+            const pageNoZeroBased = response?.data?.pageNo ?? (payload.pageNo ? payload.pageNo - 1 : 0);
             const totalPage = response?.data?.totalPage ?? 1;
             const totalRecord = response?.data?.totalRecord ?? (items.length || 0);
-            renderTable(items, page, pageNo);
-            renderCount(items.length, totalRecord, pageNo, totalPage);
-            setupPagination(pageNo - 1, totalPage);
-            currentPage = pageNo - 1;
+
+            renderTable(items, page, pageNoZeroBased);
+            renderCount(items.length, totalRecord, pageNoZeroBased + 1, totalPage);
+            setupPagination(pageNoZeroBased, totalPage);
+
+            currentPage = pageNoZeroBased;
             totalPages = totalPage;
             isLoading = false;
             currentRequest = null;
@@ -250,12 +252,17 @@ function renderCount(pageCount, totalRecord, pageNo, totalPage) {
 
 function setupPagination(activePageZeroBased, totalPageCount) {
     if (!totalPageCount || totalPageCount <= 1) {
+        if ($('#pagination').data('twbsPagination')) {
+            $('#pagination').twbsPagination('destroy');
+        }
         $('#pagination').empty();
         paginationInitialized = false;
         return;
     }
     if (!paginationInitialized || totalPages !== totalPageCount) {
-        $('#pagination').twbsPagination('destroy');
+        if ($('#pagination').data('twbsPagination')) {
+            $('#pagination').twbsPagination('destroy');
+        }
         $('#pagination').twbsPagination({
             totalPages: totalPageCount,
             visiblePages: 7,

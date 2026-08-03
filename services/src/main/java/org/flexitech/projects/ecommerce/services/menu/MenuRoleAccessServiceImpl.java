@@ -129,9 +129,10 @@ public class MenuRoleAccessServiceImpl implements MenuRoleAccessService {
         if (request.getPermissionPriority() != null) access.setPermissionPriority(request.getPermissionPriority());
         
         // Validate at least one permission is granted
-        if (!access.hasAnyPermission()) {
-            throw new RuntimeException("At least one permission must be granted");
-        }
+		/*
+		 * if (!access.hasAnyPermission()) { throw new
+		 * RuntimeException("At least one permission must be granted"); }
+		 */
         
         menuRoleAccessRepository.save(access);
     }
@@ -278,9 +279,10 @@ public class MenuRoleAccessServiceImpl implements MenuRoleAccessService {
         menuRoleAccess.setPermissionPriority(dto.getPermissionPriority() != null ? dto.getPermissionPriority() : 0);
 
         // Validate at least one permission
-        if (!menuRoleAccess.hasAnyPermission()) {
-            throw new RuntimeException("At least one permission must be granted");
-        }
+		/*
+		 * if (!menuRoleAccess.hasAnyPermission()) { throw new
+		 * RuntimeException("At least one permission must be granted"); }
+		 */
 
         MenuRoleAccess saved = menuRoleAccessRepository.save(menuRoleAccess);
         return new MenuRoleAccessDTO(saved);
@@ -317,10 +319,11 @@ public class MenuRoleAccessServiceImpl implements MenuRoleAccessService {
                 access.setCanDelete(canDelete.get(i));
             }
 
-            // Validate at least one permission
-            if (!access.hasAnyPermission()) {
-                throw new RuntimeException("At least one permission must be granted for menu: " + menu.getName());
-            }
+			/*
+			 * if (!access.hasAnyPermission()) { throw new
+			 * RuntimeException("At least one permission must be granted for menu: " +
+			 * menu.getName()); }
+			 */
 
             menuRoleAccessRepository.save(access);
         }

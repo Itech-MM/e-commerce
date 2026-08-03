@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="preloader" id="preloader">
+    <div class="preloader-logo-wrap">
+        <img th:src="@{/images/logo/ecommerce-logo.png}" alt="Logo" class="preloader-logo-img">
+    </div>
+
+    <div class="preloader-brand" th:text="${shop?.name} ?: 'SHOPNAME'">SHOPNAME</div>
+
+    <div class="preloader-bar">
+        <div class="preloader-bar-fill"></div>
+    </div>
+
+    <div class="preloader-status" id="preloaderStatus">Initializing secure connection...</div>
+</div>
+
+</body>
+</html>
