@@ -32,4 +32,8 @@ public class CommonConstants {
 	
 	/* URL */
 	public static final String CUSTOMER_ORDER_URL = "/customer/orders/";
+	
+	public static final String QR_ENTITY_TYPE = "content-share-qr";
+	public static final int QR_SIZE = 300;
+
 }

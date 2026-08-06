@@ -52,6 +52,8 @@ public class TableNames {
     
     public static final String CONTENT_SHARE = "content_share";
     
+    public static final String CONTENT_SHARE_QR = "content_share_qr";
+    
     public static final String PROMOTIONS = "promotions";
     
     public static final String PROMOTION_ITEMS = "promotion_items";

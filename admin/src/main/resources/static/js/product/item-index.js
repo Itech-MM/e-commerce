@@ -2,7 +2,9 @@ let isLoading = false;
 let currentRequest = null;
 let paginationInitialized = false;
 let currentShareItemId = null;
+let currentShareInfo = null;
 let currentBaseShareLink = '';
+let currentTarget = 'facebook';
 
 let canEdit = $('#canEdit').val() === 'true';
 let canDelete = $('#canDelete').val() === 'true';
@@ -62,45 +64,34 @@ $(document).ready(function() {
 
 	$('#btnGenerateShare').on('click', function() {
 		if (!currentShareItemId) return;
-		
+
 		const $btn = $(this);
 		$btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Generating...');
-		
-		$.ajax({
-			url: CONTEXT_PATH + 'content/share/generate',
-			type: 'POST',
-			contentType: 'application/json',
-			data: JSON.stringify({ itemId: currentShareItemId }),
-			success: function(response) {
-				if (response && response.success && response.data) {
-					displayShareLink(response.data.shareLink);
-				} else {
-					showError('Failed to generate link');
-				}
-			},
-			error: function() {
-				showError('Error generating link');
-			},
-			complete: function() {
-				$btn.prop('disabled', false).html('<i class="fas fa-magic me-1"></i> Generate Link');
-			}
-		});
+
+		generateQrForTarget(currentTarget)
+			.always(() => $btn.prop('disabled', false).html('<i class="fas fa-magic me-1"></i> Generate QR Code'));
 	});
 
-	$('#shareTargetSelect').on('change', function() {
-		updateTargetedLink();
+	$('input[name="shareTarget"]').on('change', function() {
+		currentTarget = $(this).val();
+		if (!currentShareInfo) return;
+		showQrForCurrentTarget();
+	});
+
+	$('#btnDownloadQr').on('click', function() {
+		downloadCurrentQr();
 	});
 
 	$('#btnCopyShare').on('click', function() {
-		const linkText = $('#shareLinkInput').val();
-		if (!linkText) return;
-		
-		navigator.clipboard.writeText(linkText).then(() => {
+		if (!currentBaseShareLink) return;
+
+		const link = currentBaseShareLink + '?target=' + encodeURIComponent(currentTarget);
+		navigator.clipboard.writeText(link).then(() => {
 			const $btn = $(this);
 			const originalHtml = $btn.html();
-			$btn.removeClass('btn-outline-secondary').addClass('btn-success').html('<i class="fas fa-check"></i> Copied!');
+			$btn.html('<i class="fas fa-check me-1"></i> Copied!');
 			setTimeout(() => {
-				$btn.removeClass('btn-success').addClass('btn-outline-secondary').html(originalHtml);
+				$btn.html(originalHtml);
 			}, 2000);
 		}).catch(() => {
 			showError('Failed to copy to clipboard');
@@ -277,22 +268,28 @@ function setupPagination(activePageZeroBased, totalPageCount) {
 
 function openShareModal(itemId, itemName) {
 	currentShareItemId = itemId;
+	currentShareInfo = null;
+	currentBaseShareLink = '';
+	currentTarget = 'tiktok';
+	$('input#targetTiktok').prop('checked', true);
+
 	$('#shareItemName').text(itemName || '');
-	$('#shareTargetSelect').val('tiktok');
-	
 	$('#shareModalLoading').removeClass('d-none');
 	$('#shareModalEmptyState').addClass('d-none');
-	$('#shareModalLinkState').addClass('d-none');
-	
+	$('#shareModalQrState').addClass('d-none');
+
 	$('#shareItemModal').modal('show');
-	
+
 	$.ajax({
 		url: CONTEXT_PATH + 'content/share/item/' + itemId,
 		type: 'GET',
 		success: function(response) {
 			$('#shareModalLoading').addClass('d-none');
 			if (response && response.success && response.data && response.data.length > 0) {
-				displayShareLink(response.data[0].shareLink);
+				const entry = response.data[0];
+				currentShareInfo = entry.shareInfo;
+				currentBaseShareLink = entry.shareLink;
+				showQrForCurrentTarget();
 			} else {
 				$('#shareModalEmptyState').removeClass('d-none');
 			}
@@ -305,21 +302,87 @@ function openShareModal(itemId, itemName) {
 	});
 }
 
-function displayShareLink(link) {
-	$('#shareModalEmptyState').addClass('d-none');
-	$('#shareModalLoading').addClass('d-none');
-	currentBaseShareLink = link;
-	updateTargetedLink();
-	$('#shareModalLinkState').removeClass('d-none');
+function showQrForCurrentTarget() {
+	const qrs = currentShareInfo?.contentShareQRs ?? [];
+	const match = qrs.find(q => (q.target || '').toLowerCase() === currentTarget.toLowerCase());
+
+	if (match) {
+		renderQrImage(match.filePath);
+		return;
+	}
+	generateQrForTarget(currentTarget);
 }
 
-function updateTargetedLink() {
-	const target = $('#shareTargetSelect').val();
-	if (target) {
-		$('#shareLinkInput').val(currentBaseShareLink + '?target=' + target);
+function generateQrForTarget(target) {
+	const wasQrVisible = !$('#shareModalQrState').hasClass('d-none');
+	if (wasQrVisible) {
+		$('#shareQrGenerating').removeClass('d-none');
 	} else {
-		$('#shareLinkInput').val(currentBaseShareLink);
+		$('#shareModalEmptyState').addClass('d-none');
+		$('#shareModalLoading').removeClass('d-none');
 	}
+
+	const payload = { itemId: currentShareItemId, target: target };
+	if (currentShareInfo?.id) payload.id = currentShareInfo.id;
+
+	return $.ajax({
+		url: CONTEXT_PATH + 'content/share/generate',
+		type: 'POST',
+		contentType: 'application/json',
+		data: JSON.stringify(payload),
+		success: function(response) {
+			if (response && response.success && response.data) {
+				currentShareInfo = response.data.shareInfo;
+				currentBaseShareLink = response.data.shareLink;
+				showQrForCurrentTarget();
+			} else {
+				showError('Failed to generate QR code');
+			}
+		},
+		error: function() {
+			showError('Error generating QR code');
+		},
+		complete: function() {
+			$('#shareModalLoading').addClass('d-none');
+			$('#shareQrGenerating').addClass('d-none');
+		}
+	});
+}
+
+function renderQrImage(filePath) {
+	$('#shareModalEmptyState').addClass('d-none');
+	$('#shareModalLoading').addClass('d-none');
+	$('#shareQrImage').attr('src', filePath);
+	$('#shareModalQrState').removeClass('d-none');
+}
+
+function downloadCurrentQr() {
+	const src = $('#shareQrImage').attr('src');
+	if (!src) return;
+
+	const filename = `qr-${currentTarget}-${currentShareInfo?.code ?? currentShareItemId}.png`;
+
+	fetch(src)
+		.then(res => res.blob())
+		.then(blob => {
+			const blobUrl = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = blobUrl;
+			a.download = filename;
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+			URL.revokeObjectURL(blobUrl);
+		})
+		.catch(() => {
+			const a = document.createElement('a');
+			a.href = src;
+			a.download = filename;
+			a.target = '_blank';
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+		});
 }
 
 function openDeleteItemModal(itemId, itemName, productId) {
