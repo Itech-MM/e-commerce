@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.services.dashboard;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,14 +30,15 @@ public class DashboardServiceImpl implements DashboardService {
     private static final int PAID_STATUS = PaymentStatus.PAID.getCode(); 
 
     @Override
-    public BigDecimal getTotalRevenue() {
-        BigDecimal total = orderRepository.calculateTotalRevenue(PAID_STATUS);
+    public BigDecimal getTotalRevenue(Date startDate, Date endDate) {
+        BigDecimal total = orderRepository.calculateTotalRevenue(PAID_STATUS, startDate, endDate);
         return total != null ? total : BigDecimal.ZERO;
     }
 
     @Override
-    public long getTotalOrdersCount() {
-        return orderRepository.countByOrderStatus(OrderStatus.FINISHED.getCode());
+    public long getTotalOrdersCount(Date startDate, Date endDate) {
+        return orderRepository.countByOrderStatusAndOrderDateBetween(
+                OrderStatus.FINISHED.getCode(), startDate, endDate);
     }
 
     @Override
@@ -66,22 +68,24 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public List<String> getSalesAnalyticsLabels() {
-        return orderRepository.findLast6MonthsSalesLabels(PAID_STATUS);
+    public List<String> getSalesAnalyticsLabels(Date startDate, Date endDate) {
+        return orderRepository.findSalesLabelsInRange(PAID_STATUS, startDate, endDate);
     }
 
     @Override
-    public List<BigDecimal> getSalesAnalyticsData() {
-        return orderRepository.findLast6MonthsSalesData(PAID_STATUS);
+    public List<BigDecimal> getSalesAnalyticsData(Date startDate, Date endDate) {
+        return orderRepository.findSalesDataInRange(PAID_STATUS, startDate, endDate);
     }
 
     @Override
-    public List<String> getProductTypePieLabels() {
-        return productRepository.findTopSellingProductTypeLabels();
+    public List<String> getProductTypePieLabels(Date startDate, Date endDate) {
+        return productRepository.findTopSellingProductTypeLabelsInRange(startDate, endDate);
     }
 
     @Override
-    public List<Long> getProductTypePieData() {
-        return productRepository.findTopSellingProductTypeData();
+    public List<Long> getProductTypePieData(Date startDate, Date endDate) {
+        return productRepository.findTopSellingProductTypeDataInRange(startDate, endDate);
     }
+    
+    
 }

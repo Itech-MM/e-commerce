@@ -1,6 +1,7 @@
 package org.flexitech.projects.ecommerce.persistence.repositories.order;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,20 +17,37 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 	Optional<Order> findByOrderCodeNumber(String orderCodeNumber);
 
 	boolean existsByOrderCodeNumber(String code);
-	
+
 	List<Order> findByCustomerId(Long customerId, Pageable pageable);
 	Integer countByCustomerId(Long customerId);
-	
+
 	long countByOrderStatus(int orderStatus);
+
+	long countByOrderStatusAndOrderDateBetween(int orderStatus, Date startDate, Date endDate);
 
     List<Order> findTop5ByOrderByOrderDateDesc();
 
-    @Query("SELECT SUM(o.netAmount) FROM Order o WHERE o.paymentStatus = :status")
-    BigDecimal calculateTotalRevenue(@Param("status") int status);
+    @Query("SELECT SUM(o.netAmount) FROM Order o WHERE o.paymentStatus = :status " +
+           "AND o.orderDate BETWEEN :startDate AND :endDate")
+    BigDecimal calculateTotalRevenue(@Param("status") int status,
+                                      @Param("startDate") Date startDate,
+                                      @Param("endDate") Date endDate);
 
-    @Query(value = "SELECT DATE_FORMAT(order_date, '%b') FROM orders WHERE payment_status = :status GROUP BY YEAR(order_date), MONTH(order_date), DATE_FORMAT(order_date, '%b') ORDER BY YEAR(order_date) DESC, MONTH(order_date) DESC LIMIT 6", nativeQuery = true)
-    List<String> findLast6MonthsSalesLabels(@Param("status") int status);
+    @Query(value = "SELECT DATE_FORMAT(order_date, '%b') FROM orders " +
+                    "WHERE payment_status = :status AND order_date BETWEEN :startDate AND :endDate " +
+                    "GROUP BY YEAR(order_date), MONTH(order_date), DATE_FORMAT(order_date, '%b') " +
+                    "ORDER BY YEAR(order_date) DESC, MONTH(order_date) DESC LIMIT 6",
+           nativeQuery = true)
+    List<String> findSalesLabelsInRange(@Param("status") int status,
+                                         @Param("startDate") Date startDate,
+                                         @Param("endDate") Date endDate);
 
-    @Query(value = "SELECT SUM(net_amount) FROM orders WHERE payment_status = :status GROUP BY YEAR(order_date), MONTH(order_date) ORDER BY YEAR(order_date) DESC, MONTH(order_date) DESC LIMIT 6", nativeQuery = true)
-    List<BigDecimal> findLast6MonthsSalesData(@Param("status") int status);
+    @Query(value = "SELECT SUM(net_amount) FROM orders " +
+                    "WHERE payment_status = :status AND order_date BETWEEN :startDate AND :endDate " +
+                    "GROUP BY YEAR(order_date), MONTH(order_date) " +
+                    "ORDER BY YEAR(order_date) DESC, MONTH(order_date) DESC LIMIT 6",
+           nativeQuery = true)
+    List<BigDecimal> findSalesDataInRange(@Param("status") int status,
+                                           @Param("startDate") Date startDate,
+                                           @Param("endDate") Date endDate);
 }
