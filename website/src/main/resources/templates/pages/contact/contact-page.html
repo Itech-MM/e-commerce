@@ -1,114 +1,519 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layouts/base}">
 
 <head>
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-	<title>Contact Us</title>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<title th:text="#{contact.page.title}">Contact Us</title>
 
-	<style>
-		.info1 {
-			width: 15%;
-			height: 130px;
-			background-color: #87ceeb29;
-			text-align: center;
-			padding: 10px;
-			border-radius: 10px;
-			margin: 20px;
-			box-shadow: .9px 1px 0 0 rgb(173, 245, 250), 1.5px 2px 0 0 rgb(173, 245, 250), 2.5px 3px 0 0 rgb(173, 245, 250), 3.5px 4px 0 0 rgb(173, 245, 250), 4.5px 5px 0 0 rgb(173, 245, 250), 5.5px 6px 0 0 rgb(173, 245, 250), 6.5px 7px 0 0 rgb(173, 245, 250), 7.5px 8px 0 0 rgb(173, 245, 250), 8.5px 9px 0 0 rgb(173, 245, 250), 9.5px 10px 0 0 rgb(173, 245, 250);
-			position: relative;
-			inset: 0;
-			cursor: pointer;
-			transform: rotateX(0), rotateY(0) rotateZ(0);
-			display: inline-block;
-			outline: 2px dashed transparent;
-			transition: all 600ms ease;
-		}
+<style>
+.contact-page-header {
+	text-align: center;
+	max-width: 640px;
+	margin: 0 auto 2rem;
+}
 
-		.row-style {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-		}
+.contact-page-header h1 {
+	color: var(--primary-color);
+	font-weight: 700;
+}
 
-		.info1:hover {
-			inset: 6px 0 5.5px 0;
-			transform: rotateX(5deg) rotateY(3deg) rotateZ(.25deg);
-			box-shadow: none;
-		}
+.contact-page-header p {
+	color: var(--secondary-color);
+	font-size: 0.9rem;
+	margin-bottom: 0;
+}
 
-		.h3 {
-			padding: 0px 30px;
-		}
-	</style>
+.contact-card {
+	background: #fff;
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	border-radius: 12px;
+	box-shadow: 0 4px 16px var(--shadow-color);
+}
+
+.contact-card .card-header-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	color: #2d2d2d;
+	margin-bottom: 1.25rem;
+}
+
+.contact-card .card-header-title i {
+	color: var(--primary-color);
+}
+
+.contact-form-card .form-label {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #495057;
+}
+
+.contact-form-card .form-control {
+	border-radius: 8px;
+	border: 1px solid #dee2e6;
+	padding: 0.6rem 0.85rem;
+	font-size: 0.9rem;
+}
+
+.contact-form-card .form-control:focus {
+	border-color: var(--primary-color);
+	box-shadow: 0 0 0 0.2rem rgba(43, 108, 176, 0.15);
+}
+
+.contact-form-card textarea.form-control {
+	min-height: 105px;
+	resize: vertical;
+}
+
+.contact-submit-btn {
+	background-color: var(--primary-color);
+	border: none;
+	color: #fff;
+	font-weight: 600;
+	padding: 0.55rem 1.75rem;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	transition: opacity 0.2s ease;
+}
+
+.contact-submit-btn:hover {
+	opacity: 0.9;
+	color: #fff;
+}
+
+.contact-submit-btn:disabled {
+	opacity: 0.7;
+	cursor: not-allowed;
+}
+
+.contact-submit-btn .btn-loading {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.contact-reach-card {
+	background-image: linear-gradient(135deg, rgba(43, 108, 176, 0.88),
+		rgba(43, 108, 176, 0.82));
+	background-position: center;
+	color: #fff;
+	background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.contact-reach-card .card-header-title {
+	color: #fff;
+}
+
+.contact-reach-card .card-header-title i {
+	color: #fff;
+}
+
+.reach-item .reach-icon {
+	width: 34px;
+	height: 34px;
+	flex-shrink: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.18);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.reach-item .reach-label {
+	display: block;
+	font-size: 0.72rem;
+	opacity: 0.85;
+	margin-bottom: 2px;
+}
+
+.reach-item .reach-value {
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.reach-item a {
+	color: #fff;
+	text-decoration: none;
+}
+
+.social-pill {
+	background: var(--light-color);
+	text-decoration: none;
+	color: #2d2d2d;
+	font-size: 0.85rem;
+	font-weight: 600;
+	transition: background 0.2s ease;
+	border-radius: .8rem;
+}
+
+.social-pill:hover {
+	background: #eef0f2;
+	color: #2d2d2d;
+}
+
+.social-pill .social-icon {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-size: 0.85rem;
+	flex-shrink: 0;
+}
+
+.social-icon.facebook {
+	background: #1877f2;
+}
+
+.social-icon.instagram {
+	background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%
+		, #285AEB 90%);
+}
+
+.social-icon.messenger {
+	background: #00b2ff;
+}
+
+.social-icon.tiktok {
+	background: #010101;
+}
+
+.support-card {
+	background-size: cover;
+	background-position: center;
+	border-radius: 12px;
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	text-align: center;
+	padding: 2rem 1.25rem;
+	height: 100%;
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.support-card:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 8px 20px var(--shadow-color);
+}
+
+.support-card .support-icon {
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	background: rgba(43, 108, 176, 0.1);
+	color: var(--primary-color);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.3rem;
+	margin: 0 auto 0.9rem;
+}
+
+.support-card h5 {
+	font-weight: 700;
+	color: #2d2d2d;
+	margin-bottom: 0.4rem;
+}
+
+.support-card p {
+	color: var(--secondary-color);
+	font-size: 0.85rem;
+	margin-bottom: 0;
+}
+
+.contact-success-state {
+	text-align: center;
+	padding: 2.5rem 1rem;
+}
+
+.contact-success-state h5 {
+	font-weight: 700;
+	color: #2d2d2d;
+	margin-bottom: 0.5rem;
+}
+
+.contact-success-state p {
+	color: var(--secondary-color);
+	font-size: 0.9rem;
+	margin-bottom: 1.5rem;
+}
+
+.success-check {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: rgba(40, 167, 69, 0.12);
+	color: #28a745;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.8rem;
+	margin: 0 auto 1.25rem;
+	animation: successPop 0.4s ease;
+}
+
+.contact-reset-btn {
+	background-color: transparent;
+	border: 1.5px solid var(--primary-color);
+	color: var(--primary-color);
+}
+
+.contact-reset-btn:hover {
+	background-color: var(--primary-color);
+	color: #fff;
+}
+
+@keyframes successPop {
+	0% { transform: scale(0.6); opacity: 0; }
+	70% { transform: scale(1.08); opacity: 1; }
+	100% { transform: scale(1); }
+}
+</style>
 </head>
 
 <body>
-	<div layout:fragment="content">
+	<div layout:fragment="content" class="container py-4">
 
-		<div class="page-header">
-			<h1 class="h3 mb-0 text-gray-800">Contact Us</h1>
+		<div class="contact-page-header">
+			<h4 th:text="#{contact.page.title}">Contact Us</h4>
+			<p th:text="#{contact.page.subtitle}">If you would like to know
+				more about our services or need assistance, please reach out to us
+				using the details below.</p>
 		</div>
 
-		<!-- Contact -->
-		<div class="card mb-4">
-			<div class="card-body">
-				<form th:action="@{/contact}">
-					<div class="row g-3 row-style">
-						<!-- Contact Person -->
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-address-book"></i>
-							<label class="form-label fw-bold small text-dark">Contact Person</label></br>
-							<span th:text="${contactPerson}"></span>
+		<div class="row g-4 mb-4">
 
+			<div class="col-lg-8 d-flex">
+				<div class="contact-card contact-form-card p-4 w-100">
+					<div class="card-header-title">
+						<i class="fas fa-envelope"></i> <span
+							th:text="#{contact.form.title}">Send us a message</span>
+					</div>
+
+					<div id="contactFormState">
+						<form id="contactForm" th:action="@{/contact/submit}" method="post">
+							<div class="row g-3 mb-3">
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{contact.form.name}">Name</label>
+									<input type="text" class="form-control" name="name" id="contactName"
+										th:placeholder="#{contact.form.name.placeholder}" />
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" th:text="#{contact.form.email}">Email</label>
+									<input type="email" class="form-control" name="email" id="contactEmail"
+										th:placeholder="#{contact.form.email.placeholder}"
+										placeholder="example@mail.com" />
+								</div>
+							</div>
+
+							<div class="mb-3">
+								<label class="form-label" th:text="#{contact.form.message}">Message</label>
+								<textarea class="form-control" name="message" id="contactMessage" rows="10"
+									th:placeholder="#{contact.form.message.placeholder}"></textarea>
+							</div>
+
+							<div id="contactFormAlert" class="alert alert-danger d-none py-2 px-3 mb-3" role="alert"></div>
+
+							<button type="submit" class="contact-submit-btn" id="contactSubmitBtn">
+								<span class="btn-label" th:text="#{contact.form.submit}">Submit</span>
+								<span class="btn-loading d-none">
+									<span class="spinner-border spinner-border-sm" role="status"></span>
+									<span th:text="#{contact.form.sending}">Sending...</span>
+								</span>
+								<i class="fas fa-paper-plane btn-icon"></i>
+							</button>
+						</form>
+					</div>
+
+					<div id="contactSuccessState" class="contact-success-state d-none">
+						<div class="success-check">
+							<i class="fas fa-check"></i>
 						</div>
+						<h5 th:text="#{contact.success.title}">Message Sent!</h5>
+						<p th:text="#{contact.success.desc}">Thanks for reaching out — we'll get back to you shortly.</p>
+						<button type="button" class="contact-submit-btn contact-reset-btn" id="contactResetBtn">
+							<span th:text="#{contact.success.button}">Send Another Message</span>
+						</button>
+					</div>
+				</div>
+			</div>
 
-						<div class="col-md-3 info1">
+			<div class="col-lg-4 d-flex flex-column gap-4">
+				<div class="contact-card contact-reach-card p-4"
+					th:style="|background-image: url('@{/images/bg/customer-service-card-bg.png}')|">
+					<div class="card-header-title">
+						<i class="fas fa-phone-volume"></i> <span
+							th:text="#{contact.reach.title}">Reach us by phone</span>
+					</div>
 
-							<i class="fa-solid fa-phone"></i>
-							<label class="form-label fw-bold small text-dark">Contact Phone</label></br>
-							<span th:text="${contactPhone}"></span>
+					<div class="d-flex align-items-start gap-3 mb-3">
+						<div class="reach-icon">
+							<i class="fas fa-phone"></i>
 						</div>
-
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-at"></i>
-							<label class="form-label fw-bold small text-dark">Contact Email</label></br>
-							<span th:text="${contactEmail}"></span>
+						<div>
+							<span class="reach-value" th:text="${contactPhone}">09
+								123456789</span>
 						</div>
 					</div>
 
-					<div class="row g-3 row-style">
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-facebook"></i>
-							<label class="form-label fw-bold small text-dark">Facebook link</label></br>
-							<a th:href="${facebookLink}" target="_blank" th:text="${facebookLink}">
-							</a>
+					<div class="d-flex align-items-start gap-3">
+						<div class="reach-icon">
+							<i class="fas fa-envelope"></i>
 						</div>
-
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-tiktok"></i>
-							<label class="form-label fw-bold small text-dark">Tiktok link</label></br>
-							<a th:href="${tiktokLink}" target="_blank" th:text="${tiktokLink}">
-							</a>
-						</div>
-
-						<div class="col-md-3 info1">
-							<i class="fa-solid fa-house"></i>
-							<label class="form-label fw-bold small text-dark">Location</label></br>
-							<a th:href="${loc}" target="_blank" th:text="${loc}">
-							</a>
-						</div>
-
-						<div class="col-md-3 info1">
-							<i class="fa-brands fa-viber"></i>
-							<label class="form-label fw-bold small text-dark">Viber Phone</label></br>
-							<span th:text="${viberPhone}"></span>
+						<div>
+							<a class="reach-value text-white" th:href="'mailto:' + ${contactEmail}"
+								th:text="${contactEmail}">info@flexitech.com.mm</a>
 						</div>
 					</div>
-				</form>
+				</div>
+
+				<div class="contact-card contact-social-card p-4">
+					<div class="card-header-title">
+						<i class="fas fa-share-alt"></i> <span
+							th:text="#{contact.social.title}">Follow us</span>
+					</div>
+
+					<div class="row row-cols-2 g-2">
+						<div class="col">
+							<a
+								class="social-pill d-flex align-items-center gap-2 p-2 "
+								th:href="${facebookLink}" target="_blank"> <span
+								class="social-icon facebook"><i class="fab fa-facebook-f"></i></span>
+								Facebook
+							</a>
+						</div>
+						<div class="col">
+							<a
+								class="social-pill d-flex align-items-center gap-2 p-2 "
+								th:href="${instagramLink}" target="_blank"> <span
+								class="social-icon instagram"><i class="fab fa-instagram"></i></span>
+								Instagram
+							</a>
+						</div>
+						<div class="col">
+							<a
+								class="social-pill d-flex align-items-center gap-2 p-2 "
+								th:href="${messengerLink}" target="_blank"> <span
+								class="social-icon messenger"><i
+									class="fab fa-facebook-messenger"></i></span> Messenger
+							</a>
+						</div>
+						<div class="col">
+							<a
+								class="social-pill d-flex align-items-center gap-2 p-2 "
+								th:href="${tiktokLink}" target="_blank"> <span
+								class="social-icon tiktok"><i class="fab fa-tiktok"></i></span>
+								TikTok
+							</a>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
+
+		<div class="row g-4">
+			<div class="col-md-4">
+				<div class="support-card">
+					<div class="support-icon">
+						<i class="fas fa-comment-dots"></i>
+					</div>
+					<h5 th:text="#{contact.support.livechat.title}">Live Chat</h5>
+					<p th:text="#{contact.support.livechat.desc}">Our team is
+						online and ready to help you now.</p>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="support-card">
+					<div class="support-icon">
+						<i class="fas fa-question-circle"></i>
+					</div>
+					<h5 th:text="#{contact.support.faq.title}">Frequently Asked
+						Questions</h5>
+					<p th:text="#{contact.support.faq.desc}">Find quick answers to
+						common questions.</p>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="support-card">
+					<div class="support-icon">
+						<i class="fas fa-truck"></i>
+					</div>
+					<h5 th:text="#{contact.support.shipping.title}">Delivery
+						Status</h5>
+					<p th:text="#{contact.support.shipping.desc}">Track and check
+						your order's delivery status.</p>
+				</div>
+			</div>
+		</div>
+
 	</div>
+
+	<th:block layout:fragment="scripts">
+	<script th:inline="javascript">
+	$(function () {
+		var $form = $('#contactForm');
+		var $submitBtn = $('#contactSubmitBtn');
+		var $alert = $('#contactFormAlert');
+		var $formState = $('#contactFormState');
+		var $successState = $('#contactSuccessState');
+
+		$form.on('submit', function (e) {
+			e.preventDefault();
+
+			$alert.addClass('d-none').text('');
+			$submitBtn.prop('disabled', true);
+			$submitBtn.find('.btn-label, .btn-icon').addClass('d-none');
+			$submitBtn.find('.btn-loading').removeClass('d-none');
+
+			$.ajax({
+				url: $form.attr('action'),
+				type: 'POST',
+				data: $form.serialize(),
+				dataType: 'json'
+			})
+			.done(function (res) {
+				if (res.success) {
+					$formState.fadeOut(200, function () {
+						$successState.removeClass('d-none').hide().fadeIn(300);
+					});
+				} else {
+					showError(res.message);
+				}
+			})
+			.fail(function (xhr) {
+				var msg = xhr.responseJSON && xhr.responseJSON.message
+					? xhr.responseJSON.message
+					: 'Something went wrong. Please try again later.';
+				showError(msg);
+			})
+			.always(function () {
+				$submitBtn.prop('disabled', false);
+				$submitBtn.find('.btn-loading').addClass('d-none');
+				$submitBtn.find('.btn-label, .btn-icon').removeClass('d-none');
+			});
+		});
+
+		$('#contactResetBtn').on('click', function () {
+			$form[0].reset();
+			$successState.fadeOut(200, function () {
+				$formState.fadeIn(300);
+			});
+		});
+
+		function showError(msg) {
+			$alert.text(msg).removeClass('d-none');
+		}
+	});
+	</script>
+	</th:block>
+
 </body>
 
 </html>

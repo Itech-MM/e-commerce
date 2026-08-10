@@ -16,4 +16,6 @@ public class SystemSettingConstants {
 	public static final String TIKTOK_LINK = "TIKTOK_LINK";
 	public static final String LOCATION = "LOCATION";
 	public static final String VIBER_PHONE = "VIBER_PHONE";
+	public static final String INSTAGRAM_LINK = "INSTAGRAM_LINK";
+	public static final String MESSENGER_LINK = "MESSENGER_LINK";
 }

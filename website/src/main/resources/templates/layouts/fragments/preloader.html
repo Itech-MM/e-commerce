@@ -4,7 +4,7 @@
 
 <div th:fragment="preloader" id="preloader">
     <div class="preloader-logo-wrap">
-        <img th:src="@{/images/logo/ecommerce-logo.png}" alt="Logo" class="preloader-logo-img">
+        <img th:src="${shop.logo}" alt="Logo" class="preloader-logo-img">
     </div>
 
     <div class="preloader-brand" th:text="${shop?.name} ?: 'SHOPNAME'">SHOPNAME</div>

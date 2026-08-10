@@ -38,6 +38,39 @@
 		color: #495057;
 	}
 }
+
+.coupon-code-group {
+	width: auto;
+	max-width: 180px;
+}
+
+.coupon-code-input {
+	background-color: #fff;
+	border-color: #dee2e6;
+	font-size: 0.9rem;
+	cursor: default;
+}
+
+.coupon-code-input:focus {
+	box-shadow: none;
+	border-color: #dee2e6;
+}
+
+.coupon-copy-btn {
+	transition: all 0.15s ease;
+}
+
+.coupon-copy-btn:hover {
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
+	color: #fff;
+}
+
+.coupon-copy-btn.copied {
+	background-color: #28a745;
+	border-color: #28a745;
+	color: #fff;
+}
 </style>
 </th:block>
 <head>
@@ -188,9 +221,17 @@
 										Description</p>
 
 									<div class="d-flex flex-wrap align-items-center gap-2">
-										<code
-											class="bg-white border border-secondary-subtle px-2 py-1 rounded fw-bold text-primary fs-6"
-											th:text="${coupon.code}">XYZ123</code>
+										<div class="input-group input-group-sm coupon-code-group">
+											<input type="text"
+												class="form-control fw-bold text-primary coupon-code-input"
+												th:value="${coupon.code}" readonly>
+											<button type="button"
+												class="btn btn-outline-primary coupon-copy-btn"
+												th:attr="data-coupon-code=${coupon.code}"
+												th:title="#{coupon.copy} ?: 'Copy code'">
+												<i class="fas fa-copy"></i>
+											</button>
+										</div>
 										<small class="text-muted ms-auto"> <i
 											class="far fa-clock me-1"></i>[[#{coupon.expires} ?:
 											'Expires']]: <span th:text="${coupon.endDateDesc}">31
@@ -290,5 +331,42 @@
 			</div>
 		</div>
 	</div>
+
+	<div layout:fragment="scripts">
+		<script th:inline="javascript">
+$(function () {
+	$(document).on('click', '.coupon-copy-btn', function () {
+		var $btn = $(this);
+		var code = $btn.data('coupon-code');
+
+		if (!code) return;
+
+		var copyFallback = function () {
+			var $temp = $('<input>');
+			$('body').append($temp);
+			$temp.val(code).select();
+			document.execCommand('copy');
+			$temp.remove();
+		};
+
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(code).catch(copyFallback);
+		} else {
+			copyFallback();
+		}
+
+		var $icon = $btn.find('i');
+		$btn.addClass('copied');
+		$icon.removeClass('fa-copy').addClass('fa-check');
+
+		setTimeout(function () {
+			$btn.removeClass('copied');
+			$icon.removeClass('fa-check').addClass('fa-copy');
+		}, 1500);
+	});
+});
+</script>
+	</div>
+
 </body>
 </html>
